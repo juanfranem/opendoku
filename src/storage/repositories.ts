@@ -1,5 +1,5 @@
 import type { Difficulty } from '../domain/difficulty';
-import type { GameState } from '../domain/game';
+import { DEFAULT_RULES, type GameState } from '../domain/game';
 import { GENERATOR_VERSION, type Puzzle } from '../domain/generator';
 import type { BackupData } from './backup';
 import { DEFAULT_SETTINGS, getDb, type GameRecord, type Settings } from './db';
@@ -15,7 +15,9 @@ export async function saveSettings(settings: Settings): Promise<void> {
 }
 
 export async function loadCurrentGame(): Promise<GameState | null> {
-  return (await (await getDb()).get('currentGame', 'current')) ?? null;
+  const game = await (await getDb()).get('currentGame', 'current');
+  // Rules added in later versions take their defaults (games saved earlier used them).
+  return game ? { ...game, rules: { ...DEFAULT_RULES, ...game.rules } } : null;
 }
 
 export async function saveCurrentGame(game: GameState): Promise<void> {

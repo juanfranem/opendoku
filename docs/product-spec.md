@@ -173,7 +173,7 @@ Entering the same number already in the cell clears it.
 - In notes mode, digits toggle candidates in the selected cell.
 - Placing a value hides the cell's notes; erasing the value restores nothing (notes are cleared).
 - Erase on a cell with only notes clears all its notes.
-- Auto-fill notes [P2]: fill every empty cell with all valid candidates.
+- Auto-fill notes [P2, done]: _Fill in all notes_ in the pause menu sets every empty cell's notes to the digits not yet used in its row, column and box. One undoable move.
 
 ### 6.4 Undo / redo
 
@@ -187,7 +187,7 @@ Every change is recorded in a history: place value, erase value, toggle note, cl
 ### 6.5 Erase
 
 Clears value or notes of the selected cell. Never erases givens or hint cells.
-Confirm-before-erase is an option [P2].
+Confirm-before-erase is an option [P2, done] (off by default); it only asks when the cell has a value or notes.
 
 ### 6.6 Hints
 
@@ -197,7 +197,7 @@ Confirm-before-erase is an option [P2].
 - The cell is marked as a hint (distinct colour + icon) and cannot be edited.
 - Related notes are updated.
 - Hint use is recorded for statistics.
-- Confirm-before-hint is an option [P2].
+- Confirm-before-hint is an option [P2, done] (off by default).
 - Explanatory hints ("this is a hidden single in row 3") are a later idea [P4].
 
 ---
@@ -209,9 +209,16 @@ Confirm-before-erase is an option [P2].
 | Mode                | Behaviour                                                                                      | Phase |
 | ------------------- | ---------------------------------------------------------------------------------------------- | ----- |
 | Immediate (default) | A value that differs from the solution is shown as an error at once and counts as a mistake.   | MVP   |
-| On completion       | No feedback while playing; the player can request a check, and the board is checked when full. | P2    |
+| On completion       | No feedback while playing; the player can request a check, and the board is checked when full. | P2 ☑  |
 
 Because every puzzle has a unique solution, "wrong" means "differs from the solution", even if it doesn't yet conflict with another number.
+
+On completion (see decision D-013):
+
+- Wrong digits are neither shown nor counted, so the mistake counter is hidden and the mistake limit never applies; such games record 0 mistakes.
+- The number pad marks a digit complete when nine are placed, right or wrong, so it does not give mistakes away.
+- _Check board_ (pause menu) and filling the last empty cell both show how many numbers are wrong and mark them until the next move.
+- The game is won when every cell is correct.
 
 ### 7.2 Mistake limit
 
@@ -237,7 +244,7 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Restart** (with confirmation), **Quit game** (with confirmation), and **Settings** [P2]. Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
 
 ---
 
@@ -313,10 +320,10 @@ Done:
 - **Mistake limit** (Unlimited · 5 · 3 · None allowed) and **hints per game** (Unlimited · 5 · 3 · 1 · None). Default 3 and 3.
 - **Highlight row, column and box** and **highlight identical numbers** (both on by default). Apply immediately, also to the game in progress.
 - **Remove notes automatically** (on by default).
+- **Check numbers**: Immediately (default) · At the end (§7.1). It also covers the planned "show mistakes" option, which would have meant the same thing.
+- **Confirm before erasing** and **confirm before using a hint** (both off by default). Apply immediately.
 
-Rules (mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
-
-Pending: show mistakes · validation mode (on completion) · auto-fill notes · confirm erase · confirm hint.
+Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 
 ### 11.4 Sound and vibration [P3]
 

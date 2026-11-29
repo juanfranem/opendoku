@@ -3,11 +3,19 @@
  * (or the same object when the action does not apply), which keeps undo/redo,
  * persistence and tests simple.
  */
-import { CELL_COUNT, DIGITS, PEERS, digitBit, isDigit, type Digit } from './board';
+import { ALL_DIGITS_MASK, CELL_COUNT, DIGITS, PEERS, digitBit, isDigit, type Digit } from './board';
 import type { Puzzle } from './generator';
 import { nextHintCell } from './hints';
 
 export type GameStatus = 'playing' | 'won' | 'lost';
+
+/**
+ * immediate: wrong digits are shown and counted at once.
+ * onCompletion: no feedback while playing; mistakes are neither shown nor counted,
+ * so the mistake limit never applies. The player checks the board on demand.
+ */
+export const VALIDATION_MODES = ['immediate', 'onCompletion'] as const;
+export type ValidationMode = (typeof VALIDATION_MODES)[number];
 
 export interface GameRules {
   /** Number of mistakes that ends the game; null = unlimited (1 = no mistakes allowed). */
@@ -16,6 +24,7 @@ export interface GameRules {
   hintLimit: number | null;
   /** Remove a placed digit from the notes of its row, column and box. */
   autoRemoveNotes: boolean;
+  validation: ValidationMode;
 }
 
 export type GameSource = { kind: 'random' } | { kind: 'daily'; date: string };
@@ -52,7 +61,12 @@ export interface GameState {
   updatedAt: string;
 }
 
-export const DEFAULT_RULES: GameRules = { mistakeLimit: 3, hintLimit: 3, autoRemoveNotes: true };
+export const DEFAULT_RULES: GameRules = {
+  mistakeLimit: 3,
+  hintLimit: 3,
+  autoRemoveNotes: true,
+  validation: 'immediate',
+};
 
 export interface NewGameOptions {
   id: string;
@@ -108,14 +122,25 @@ export const isMistake = (state: GameState, cell: number): boolean =>
 export const hintsRemaining = (state: GameState): number | null =>
   state.rules.hintLimit === null ? null : Math.max(0, state.rules.hintLimit - state.hintsUsed);
 
-/** How many correct placements each digit has (index 1..9). A digit is complete at 9. */
+/**
+ * How many placements each digit has (index 1..9). A digit is complete at 9.
+ * Immediate validation counts only correct placements; on-completion counts every
+ * placement so the number pad does not reveal mistakes.
+ */
 export function digitProgress(state: GameState): Record<Digit, number> {
   const counts = Object.fromEntries(DIGITS.map((d) => [d, 0])) as Record<Digit, number>;
+  const onlyCorrect = state.rules.validation === 'immediate';
   state.values.forEach((v, cell) => {
-    if (isDigit(v) && v === state.puzzle.solution[cell]) counts[v]++;
+    if (isDigit(v) && (!onlyCorrect || v === state.puzzle.solution[cell])) counts[v]++;
   });
   return counts;
 }
+
+export const isBoardFull = (state: GameState): boolean => state.values.every((v) => v !== 0);
+
+/** Cells whose value differs from the solution. */
+export const wrongCells = (state: GameState): number[] =>
+  state.values.flatMap((_, cell) => (isMistake(state, cell) ? [cell] : []));
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -176,7 +201,7 @@ export function enterDigit(state: GameState, cell: number, digit: Digit, now: st
   if (state.values[cell] === digit) return eraseCell(state, cell, now);
 
   const { values, notes, move } = writeDigit(state, cell, digit, 'value');
-  const wrong = digit !== state.puzzle.solution[cell];
+  const wrong = state.rules.validation === 'immediate' && digit !== state.puzzle.solution[cell];
   return finish(
     {
       ...state,
@@ -221,6 +246,32 @@ export function eraseCell(state: GameState, cell: number, now: string): GameStat
     values,
     notes,
     undo: [...state.undo, { kind: 'erase', before, after }],
+    redo: [],
+    updatedAt: now,
+  };
+}
+
+/** Sets the notes of every empty cell to the digits not yet used in its row, column and box. */
+export function autoFillNotes(state: GameState, now: string): GameState {
+  if (state.status !== 'playing') return state;
+  const notes = [...state.notes];
+  const before: CellSnapshot[] = [];
+  const after: CellSnapshot[] = [];
+  for (let cell = 0; cell < CELL_COUNT; cell++) {
+    if (state.values[cell] !== 0) continue;
+    let used = 0;
+    for (const peer of PEERS[cell]!) used |= digitBit(state.values[peer]!);
+    const candidates = ALL_DIGITS_MASK & ~used;
+    if (candidates === notes[cell]) continue;
+    before.push(snapshot(state.values, notes, cell));
+    notes[cell] = candidates;
+    after.push(snapshot(state.values, notes, cell));
+  }
+  if (before.length === 0) return state;
+  return {
+    ...state,
+    notes,
+    undo: [...state.undo, { kind: 'note', before, after }],
     redo: [],
     updatedAt: now,
   };

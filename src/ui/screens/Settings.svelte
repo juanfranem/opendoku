@@ -124,6 +124,16 @@
     <h2>{t('settings.game')}</h2>
     <Card>
       <ChoiceGroup
+        legend={t('settings.validation')}
+        description={t('settings.validation.description')}
+        value={settings.validation}
+        options={[
+          { value: 'immediate', label: t('settings.validation.immediate') },
+          { value: 'onCompletion', label: t('settings.validation.onCompletion') },
+        ]}
+        onchange={(validation) => void updateSettings({ validation })}
+      />
+      <ChoiceGroup
         legend={t('settings.mistakeLimit')}
         description={t('settings.mistakeLimit.description')}
         value={settings.mistakeLimit}
@@ -165,6 +175,16 @@
         description={t('settings.autoRemoveNotes.description')}
         checked={settings.autoRemoveNotes}
         onchange={(autoRemoveNotes) => void updateSettings({ autoRemoveNotes })}
+      />
+      <Switch
+        label={t('settings.confirmErase')}
+        checked={settings.confirmErase}
+        onchange={(confirmErase) => void updateSettings({ confirmErase })}
+      />
+      <Switch
+        label={t('settings.confirmHint')}
+        checked={settings.confirmHint}
+        onchange={(confirmHint) => void updateSettings({ confirmHint })}
       />
     </Card>
   </section>

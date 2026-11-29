@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { digitBit, type Digit } from '../../src/domain/board';
+import { PEERS, digitBit, type Digit } from '../../src/domain/board';
 import {
+  DEFAULT_RULES,
   addElapsed,
+  autoFillNotes,
   createGame,
   digitProgress,
   enterDigit,
@@ -13,6 +15,7 @@ import {
   toggleNote,
   undo,
   useHint,
+  wrongCells,
   type GameRules,
   type GameState,
 } from '../../src/domain/game';
@@ -29,7 +32,7 @@ function newGame(rules?: Partial<GameRules>): GameState {
   return createGame({
     id: 'g1',
     puzzle: classicPuzzle(),
-    rules: { mistakeLimit: 3, hintLimit: 3, autoRemoveNotes: true, ...rules },
+    rules: { ...DEFAULT_RULES, ...rules },
     now: NOW,
   });
 }
@@ -198,5 +201,43 @@ describe('time and restart', () => {
     expect(fresh.puzzle).toEqual(played.puzzle);
     expect(fresh.mistakes).toBe(0);
     expect(fresh.values).toEqual(CLASSIC.givens);
+  });
+});
+
+describe('on-completion validation', () => {
+  const rules = { validation: 'onCompletion' as const, mistakeLimit: 1 };
+
+  it('neither counts wrong digits nor ends the game', () => {
+    const s = enterDigit(newGame(rules), EMPTY, WRONG, NOW);
+    expect(s.mistakes).toBe(0);
+    expect(s.status).toBe('playing');
+    expect(wrongCells(s)).toEqual([EMPTY]);
+  });
+
+  it('counts every placement in the digit progress so the pad reveals nothing', () => {
+    const s = enterDigit(newGame(rules), EMPTY, WRONG, NOW);
+    expect(digitProgress(s)[WRONG]).toBe(digitProgress(newGame(rules))[WRONG] + 1);
+  });
+
+  it('wins once the board is correct', () => {
+    const s = fillAllBut(enterDigit(newGame(rules), EMPTY, WRONG, NOW), EMPTY);
+    expect(s.status).toBe('playing');
+    expect(enterDigit(s, EMPTY, ANSWER, NOW).status).toBe('won');
+  });
+});
+
+describe('auto-fill notes', () => {
+  it('fills empty cells with the digits not used by their peers, as one undoable move', () => {
+    const g = newGame();
+    const s = autoFillNotes(g, NOW);
+    expect(s.notes[EMPTY]! & digitBit(ANSWER)).toBeTruthy();
+    expect(s.notes[0]).toBe(0); // given
+    for (const peer of PEERS[EMPTY]!) expect(s.notes[EMPTY]! & digitBit(s.values[peer]!)).toBe(0);
+    expect(undo(s, NOW).notes).toEqual(g.notes);
+  });
+
+  it('does nothing when notes are already complete', () => {
+    const s = autoFillNotes(newGame(), NOW);
+    expect(autoFillNotes(s, NOW)).toBe(s);
   });
 });

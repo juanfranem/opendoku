@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test';
 interface StoredGame {
   values: number[];
   puzzle: { givens: number[]; solution: number[] };
+  rules: { validation: string };
 }
 
 /** Reads the saved game straight from IndexedDB (what the app would restore). */

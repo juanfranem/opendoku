@@ -75,3 +75,48 @@ test('applies accent colour and highlight settings', async ({ page }) => {
   await cell(page, emptyCells(game)[0]!).click();
   await expect(page.locator('.cell.peer')).toHaveCount(0);
 });
+
+test('checks numbers at the end, confirms hints and opens settings from the pause menu', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('At the end', { exact: true }).click();
+  await page.getByRole('switch', { name: 'Confirm before using a hint' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: /^Easy/ }).click();
+  const game = await waitForSavedGame(page);
+  expect(game.rules.validation).toBe('onCompletion');
+
+  // A wrong digit is neither shown nor counted.
+  const [first, second] = emptyCells(game);
+  const wrong = (game.puzzle.solution[first!]! % 9) + 1;
+  await cell(page, first!).click();
+  await page.keyboard.press(String(wrong));
+  await expect(page.locator('.cell.wrong')).toHaveCount(0);
+  await expect(page.getByText(/^Mistakes/)).toHaveCount(0);
+
+  // Checking the board reveals it.
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Check board' }).click();
+  await expect(page.getByText('1 number is wrong.')).toBeVisible();
+  await expect(page.locator('.cell.wrong')).toHaveCount(1);
+
+  // Hints ask first.
+  await cell(page, second!).click();
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.getByRole('button', { name: 'Use hint' }).click();
+  await expect(page.locator('.cell.hint')).toHaveCount(1);
+
+  // Settings from the pause menu return to the paused game.
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+
+  // Fill in all notes.
+  await page.getByRole('button', { name: 'Fill in all notes' }).click();
+  await expect(page.locator('.notes').first()).toBeVisible();
+});

@@ -8,20 +8,23 @@ import { dailyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
   addElapsed,
+  autoFillNotes,
   createGame,
   enterDigit,
   eraseCell,
+  isBoardFull,
   isEditable,
   redo,
   restartGame,
   toggleNote,
   undo,
   useHint,
+  wrongCells,
   type GameSource,
   type GameState,
 } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
-import { t } from '../i18n/index.svelte';
+import { t, tCount } from '../i18n/index.svelte';
 import { navigate } from '../router.svelte';
 import type { GameRecord } from '../storage/db';
 import { requestPersistentStorageOnce } from '../storage/persistence';
@@ -35,6 +38,7 @@ import {
 import { generateInWorker } from '../workers/generator-client';
 import { takePuzzle } from './puzzles';
 import { settings } from './settings.svelte';
+import { showToast } from './toast.svelte';
 
 const SAVE_DELAY_MS = 400;
 
@@ -54,6 +58,8 @@ interface Session {
   announcement: string;
   /** Increments on every mistake so the UI can replay the error animation. */
   mistakeTick: number;
+  /** Shows wrong cells after a board check (on-completion validation) until the next move. */
+  revealMistakes: boolean;
 }
 
 export const session = $state<Session>({
@@ -65,6 +71,7 @@ export const session = $state<Session>({
   lastResult: null,
   announcement: '',
   mistakeTick: 0,
+  revealMistakes: false,
 });
 
 const now = (): string => new Date().toISOString();
@@ -164,6 +171,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
         mistakeLimit: settings.mistakeLimit,
         hintLimit: settings.hintLimit,
         autoRemoveNotes: settings.autoRemoveNotes,
+        validation: settings.validation,
       },
       source,
       now: now(),
@@ -171,6 +179,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
     session.selected = null;
     session.notesMode = false;
     session.paused = false;
+    session.revealMistakes = false;
     flushSave();
     navigate('game', { replace: true });
   } finally {
@@ -183,6 +192,7 @@ export function restart(): void {
   session.game = restartGame(session.game, newId(), now());
   session.selected = null;
   session.notesMode = false;
+  session.revealMistakes = false;
   flushSave();
   resume();
 }
@@ -231,6 +241,7 @@ function apply(next: GameState): void {
   const before = session.game;
   if (!before || next === before) return;
   session.game = next;
+  session.revealMistakes = false;
   if (next.mistakes > before.mistakes) {
     session.mistakeTick++;
     session.announcement = t('game.announce.mistake', {
@@ -239,7 +250,12 @@ function apply(next: GameState): void {
   }
   void requestPersistentStorageOnce();
   if (next.status !== 'playing') void finish(next);
-  else scheduleSave();
+  else {
+    scheduleSave();
+    // On-completion validation: a full but unsolved board is checked automatically.
+    if (next.rules.validation === 'onCompletion' && isBoardFull(next) && !isBoardFull(before))
+      checkBoard();
+  }
 }
 
 const canPlay = (): boolean => session.game?.status === 'playing' && !session.paused;
@@ -281,6 +297,20 @@ export function hint(): void {
   session.selected = result.cell;
   session.announcement = t('game.announce.hint');
   apply(result.state);
+}
+
+export function fillNotes(): void {
+  if (session.game?.status === 'playing') apply(autoFillNotes(session.game, now()));
+}
+
+/** Highlights wrong cells (used with on-completion validation). */
+export function checkBoard(): void {
+  const game = session.game;
+  if (!game) return;
+  const wrong = wrongCells(game).length;
+  session.revealMistakes = wrong > 0;
+  // The toast is a polite live region, so screen readers announce it too.
+  showToast(wrong === 0 ? t('game.check.correct') : tCount('game.check.wrong', wrong));
 }
 
 export function undoMove(): void {

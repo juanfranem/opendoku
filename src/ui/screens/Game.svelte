@@ -2,11 +2,13 @@
   import { Heart, Pause, Timer } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
   import { isDigit } from '../../domain/board';
-  import { digitProgress, hintsRemaining } from '../../domain/game';
+  import { digitProgress, hintsRemaining, isEditable } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
   import {
+    checkBoard,
     erase,
+    fillNotes,
     flushSave,
     hint,
     inputDigit,
@@ -35,10 +37,41 @@
 
   type PauseView = 'menu' | 'restart' | 'quit';
   let pauseView: PauseView = $state('menu');
+  /** Erase or hint waiting for confirmation (optional settings). */
+  let confirming: 'erase' | 'hint' | null = $state(null);
 
   const game = $derived(session.game);
   const progress = $derived(game ? digitProgress(game) : null);
   const current = $derived(game && session.selected !== null ? game.values[session.selected]! : 0);
+  const onCompletion = $derived(game?.rules.validation === 'onCompletion');
+
+  function requestErase(): void {
+    const cell = session.selected;
+    const hasContent =
+      game !== null &&
+      cell !== null &&
+      isEditable(game, cell) &&
+      (game.values[cell] !== 0 || game.notes[cell] !== 0);
+    if (settings.confirmErase && hasContent) confirming = 'erase';
+    else erase();
+  }
+
+  function requestHint(): void {
+    if (settings.confirmHint && game && hintsRemaining(game) !== 0) confirming = 'hint';
+    else hint();
+  }
+
+  function confirmAction(): void {
+    if (confirming === 'erase') erase();
+    else if (confirming === 'hint') hint();
+    confirming = null;
+  }
+
+  /** Runs a pause-menu action on the board, then returns to the game. */
+  function fromPause(action: () => void): void {
+    resume();
+    action();
+  }
 
   function onVisibilityChange(): void {
     if (document.visibilityState === 'hidden') pause();
@@ -71,10 +104,10 @@
     } else if (mod && key === 'y') redoMove();
     else if (mod) handled = false;
     else if (isDigit(digit)) inputDigit(digit, event.shiftKey);
-    else if (digit === 0 || key === 'Backspace' || key === 'Delete') erase();
+    else if (digit === 0 || key === 'Backspace' || key === 'Delete') requestErase();
     else if (key in ARROWS) moveSelection(...ARROWS[key]!);
     else if (key === 'n') toggleNotesMode();
-    else if (key === 'h') hint();
+    else if (key === 'h') requestHint();
     else if (key === 'Escape' || key === 'p') openPause();
     else handled = false;
     if (handled) event.preventDefault();
@@ -123,11 +156,13 @@
         <span class="visually-hidden">{t('game.time')}</span>
         <span class="time">{formatDuration(game.elapsedMs)}</span>
       </span>
-      <span class="stat" class:alert={game.mistakes > 0}>
-        <Heart size={18} aria-hidden="true" />
-        {t('game.mistakes')}:
-        {game.mistakes}{game.rules.mistakeLimit === null ? '' : `/${game.rules.mistakeLimit}`}
-      </span>
+      {#if !onCompletion}
+        <span class="stat" class:alert={game.mistakes > 0}>
+          <Heart size={18} aria-hidden="true" />
+          {t('game.mistakes')}:
+          {game.mistakes}{game.rules.mistakeLimit === null ? '' : `/${game.rules.mistakeLimit}`}
+        </span>
+      {/if}
     </div>
 
     <div class="board">
@@ -137,6 +172,7 @@
         hidden={session.paused}
         highlightPeers={settings.highlightPeers}
         highlightSame={settings.highlightSameNumber}
+        showMistakes={!onCompletion || session.revealMistakes}
         onselect={select}
       />
     </div>
@@ -150,8 +186,8 @@
         onundo={undoMove}
         onredo={redoMove}
         onnotes={toggleNotesMode}
-        onhint={hint}
-        onerase={erase}
+        onhint={requestHint}
+        onerase={requestErase}
       />
       <NumberPad
         {progress}
@@ -178,6 +214,17 @@
   >
     {#if pauseView === 'menu'}
       <Button variant="primary" onclick={resume}>{t('pause.resume')}</Button>
+      <Button variant="secondary" onclick={() => fromPause(fillNotes)}>
+        {t('pause.fillNotes')}
+      </Button>
+      {#if onCompletion}
+        <Button variant="secondary" onclick={() => fromPause(checkBoard)}>
+          {t('pause.check')}
+        </Button>
+      {/if}
+      <Button variant="secondary" onclick={() => navigate('settings')}>
+        {t('pause.settings')}
+      </Button>
       <Button variant="secondary" onclick={() => (pauseView = 'restart')}>
         {t('pause.restart')}
       </Button>
@@ -189,6 +236,17 @@
       <Button variant="primary" onclick={() => void quit()}>{t('confirm.quit.action')}</Button>
       <Button variant="secondary" onclick={() => (pauseView = 'menu')}>{t('common.cancel')}</Button>
     {/if}
+  </Dialog>
+
+  <Dialog
+    open={confirming !== null}
+    title={confirming === 'hint' ? t('confirm.hint.title') : t('confirm.erase.title')}
+    oncancel={() => (confirming = null)}
+  >
+    <Button variant="primary" onclick={confirmAction}>
+      {confirming === 'hint' ? t('confirm.hint.action') : t('confirm.erase.action')}
+    </Button>
+    <Button variant="secondary" onclick={() => (confirming = null)}>{t('common.cancel')}</Button>
   </Dialog>
 {/if}
 

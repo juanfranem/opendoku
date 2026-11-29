@@ -48,7 +48,8 @@ Platform
 
 - ☑ Statistics screen with difficulty filter.
 - ☑ Daily challenge with weekday difficulty rotation, history and streaks.
-- ◐ Game settings: highlight toggles ☑, auto-remove candidates ☑, hint limit ☑; validation on completion, show mistakes, auto-fill notes, confirm erase/hint pending.
+- ☑ Game settings: highlight toggles, auto-remove candidates, hint limit, validation on completion (replaces "show mistakes"), confirm erase/hint.
+- ☑ Auto-fill notes, check board and Settings in the pause menu.
 - ☑ Appearance: accent colours, board size.
 - ☑ Data: reset statistics, restore default settings.
 

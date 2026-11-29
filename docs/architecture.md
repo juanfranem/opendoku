@@ -127,6 +127,7 @@ interface GameState {
     mistakeLimit: number | null; // mistakes that end the game; null = unlimited, 1 = none allowed
     hintLimit: number | null; // null = unlimited
     autoRemoveNotes: boolean;
+    validation: 'immediate' | 'onCompletion'; // missing in older saves/backups = 'immediate'
   };
   source: { kind: 'random' } | { kind: 'daily'; date: string };
   values: number[]; // current values (incl. givens)

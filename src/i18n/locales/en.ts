@@ -65,6 +65,12 @@ export const en = {
   'pause.resume': 'Resume',
   'pause.restart': 'Restart',
   'pause.quit': 'Quit game',
+  'pause.fillNotes': 'Fill in all notes',
+  'pause.check': 'Check board',
+  'pause.settings': 'Settings',
+  'game.check.correct': 'No mistakes so far.',
+  'game.check.wrong.one': '{count} number is wrong.',
+  'game.check.wrong.other': '{count} numbers are wrong.',
 
   'results.won': 'Puzzle solved!',
   'results.lost': 'Game over',
@@ -87,7 +93,8 @@ export const en = {
   'settings.language.system': 'Device language',
   'settings.game': 'Game',
   'settings.mistakeLimit': 'Mistake limit',
-  'settings.mistakeLimit.description': 'Applies to new games.',
+  'settings.mistakeLimit.description':
+    'Applies to new games. Not used when numbers are checked at the end.',
   'settings.mistakeLimit.unlimited': 'Unlimited',
   'settings.mistakeLimit.none': 'None allowed',
   'settings.about': 'About',
@@ -193,6 +200,17 @@ export const en = {
   'settings.autoRemoveNotes': 'Remove notes automatically',
   'settings.autoRemoveNotes.description':
     'When you place a number, remove it from the notes in its row, column and box. Applies to new games.',
+  'settings.validation': 'Check numbers',
+  'settings.validation.description':
+    'At the end: mistakes are not shown or counted until you check the board or fill it in. Applies to new games.',
+  'settings.validation.immediate': 'Immediately',
+  'settings.validation.onCompletion': 'At the end',
+  'settings.confirmErase': 'Confirm before erasing',
+  'settings.confirmHint': 'Confirm before using a hint',
+  'confirm.erase.title': 'Erase this cell?',
+  'confirm.erase.action': 'Erase',
+  'confirm.hint.title': 'Use a hint?',
+  'confirm.hint.action': 'Use hint',
   'settings.resetStats': 'Reset statistics',
   'settings.restoreDefaults': 'Restore default settings',
 

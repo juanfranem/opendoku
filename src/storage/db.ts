@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Difficulty } from '../domain/difficulty';
-import type { GameState } from '../domain/game';
+import type { GameState, ValidationMode } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
 import type { GameRecord } from '../domain/records';
 
@@ -30,6 +30,9 @@ export interface Settings {
   highlightPeers: boolean;
   highlightSameNumber: boolean;
   autoRemoveNotes: boolean;
+  validation: ValidationMode;
+  confirmErase: boolean;
+  confirmHint: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -42,6 +45,9 @@ export const DEFAULT_SETTINGS: Settings = {
   highlightPeers: true,
   highlightSameNumber: true,
   autoRemoveNotes: true,
+  validation: 'immediate',
+  confirmErase: false,
+  confirmHint: false,
 };
 
 interface OpendokuSchema extends DBSchema {

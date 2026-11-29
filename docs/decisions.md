@@ -79,3 +79,11 @@ The daily puzzle is chosen by the device's local calendar date (`daily:YYYY-MM-D
 
 - **Why:** there is no server to define "today"; players expect the puzzle to change at their own midnight.
 - **Consequences:** players in different time zones may be on different daily puzzles at the same instant. Changing the device clock changes the day; this is accepted (there are no leaderboards to protect).
+
+## D-013 — "Check at the end" replaces "show mistakes"; it never counts mistakes
+
+The planned "show mistakes" switch and the "on completion" validation mode describe the same thing, so there is a single **Check numbers** setting (Immediately · At the end).
+
+- **Why:** two settings for one behaviour would confuse players and allow contradictory combinations.
+- **How it works:** with "At the end" no mistakes are counted, so the mistake limit does not apply. Counting them only when the player checks would penalise checking. The number pad counts every placed digit so it does not reveal mistakes.
+- **Consequences:** games played this way record 0 mistakes in statistics. The rule is stored with the game (`rules.validation`); games and backups saved before it existed use "immediate".

@@ -9,6 +9,8 @@
     hidden?: boolean;
     highlightPeers?: boolean;
     highlightSame?: boolean;
+    /** Mark wrong values (off while playing with on-completion validation). */
+    showMistakes?: boolean;
     onselect: (cell: number) => void;
   }
 
@@ -18,6 +20,7 @@
     hidden = false,
     highlightPeers = true,
     highlightSame = true,
+    showMistakes = true,
     onselect,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
@@ -46,7 +49,7 @@
       parts.push(String(value));
       if (game.puzzle.givens[cell]) parts.push(t('game.cell.given'));
       else if (game.hintCells.includes(cell)) parts.push(t('game.cell.hint'));
-      else if (isMistake(game, cell)) parts.push(t('game.cell.wrong'));
+      else if (showMistakes && isMistake(game, cell)) parts.push(t('game.cell.wrong'));
     }
     return parts.join(', ');
   }
@@ -73,7 +76,7 @@
           class:same={selectedValue !== 0 && value === selectedValue}
           class:given={game.puzzle.givens[cell] !== 0}
           class:hint={game.hintCells.includes(cell)}
-          class:wrong={isMistake(game, cell)}
+          class:wrong={showMistakes && isMistake(game, cell)}
           onclick={() => onselect(cell)}
           onkeydown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {

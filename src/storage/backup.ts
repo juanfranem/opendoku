@@ -5,7 +5,13 @@
  */
 import { CELL_COUNT, ALL_DIGITS_MASK } from '../domain/board';
 import { isDifficulty } from '../domain/difficulty';
-import type { GameRules, GameSource, GameState, Move } from '../domain/game';
+import {
+  VALIDATION_MODES,
+  type GameRules,
+  type GameSource,
+  type GameState,
+  type Move,
+} from '../domain/game';
 import type { Puzzle } from '../domain/generator';
 import {
   ACCENTS,
@@ -100,6 +106,9 @@ function readSettings(v: unknown): Settings {
     highlightPeers: bool(s.highlightPeers),
     highlightSameNumber: bool(s.highlightSameNumber),
     autoRemoveNotes: bool(s.autoRemoveNotes),
+    validation: oneOf(s.validation, VALIDATION_MODES),
+    confirmErase: bool(s.confirmErase),
+    confirmHint: bool(s.confirmHint),
   };
 }
 
@@ -145,6 +154,8 @@ function readRules(v: unknown): GameRules {
     mistakeLimit: limit(r.mistakeLimit),
     hintLimit: limit(r.hintLimit),
     autoRemoveNotes: bool(r.autoRemoveNotes),
+    // Games saved before validation modes existed used immediate validation.
+    validation: r.validation === undefined ? 'immediate' : oneOf(r.validation, VALIDATION_MODES),
   };
 }
 
