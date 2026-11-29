@@ -1,0 +1,411 @@
+# Product Specification
+
+Functional specification of Opendoku. This document describes the **full vision**. Each feature is tagged with the release phase in which it is planned:
+
+- **[MVP]** — first public release (`v0.1`).
+- **[P2]**, **[P3]** … — later phases, see [roadmap.md](roadmap.md).
+
+Visual rules (colours, typography, components, motion) live in [design-system.md](design-system.md). Technical design lives in [architecture.md](architecture.md).
+
+---
+
+## 1. Vision
+
+A modern, clean, minimal and calm Sudoku that lets people play without distractions, on any device, with no account, no ads and no tracking. Anyone can self-host it with one Docker command and install it on their phone, tablet or desktop as an app.
+
+### 1.1 Principles
+
+1. **Simplicity** — every screen has one clear purpose.
+2. **The board is the hero** — it always gets the most space and visual weight.
+3. **Consistency** — all components share one visual language, in light and dark.
+4. **Accessibility** — numbers, buttons and states are easy to identify; colour is never the only signal.
+5. **Adaptability** — layout adapts to available space, not just orientation.
+6. **Feedback** — every interaction gets an immediate visual response.
+7. **Privacy** — data never leaves the device unless the user exports or shares it.
+
+### 1.2 Target platforms
+
+Any modern browser (latest two versions of Chrome, Edge, Firefox, Safari), with first-class support for:
+
+- Phones (portrait and landscape).
+- Tablets (portrait and landscape).
+- Desktop (mouse + physical keyboard).
+
+Platform limitations to respect:
+
+| Feature | Limitation |
+|---|---|
+| Install as app | Requires HTTPS (or `localhost`). iOS installs via *Share → Add to Home Screen* only. |
+| Vibration | Not available on iOS/Safari. Hide vibration settings where unsupported. |
+| Share image | File sharing unsupported on some desktop browsers → fall back to text, then clipboard. |
+| Storage | Browsers may evict data; mitigated by persistent storage + backup (see §15.5). |
+
+---
+
+## 2. Screens and navigation
+
+| # | Screen | Phase |
+|---|---|---|
+| 1 | Home | MVP |
+| 2 | Difficulty selection | MVP |
+| 3 | Game | MVP |
+| 4 | Pause (overlay) | MVP |
+| 5 | Results | MVP |
+| 6 | Settings | MVP (reduced), full in P2–P3 |
+| 7 | Statistics | P2 |
+| 8 | Daily challenge | P2 |
+
+Navigation stays shallow: every screen is reachable from Home in at most two steps. The browser/system back button must behave like the in-app back button. Leaving the game screen never loses progress (it is auto-saved).
+
+---
+
+## 3. Home [MVP]
+
+Purpose: start playing quickly and reach everything else.
+
+Vertical, centred layout:
+
+1. Game identity (logo/illustration).
+2. Title.
+3. Primary button **Play**.
+4. **Daily challenge** [P2].
+5. **Statistics** [P2].
+6. **Settings**.
+
+Behaviour of **Play**:
+
+- If an unfinished game exists → offer **Continue** (shows difficulty and elapsed time) and **New game**.
+- Otherwise → open difficulty selection.
+
+Daily challenge [P2]: opens today's challenge and shows whether it has been completed.
+
+---
+
+## 4. Difficulty selection [MVP]
+
+One card per level, each with icon, name, short description and selected state. Selecting a card starts a new game immediately.
+
+| Level | Description | Techniques required (upper bound) |
+|---|---|---|
+| Novice | Perfect to start | Naked singles, many givens |
+| Easy | Relaxing | Naked + hidden singles |
+| Medium | A balanced challenge | + pointing/claiming, naked pairs |
+| Hard | For experienced players | + hidden pairs/triples, naked triples, X-Wing |
+| Expert | For the most skilled | + Swordfish, XY-Wing and harder |
+
+Difficulty is defined by the techniques needed to solve the puzzle without guessing, not only by the number of empty cells. Exact grading rules are in [architecture.md](architecture.md#puzzle-generation).
+
+If starting a new game would discard an unfinished one, ask for confirmation.
+
+---
+
+## 5. Game screen [MVP]
+
+The most important screen. The board takes the maximum space possible without making controls uncomfortable.
+
+### 5.1 Header
+
+Back · difficulty name · pause · appearance (theme toggle) · settings.
+On narrow screens keep back, difficulty and pause visible; move the rest into the pause menu.
+
+### 5.2 Game info
+
+Elapsed time · mistakes (`Mistakes: 1/3`, or just the count if unlimited) · hints remaining · optional progress indicator [P3].
+The mistake counter updates immediately.
+
+### 5.3 Board
+
+- 9 × 9 grid, nine 3 × 3 boxes, clear separation between boxes.
+- Always square (1:1).
+- Centered numbers using tabular figures.
+- Givens (original numbers) are visually distinct from user entries.
+- Notes shown as a 3 × 3 mini-grid inside the cell.
+
+### 5.4 Actions row
+
+Undo · Redo · Notes (toggle) · Hint (with remaining-count badge) · Erase. Each action has icon **and** label.
+
+### 5.5 Number pad
+
+Digits 1–9. Each key shows its state:
+
+| State | Meaning |
+|---|---|
+| Available | Can be placed |
+| Selected | Matches the selected cell's value |
+| Completed | All nine instances placed correctly — key is dimmed/checked |
+| Disabled | No editable cell selected |
+
+Optionally show how many of each digit remain [P3].
+
+---
+
+## 6. Board behaviour [MVP]
+
+### 6.1 Cell selection
+
+Tapping/clicking a cell:
+
+1. Marks it selected (strongest highlight).
+2. Highlights its row, column and 3 × 3 box.
+3. Highlights every cell containing the same number.
+
+Highlight toggles are configurable in P2 (§15.2).
+
+### 6.2 Entering numbers
+
+Inputs: on-screen number pad, physical keyboard, and keyboard shortcuts (see [design-system.md](design-system.md#keyboard)).
+
+On entering a number:
+
+1. Check the cell is editable (not a given, not a hint).
+2. Validate according to the validation mode (§7.1).
+3. Update the board.
+4. If auto-remove candidates is enabled [P2], remove that digit from notes in the same row, column and box.
+5. Update progress and number-pad states.
+6. Check for completion (§7.3).
+
+Entering the same number already in the cell clears it.
+
+### 6.3 Notes
+
+- Toggle notes mode with the Notes action (or `N`).
+- In notes mode, digits toggle candidates in the selected cell.
+- Placing a value hides the cell's notes; erasing the value restores nothing (notes are cleared).
+- Erase on a cell with only notes clears all its notes.
+- Auto-fill notes [P2]: fill every empty cell with all valid candidates.
+
+### 6.4 Undo / redo
+
+Every change is recorded in a history: place value, erase value, toggle note, clear notes, hint.
+
+- Undo/redo also update mistakes shown on the board and progress.
+- **Mistakes counted are never refunded by undo** (the counter tracks mistakes made, not mistakes present).
+- **Hints are not refunded by undo**; undoing a hint removes the value but the hint stays counted.
+- History is persisted with the game.
+
+### 6.5 Erase
+
+Clears value or notes of the selected cell. Never erases givens or hint cells.
+Confirm-before-erase is an option [P2].
+
+### 6.6 Hints
+
+- Default limit: **3 hints per game** (configurable in P2: 0, 1, 3, 5, unlimited).
+- If a cell is selected and empty/wrong → fill it with the correct value.
+- If no cell is selected → fill the cell the solver would deduce next (easiest logical step) and select it.
+- The cell is marked as a hint (distinct colour + icon) and cannot be edited.
+- Related notes are updated.
+- Hint use is recorded for statistics.
+- Confirm-before-hint is an option [P2].
+- Explanatory hints ("this is a hidden single in row 3") are a later idea [P4].
+
+---
+
+## 7. Rules and game states
+
+### 7.1 Validation modes
+
+| Mode | Behaviour | Phase |
+|---|---|---|
+| Immediate (default) | A value that differs from the solution is shown as an error at once and counts as a mistake. | MVP |
+| On completion | No feedback while playing; the player can request a check, and the board is checked when full. | P2 |
+
+Because every puzzle has a unique solution, "wrong" means "differs from the solution", even if it doesn't yet conflict with another number.
+
+### 7.2 Mistake limit
+
+Options: **Unlimited**, **3** (default), **5**, **No mistakes allowed** (the first mistake ends the game).
+When the limit is reached: game-over dialog → *Restart* (same puzzle) or *Quit*. The result is recorded as lost.
+
+### 7.3 Completion
+
+When every cell is correct:
+
+1. Success animation.
+2. Stop the timer.
+3. Record duration, mistakes, hints, difficulty, date.
+4. Persist the result.
+5. Show the results screen.
+
+### 7.4 Timer
+
+- Runs only while the game is visible and not paused.
+- Pauses automatically when the tab/app goes to background and resumes on return (the pause overlay is shown so the board is not visible while time is stopped).
+
+---
+
+## 8. Pause [MVP]
+
+Overlay with dimmed background (board hidden or blurred so pausing can't be used to think for free). Actions: **Resume**, **Restart**, **Settings**, **Quit game**. Timer stops while paused.
+
+---
+
+## 9. Results [MVP]
+
+Shows: success message · time · difficulty · mistakes · hints used · personal best badge when applicable.
+Actions: **New game** · **Home** · **Share**.
+
+### 9.1 Share [MVP]
+
+- Text, e.g. `Opendoku · Expert · 12:34 · 0 mistakes · 1 hint`.
+- Image: a result card (logo, difficulty, time, mistakes, hints, optional abstract board pattern without digits) rendered on the device.
+- Order of attempts: share image + text → share text → copy text to clipboard (with a toast).
+- No personal data, no URLs to the instance unless the user adds them.
+
+---
+
+## 10. Layout
+
+### 10.1 Portrait (phones)
+
+Order: header → game info → board → actions → number pad. Board width = available width (minus margins), kept square. Actions and pad must fit without scrolling on supported devices; reduce spacing before reducing number size.
+
+### 10.2 Landscape
+
+Two columns:
+- **Left:** compact header + board (square, not full width).
+- **Right:** time, mistakes, actions, number pad (3 × 3 grid).
+
+### 10.3 Responsive rules
+
+The layout depends on available size and aspect ratio, not only on orientation.
+
+| Situation | Layout |
+|---|---|
+| Compact phone | Portrait stack |
+| Large phone | Portrait stack |
+| Phone landscape | Two columns |
+| Tablet portrait | Portrait stack, board centred with max size |
+| Tablet landscape / desktop | Two wide columns |
+
+Never distort the board; keep touch targets ≥ 44 px (48 px preferred); never push controls off-screen; never use tiny text.
+
+---
+
+## 11. Settings
+
+Each option has a label and a short description. Changes apply immediately.
+
+### 11.1 MVP settings
+
+| Section | Option | Values |
+|---|---|---|
+| Appearance | Theme | Light · Dark · System (default) |
+| Language | Language | System (default) · English · Español |
+| Game | Mistake limit | Unlimited · 3 · 5 · None allowed |
+| Data | Export backup | Downloads a JSON file |
+| Data | Import backup | Loads a JSON file (with confirmation) |
+| Data | Delete saved game / all data | With confirmation |
+| About | Version, licence, source link | — |
+
+### 11.2 Appearance [P2–P3]
+
+Accent colour (Violet · Blue · Green · Pink) · board size (Small · Normal · Large) · board style (Classic · Soft).
+
+### 11.3 Game [P2]
+
+Highlight identical numbers · highlight row/column/box · show mistakes · validation mode · auto-remove candidates · auto-fill notes · confirm erase · confirm hint · hint limit.
+
+### 11.4 Sound and vibration [P3]
+
+Master sound · sound on input · error sound · success sound · vibrate on tap · vibrate on error. Vibration options hidden when unsupported.
+
+### 11.5 Accessibility [P3]
+
+Number size · high contrast · reduce motion (in addition to the system setting, which is always respected) · error icons (always on in MVP) · larger touch targets.
+
+### 11.6 Data [MVP + P2]
+
+Export/import backup (MVP) · reset statistics (P2) · delete saved games (MVP) · restore default settings (P2). Destructive actions always require confirmation.
+
+---
+
+## 12. Statistics [P2]
+
+Indicators, filterable by difficulty: games played · games won · win rate · total time · average time · best time · current streak · best streak · hints used · mistakes made. Simple charts for progress over time [P3].
+
+Game results are **recorded from the MVP onwards**, so statistics will include past games when the screen ships.
+
+---
+
+## 13. Daily challenge [P2]
+
+- One puzzle per calendar day (device local date), identical for every player of the same app version.
+- Difficulty rotates by weekday (e.g. Mon Easy → Sun Expert).
+- Shows today's status (not started · in progress · completed with time).
+- Calendar history of completed days, participation streaks.
+- Only today's puzzle is playable; past days can be replayed for practice without affecting streaks [P3].
+
+---
+
+## 14. Feedback and animation
+
+| Action | Animation | Duration |
+|---|---|---|
+| Select cell | Background change | 100–150 ms |
+| Enter number | Fade + slight scale | 100–150 ms |
+| Mistake | Short horizontal shake + error colour + icon | 150–250 ms |
+| Digit completed | Highlight pulse on its cells | 180–250 ms |
+| Toggle notes | State transition | 180–250 ms |
+| Hint | Temporary highlight | 180–250 ms |
+| Game complete | Success animation | ≤ 1 s |
+| Open dialog | Fade + scale | 200–250 ms |
+
+All motion is disabled or reduced when `prefers-reduced-motion` is set.
+
+---
+
+## 15. Persistence
+
+### 15.1 What is saved
+
+- **Current game:** puzzle, solution, current values, notes, hint cells, history (undo/redo stacks), elapsed time, mistakes, hints used, difficulty, seed, generator version, validation mode at start.
+- **Settings.**
+- **Game records:** one per finished game (won or lost).
+- **Pre-generated puzzles** (one per difficulty, cache only — not exported).
+
+### 15.2 When
+
+Auto-save after every move and when the app goes to background. Reopening the app restores the exact state.
+
+### 15.3 Durability
+
+Request persistent storage after the first move of the first game. If the browser denies it, show a one-time, dismissible tip suggesting installing the app or exporting a backup.
+
+### 15.4 Backup
+
+Export/import as described in [architecture.md](architecture.md#backup-format). Importing replaces all data after confirmation; invalid or newer-version files are rejected with a clear message.
+
+---
+
+## 16. Accessibility
+
+- WCAG 2.2 AA contrast for text and essential UI in both themes.
+- Touch targets ≥ 44 × 44 px (48 preferred).
+- Screen reader support (VoiceOver, TalkBack, NVDA): the board is an ARIA grid; each cell announces row, column, value, and state (given, hint, error, notes).
+- Every icon button has an accessible name.
+- State changes (mistake, completion) are announced via a live region.
+- Colour is never the only indicator: errors also show an icon and animation; hints show an icon.
+- Respects system font size (sizes in `rem`) and `prefers-reduced-motion`, `prefers-color-scheme`, `prefers-contrast`.
+- Full keyboard play (see [design-system.md](design-system.md#keyboard)).
+
+---
+
+## 17. Acceptance criteria (MVP)
+
+- [ ] Light and dark themes, plus following the system.
+- [ ] English and Spanish UI, following the device language.
+- [ ] Home, difficulty selection, game, pause, results, settings (MVP set).
+- [ ] Puzzle generation with a unique solution and technique-based grading for 5 levels.
+- [ ] Selection highlights (row, column, box, identical numbers).
+- [ ] Notes, undo/redo, hints, erase, mistake counter and limit, timer.
+- [ ] Number pad states.
+- [ ] Keyboard and screen-reader play.
+- [ ] Portrait, landscape, tablet and desktop layouts.
+- [ ] Auto-save and exact restore; persistent storage request.
+- [ ] Backup export and import.
+- [ ] Share result as text and image with fallbacks.
+- [ ] Installable PWA, works fully offline after first load, update prompt.
+- [ ] Multi-arch Docker image published to GHCR on version tags.
+- [ ] Animations and feedback, reduced-motion respected.

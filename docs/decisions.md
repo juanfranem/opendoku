@@ -1,0 +1,74 @@
+# Decision Log
+
+Project-level decisions and the reasons behind them. When a request conflicts with one of these, revisit the decision here first (add a new entry that supersedes the old one) instead of silently diverging.
+
+Format: **ID — Decision.** Context · Alternatives considered · Consequences.
+
+---
+
+## D-001 — Static web app, no backend
+
+The whole game (generation, validation, persistence) runs in the browser. The Docker image only serves static files.
+
+- **Why:** simplest thing to self-host; no database, accounts, or personal data on the server; works offline.
+- **Alternatives:** a server with an API (rejected: adds state, security and maintenance for no MVP benefit).
+- **Consequences:** no cross-device sync (see D-004). Daily challenges must be deterministic on the client (see D-005).
+
+## D-002 — Svelte 5 + TypeScript + Vite
+
+- **Why:** very small output bundles and fast startup on low-end phones; reactive model is close to declarative UI frameworks such as Jetpack Compose; strong TypeScript support.
+- **Alternatives:** React (heavier), Preact (lighter but React mental model), vanilla TS (too much hand-written UI plumbing for 8 screens).
+- **Consequences:** domain logic is plain TypeScript with no Svelte imports, so it stays testable and framework-independent.
+
+## D-003 — Installable PWA
+
+Ship a Web App Manifest and a Service Worker so devices recognise the site as an app and it works offline.
+
+- **Consequences:** installing requires a **secure context** (HTTPS, or `localhost`). Deployments must be put behind HTTPS (documented in [deployment.md](deployment.md)).
+
+## D-004 — Data lives on the device; persistent storage + export/import
+
+All data is stored in IndexedDB. The app requests persistent storage (`navigator.storage.persist()`) and offers a JSON backup that can be exported and imported.
+
+- **Why:** browsers may evict site data (notably Safari for non-installed sites after 7 days without use), and users change devices.
+- **Alternatives:** persistent storage only (data loss risk); optional server sync (contradicts D-001, kept as a roadmap idea).
+- **Consequences:** the backup format is a public contract and must be versioned and migrated (see [architecture.md](architecture.md#backup-format)).
+
+## D-005 — Puzzles generated on the device
+
+Puzzles are generated on demand in a Web Worker. Difficulty is graded by the solving techniques a human needs, not by the number of empty cells.
+
+- **Why:** unlimited puzzles, no large bundled data, difficulty matches player experience.
+- **Alternatives:** bundled puzzle bank (finite, heavier); hybrid (extra complexity).
+- **Consequences:** Expert puzzles may take a second or two to generate, so the next puzzle per difficulty is pre-generated in the background. Daily challenges use a date-based seed; the generator is versioned because changing the algorithm changes which puzzle a given seed yields.
+
+## D-006 — MVP first, full vision documented
+
+The first release is a complete, playable core. Everything else in the original design is kept in [roadmap.md](roadmap.md) and [product-spec.md](product-spec.md) so it is considered whenever new features or fixes are requested.
+
+## D-007 — Internationalisation from day one: English and Spanish
+
+UI language follows the device and can be changed in settings. Adding a language means adding one translation file.
+
+## D-008 — Docker image on GitHub Container Registry, amd64 + arm64
+
+Built and published automatically by GitHub Actions when a version tag (`vX.Y.Z`) is pushed.
+
+- **Why:** free for public repositories, integrated with the repo; arm64 covers Raspberry Pi and ARM servers common in home labs.
+- **Alternatives:** Docker Hub in addition (second account and rate limits); amd64 only (excludes Raspberry Pi).
+
+## D-009 — MIT licence
+
+Simple and permissive; maximises reuse.
+
+## D-010 — Share result as text and as an image
+
+Uses the native share sheet (Web Share API). The image (a result card) is drawn on the device with a canvas. Fallbacks: share text only if file sharing is unsupported; copy text to clipboard if sharing is unsupported. No personal data or server links are included.
+
+## D-011 — All assets bundled, openly licensed, no third-party requests
+
+- **Fonts:** Inter (body) and Poppins (headings), self-hosted, subset to the needed glyphs.
+- **Icons:** Lucide (ISC licence), only the icons used are included.
+- **Sounds (roadmap):** synthesised at runtime with the Web Audio API, no audio files.
+- **Why:** works offline, no external requests (privacy), no licensing doubts.
+- **Consequences:** a strict Content Security Policy (`'self'` only) is possible and expected.

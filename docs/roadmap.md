@@ -1,0 +1,69 @@
+# Roadmap
+
+Phases are ordered; items inside a phase are not. Feature details are in [product-spec.md](product-spec.md) (tags `[MVP]`, `[P2]`, …). When a request arrives that is already listed here, implement it as described in the spec; when it is new, add it here first.
+
+Status: ☐ planned · ◐ in progress · ☑ done
+
+---
+
+## Phase 0 — Foundations
+
+- ☐ Project scaffold: Svelte 5 + TypeScript + Vite, lint, format, `svelte-check`.
+- ☐ Design tokens (light/dark), fonts, base components.
+- ☐ i18n infrastructure with `en` and `es`.
+- ☐ Vitest + Playwright setup.
+- ☐ Dockerfile + nginx config + `ci.yml`.
+
+## Phase 1 — MVP (`v0.1`)
+
+Domain
+- ☐ Board model, rules, candidates.
+- ☐ Brute-force solver with uniqueness check.
+- ☐ Human-technique solver (up to Swordfish / XY-Wing) and grading.
+- ☐ Seeded generator in a Web Worker, 5 levels, pre-generation cache.
+- ☐ Undo/redo history, hints, mistake limit.
+
+Screens
+- ☐ Home (Play / Continue / New game).
+- ☐ Difficulty selection.
+- ☐ Game screen: header, info, board, actions, number pad.
+- ☐ Pause overlay, auto-pause on background.
+- ☐ Results screen with share (text + image).
+- ☐ Settings (MVP set: theme, language, mistake limit, data, about).
+
+Platform
+- ☐ Responsive layouts: phone portrait/landscape, tablet, desktop.
+- ☐ Keyboard play and screen-reader support.
+- ☐ Auto-save, exact restore, persistent storage request.
+- ☐ Backup export/import.
+- ☐ PWA: manifest, icons, offline, update prompt, install hints.
+- ☐ Game records stored (for future statistics).
+- ☐ `release.yml`: multi-arch image to GHCR on tags.
+- ☐ README with deployment guide.
+
+## Phase 2 — Engagement
+
+- ☐ Statistics screen with difficulty filter.
+- ☐ Daily challenge with weekday difficulty rotation, history and streaks.
+- ☐ Game settings: highlight toggles, validation on completion, auto-remove candidates, auto-fill notes, confirm erase/hint, hint limit.
+- ☐ Appearance: accent colours, board size.
+- ☐ Data: reset statistics, restore default settings.
+
+## Phase 3 — Polish
+
+- ☐ Sound effects (Web Audio synthesis) and vibration (where supported).
+- ☐ Accessibility settings: number size, high contrast, reduce motion, larger targets.
+- ☐ Board style: Soft.
+- ☐ Progress indicator and remaining-count per digit.
+- ☐ Statistics charts.
+- ☐ Replay past daily challenges (practice, no streak).
+
+## Phase 4 — Ideas (not committed)
+
+- ☐ Explanatory hints ("hidden single in row 3").
+- ☐ Achievements.
+- ☐ More techniques (chains, coloring) for an "Extreme" level.
+- ☐ Puzzle import (paste 81-char string) and share-a-puzzle link.
+- ☐ Deploy under a sub-path (`/sudoku/`) via build-time base path.
+- ☐ Optional self-hosted sync between devices (would require a backend; must stay opt-in — see decision D-004).
+- ☐ More languages (community contributions).

@@ -1,0 +1,49 @@
+# Contributing
+
+Thanks for your interest in Opendoku!
+
+## Before you start
+
+1. Read the [product specification](docs/product-spec.md) and the [roadmap](docs/roadmap.md). If your idea is not there, open an issue first.
+2. Check the [decision log](docs/decisions.md). Proposals that change a decision must add a new entry explaining why.
+
+## Development setup
+
+```bash
+npm install
+npm run dev
+```
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Production build |
+| `npm run preview` | Serve the production build (service worker enabled) |
+| `npm run lint` | ESLint + Prettier check |
+| `npm run check` | `svelte-check` type checking |
+| `npm test` | Vitest unit tests |
+| `npm run test:e2e` | Playwright end-to-end tests |
+
+## Conventions
+
+- **Language:** code, comments, commits, issues and docs are in English.
+- **Layers:** keep `src/domain/` pure TypeScript (no DOM, Svelte or storage). See [architecture](docs/architecture.md#31-layer-rules).
+- **Design tokens:** never hard-code colours or sizes in components; use the tokens in [design system](docs/design-system.md).
+- **Accessibility:** every interactive element needs an accessible name, keyboard support and a visible focus state. Colour must never be the only signal.
+- **No external requests:** no CDNs, analytics or remote fonts.
+- **Dependencies:** keep them minimal; justify new runtime dependencies in the PR.
+- **Tests:** domain changes need unit tests; user-visible flows need an E2E test.
+- **Docs:** update the spec, roadmap status and decision log in the same PR as the change.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` …).
+- **Backup format / generator output:** changing either is a compatibility change — bump `schemaVersion` (with a migration) or `GENERATOR_VERSION` respectively.
+
+## Translations
+
+1. Copy `src/i18n/locales/en.ts` to `src/i18n/locales/<code>.ts` (e.g. `fr.ts`).
+2. Translate the values; keep the keys. The type checker reports missing keys.
+3. Register the locale in `src/i18n/index.ts`.
+4. Run `npm run check` and open a PR.
+
+## Releases
+
+Maintainers push a tag `vX.Y.Z`; GitHub Actions builds and publishes the multi-arch image to GHCR.
