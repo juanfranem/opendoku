@@ -42,6 +42,7 @@ export const en = {
   'game.pause': 'Pause',
   'game.time': 'Time',
   'game.mistakes': 'Mistakes',
+  'game.progress': 'Progress',
   'game.hintsLeft': '{count} hints left',
   'game.undo': 'Undo',
   'game.redo': 'Redo',

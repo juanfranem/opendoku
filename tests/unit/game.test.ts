@@ -10,6 +10,7 @@ import {
   eraseCell,
   hintsRemaining,
   isEditable,
+  progressRatio,
   redo,
   restartGame,
   toggleNote,
@@ -239,5 +240,19 @@ describe('auto-fill notes', () => {
   it('does nothing when notes are already complete', () => {
     const s = autoFillNotes(newGame(), NOW);
     expect(autoFillNotes(s, NOW)).toBe(s);
+  });
+});
+
+describe('progress', () => {
+  it('goes from 0 to 1 as the empty cells are solved', () => {
+    const g = newGame();
+    expect(progressRatio(g)).toBe(0);
+    expect(progressRatio(fillAllBut(g, -1))).toBe(1);
+  });
+
+  it('ignores wrong digits with immediate validation but counts them on completion', () => {
+    expect(progressRatio(enterDigit(newGame(), EMPTY, WRONG, NOW))).toBe(0);
+    const s = enterDigit(newGame({ validation: 'onCompletion' }), EMPTY, WRONG, NOW);
+    expect(progressRatio(s)).toBeGreaterThan(0);
   });
 });

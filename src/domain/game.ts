@@ -136,6 +136,16 @@ export function digitProgress(state: GameState): Record<Digit, number> {
   return counts;
 }
 
+/**
+ * Share of the cells to solve (0..1) that are filled, counted like digitProgress:
+ * only correct cells with immediate validation, every filled cell on completion.
+ */
+export function progressRatio(state: GameState): number {
+  const givens = state.puzzle.givens.filter((v) => v !== 0).length;
+  const placed = Object.values(digitProgress(state)).reduce((a, b) => a + b, 0);
+  return (placed - givens) / (CELL_COUNT - givens);
+}
+
 export const isBoardFull = (state: GameState): boolean => state.values.every((v) => v !== 0);
 
 /** Cells whose value differs from the solution. */

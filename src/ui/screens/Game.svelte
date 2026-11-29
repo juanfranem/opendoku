@@ -2,8 +2,8 @@
   import { Heart, Pause, Timer } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
   import { isDigit } from '../../domain/board';
-  import { digitProgress, hintsRemaining, isEditable } from '../../domain/game';
-  import { t } from '../../i18n/index.svelte';
+  import { digitProgress, hintsRemaining, isEditable, progressRatio } from '../../domain/game';
+  import { getLocale, t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
   import {
     checkBoard,
@@ -44,6 +44,8 @@
   const progress = $derived(game ? digitProgress(game) : null);
   const current = $derived(game && session.selected !== null ? game.values[session.selected]! : 0);
   const onCompletion = $derived(game?.rules.validation === 'onCompletion');
+  const ratio = $derived(game ? progressRatio(game) : 0);
+  const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }).format(ratio));
 
   function requestErase(): void {
     const cell = session.selected;
@@ -155,6 +157,10 @@
         <Timer size={18} aria-hidden="true" />
         <span class="visually-hidden">{t('game.time')}</span>
         <span class="time">{formatDuration(game.elapsedMs)}</span>
+      </span>
+      <span class="stat progress">
+        <progress max="1" value={ratio} aria-label={t('game.progress')}></progress>
+        <span aria-hidden="true">{percent}</span>
       </span>
       {#if !onCompletion}
         <span class="stat" class:alert={game.mistakes > 0}>
@@ -280,6 +286,28 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+  }
+
+  .progress progress {
+    width: 4rem;
+    height: 0.375rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-secondary);
+    overflow: hidden;
+    appearance: none;
+  }
+
+  .progress progress::-webkit-progress-bar {
+    background: var(--color-surface-secondary);
+  }
+
+  .progress progress::-webkit-progress-value {
+    background: var(--color-primary);
+  }
+
+  .progress progress::-moz-progress-bar {
+    background: var(--color-primary);
   }
 
   .stat.alert {

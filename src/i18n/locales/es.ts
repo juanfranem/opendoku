@@ -43,6 +43,7 @@ export const es: Messages = {
   'game.pause': 'Pausa',
   'game.time': 'Tiempo',
   'game.mistakes': 'Errores',
+  'game.progress': 'Progreso',
   'game.hintsLeft': 'Quedan {count} pistas',
   'game.undo': 'Deshacer',
   'game.redo': 'Rehacer',

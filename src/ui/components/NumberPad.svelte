@@ -4,7 +4,7 @@
   import { t } from '../../i18n/index.svelte';
 
   interface Props {
-    /** Correct placements per digit; 9 means complete. */
+    /** Placements per digit (see digitProgress); 9 means complete. */
     progress: Record<Digit, number>;
     /** Digit in the selected cell, if any. */
     current: number;
@@ -28,7 +28,11 @@
       onclick={() => ondigit(digit)}
     >
       <span aria-hidden="true">{digit}</span>
-      {#if completed}<span class="check" aria-hidden="true"><Check size={12} /></span>{/if}
+      {#if completed}
+        <span class="corner check" aria-hidden="true"><Check size={12} /></span>
+      {:else}
+        <span class="corner remaining" aria-hidden="true">{9 - progress[digit]}</span>
+      {/if}
     </button>
   {/each}
 </div>
@@ -79,11 +83,28 @@
     opacity: 0.45;
   }
 
-  .check {
+  .corner {
     position: absolute;
     top: 3px;
     right: 3px;
     display: inline-flex;
+  }
+
+  .check {
     color: var(--color-success);
+  }
+
+  /* How many of this digit are still to place. */
+  .remaining {
+    top: 2px;
+    right: 5px;
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .key.current .remaining {
+    color: inherit;
   }
 </style>

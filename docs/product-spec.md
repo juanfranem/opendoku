@@ -110,7 +110,9 @@ On narrow screens keep back, difficulty and pause visible; move the rest into th
 
 ### 5.2 Game info
 
-Elapsed time · mistakes (`Mistakes: 1/3`, or just the count if unlimited) · hints remaining · optional progress indicator [P3].
+Elapsed time · mistakes (`Mistakes: 1/3`, or just the count if unlimited) · hints remaining · progress bar with percentage of the cells to solve [P3, done].
+
+Each number-pad key shows how many of that digit are still to place [P3, done]; a completed digit shows a check instead. Both count like the pad (§7.1): correct cells only with immediate validation, every filled cell on completion.
 The mistake counter updates immediately.
 
 ### 5.3 Board

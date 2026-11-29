@@ -58,7 +58,7 @@ Platform
 - ☑ Sound effects (Web Audio synthesis) and vibration (where supported).
 - ☐ Accessibility settings: number size, high contrast, reduce motion, larger targets.
 - ☐ Board style: Soft.
-- ☐ Progress indicator and remaining-count per digit.
+- ☑ Progress indicator and remaining-count per digit.
 - ☐ Statistics charts.
 - ☐ Replay past daily challenges (practice, no streak).
 
