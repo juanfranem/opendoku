@@ -54,7 +54,9 @@ for (const { name, size, svg } of icons) {
   await page.setContent(
     `<style>html,body{margin:0;background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${svg}</svg>`,
   );
-  await page.locator('svg').screenshot({ path: fileURLToPath(new URL(name, OUT)), omitBackground: true });
+  await page
+    .locator('svg')
+    .screenshot({ path: fileURLToPath(new URL(name, OUT)), omitBackground: true });
   console.log('wrote', name);
 }
 await browser.close();
