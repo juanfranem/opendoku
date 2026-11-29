@@ -1,0 +1,259 @@
+/**
+ * Human solving techniques, used to grade puzzles and to pick hints.
+ * Each finder returns the first step that makes progress, or null.
+ */
+import {
+  BOXES,
+  CELL_COUNT,
+  COLS,
+  PEERS,
+  ROWS,
+  UNITS,
+  bitCount,
+  boxOf,
+  colOf,
+  digitBit,
+  digitsOf,
+  hasDigit,
+  rowOf,
+  type Digit,
+  DIGITS,
+} from '../board';
+import type { CandidateGrid } from './candidates';
+
+export type Technique =
+  | 'nakedSingle'
+  | 'hiddenSingle'
+  | 'lockedCandidates'
+  | 'nakedPair'
+  | 'hiddenPair'
+  | 'nakedTriple'
+  | 'hiddenTriple'
+  | 'xWing'
+  | 'swordfish'
+  | 'xyWing';
+
+export interface CellDigit {
+  cell: number;
+  digit: Digit;
+}
+
+export interface Step {
+  technique: Technique;
+  placements: CellDigit[];
+  eliminations: CellDigit[];
+}
+
+type Finder = (g: CandidateGrid) => Step | null;
+
+/** Difficulty tier of each technique (1 = easiest). */
+export const TECHNIQUE_TIER: Readonly<Record<Technique, number>> = {
+  nakedSingle: 1,
+  hiddenSingle: 2,
+  lockedCandidates: 3,
+  nakedPair: 3,
+  hiddenPair: 4,
+  nakedTriple: 4,
+  hiddenTriple: 4,
+  xWing: 4,
+  swordfish: 5,
+  xyWing: 5,
+};
+
+function* combinations<T>(items: readonly T[], k: number, start = 0): Generator<T[]> {
+  if (k === 0) {
+    yield [];
+    return;
+  }
+  for (let i = start; i <= items.length - k; i++) {
+    for (const rest of combinations(items, k - 1, i + 1)) yield [items[i]!, ...rest];
+  }
+}
+
+const isEmpty = (g: CandidateGrid, cell: number): boolean => g.values[cell] === 0;
+
+function cellsWith(g: CandidateGrid, unit: readonly number[], d: number): number[] {
+  return unit.filter((cell) => isEmpty(g, cell) && hasDigit(g.cands[cell]!, d));
+}
+
+function step(
+  technique: Technique,
+  placements: CellDigit[],
+  eliminations: CellDigit[] = [],
+): Step | null {
+  return placements.length > 0 || eliminations.length > 0
+    ? { technique, placements, eliminations }
+    : null;
+}
+
+const nakedSingle: Finder = (g) => {
+  for (let cell = 0; cell < CELL_COUNT; cell++) {
+    const mask = g.cands[cell]!;
+    if (isEmpty(g, cell) && bitCount(mask) === 1) {
+      return step('nakedSingle', [{ cell, digit: digitsOf(mask)[0]! }]);
+    }
+  }
+  return null;
+};
+
+const hiddenSingle: Finder = (g) => {
+  for (const unit of UNITS) {
+    for (const digit of DIGITS) {
+      const cells = cellsWith(g, unit, digit);
+      if (cells.length === 1) return step('hiddenSingle', [{ cell: cells[0]!, digit }]);
+    }
+  }
+  return null;
+};
+
+/** Pointing (box → line) and claiming (line → box). */
+const lockedCandidates: Finder = (g) => {
+  const eliminate = (from: readonly number[], keep: readonly number[], digit: Digit) =>
+    cellsWith(g, from, digit)
+      .filter((cell) => !keep.includes(cell))
+      .map((cell) => ({ cell, digit }));
+
+  for (const box of BOXES) {
+    for (const digit of DIGITS) {
+      const cells = cellsWith(g, box, digit);
+      if (cells.length < 2) continue;
+      const row = rowOf(cells[0]!);
+      const col = colOf(cells[0]!);
+      const line = cells.every((c) => rowOf(c) === row)
+        ? ROWS[row]
+        : cells.every((c) => colOf(c) === col)
+          ? COLS[col]
+          : null;
+      const found = line && step('lockedCandidates', [], eliminate(line, box, digit));
+      if (found) return found;
+    }
+  }
+  for (const line of [...ROWS, ...COLS]) {
+    for (const digit of DIGITS) {
+      const cells = cellsWith(g, line, digit);
+      if (cells.length < 2) continue;
+      const box = boxOf(cells[0]!);
+      if (!cells.every((c) => boxOf(c) === box)) continue;
+      const found = step('lockedCandidates', [], eliminate(BOXES[box]!, line, digit));
+      if (found) return found;
+    }
+  }
+  return null;
+};
+
+function nakedSubset(size: number, technique: Technique): Finder {
+  return (g) => {
+    for (const unit of UNITS) {
+      const pool = unit.filter((cell) => {
+        const n = bitCount(g.cands[cell]!);
+        return isEmpty(g, cell) && n >= 2 && n <= size;
+      });
+      for (const subset of combinations(pool, size)) {
+        const union = subset.reduce((mask, cell) => mask | g.cands[cell]!, 0);
+        if (bitCount(union) !== size) continue;
+        const eliminations = unit
+          .filter((cell) => isEmpty(g, cell) && !subset.includes(cell))
+          .flatMap((cell) => digitsOf(g.cands[cell]! & union).map((digit) => ({ cell, digit })));
+        const found = step(technique, [], eliminations);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+}
+
+function hiddenSubset(size: number, technique: Technique): Finder {
+  return (g) => {
+    for (const unit of UNITS) {
+      const pool = DIGITS.filter((d) => {
+        const n = cellsWith(g, unit, d).length;
+        return n >= 2 && n <= size;
+      });
+      for (const digits of combinations(pool, size)) {
+        const cells = [...new Set(digits.flatMap((d) => cellsWith(g, unit, d)))];
+        if (cells.length !== size) continue;
+        const keep = digits.reduce((mask, d) => mask | digitBit(d), 0);
+        const eliminations = cells.flatMap((cell) =>
+          digitsOf(g.cands[cell]! & ~keep).map((digit) => ({ cell, digit })),
+        );
+        const found = step(technique, [], eliminations);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+}
+
+/** X-Wing (size 2) and Swordfish (size 3), in both orientations. */
+function fish(size: number, technique: Technique): Finder {
+  const orientations = [
+    { base: ROWS, cover: COLS, coverIndex: colOf },
+    { base: COLS, cover: ROWS, coverIndex: rowOf },
+  ];
+  return (g) => {
+    for (const digit of DIGITS) {
+      for (const { base, cover, coverIndex } of orientations) {
+        const lines = base
+          .map((line) => cellsWith(g, line, digit))
+          .filter((cells) => cells.length >= 2 && cells.length <= size);
+        for (const chosen of combinations(lines, size)) {
+          const chosenCells = chosen.flat();
+          const coverLines = [...new Set(chosenCells.map(coverIndex))];
+          if (coverLines.length !== size) continue;
+          const eliminations = coverLines
+            .flatMap((i) => cellsWith(g, cover[i]!, digit))
+            .filter((cell) => !chosenCells.includes(cell))
+            .map((cell) => ({ cell, digit }));
+          const found = step(technique, [], eliminations);
+          if (found) return found;
+        }
+      }
+    }
+    return null;
+  };
+}
+
+const xyWing: Finder = (g) => {
+  const bivalue = (cell: number) => isEmpty(g, cell) && bitCount(g.cands[cell]!) === 2;
+  for (let pivot = 0; pivot < CELL_COUNT; pivot++) {
+    if (!bivalue(pivot)) continue;
+    const pivotMask = g.cands[pivot]!;
+    const wings = PEERS[pivot]!.filter(
+      (cell) => bivalue(cell) && bitCount(g.cands[cell]! & pivotMask) === 1,
+    );
+    for (const [a, b] of combinations(wings, 2) as Iterable<[number, number]>) {
+      const maskA = g.cands[a]!;
+      const maskB = g.cands[b]!;
+      const zA = maskA & ~pivotMask;
+      const zB = maskB & ~pivotMask;
+      // Wings must use different pivot digits and share the same third digit z.
+      if (zA !== zB || (maskA & pivotMask) === (maskB & pivotMask)) continue;
+      const z = digitsOf(zA)[0]!;
+      const eliminations = PEERS[a]!.filter(
+        (cell) =>
+          cell !== pivot &&
+          cell !== b &&
+          PEERS[b]!.includes(cell) &&
+          isEmpty(g, cell) &&
+          hasDigit(g.cands[cell]!, z),
+      ).map((cell) => ({ cell, digit: z }));
+      const found = step('xyWing', [], eliminations);
+      if (found) return found;
+    }
+  }
+  return null;
+};
+
+/** Ordered from easiest to hardest; the solver always applies the first that makes progress. */
+export const TECHNIQUES: readonly [Technique, Finder][] = [
+  ['nakedSingle', nakedSingle],
+  ['hiddenSingle', hiddenSingle],
+  ['lockedCandidates', lockedCandidates],
+  ['nakedPair', nakedSubset(2, 'nakedPair')],
+  ['hiddenPair', hiddenSubset(2, 'hiddenPair')],
+  ['nakedTriple', nakedSubset(3, 'nakedTriple')],
+  ['hiddenTriple', hiddenSubset(3, 'hiddenTriple')],
+  ['xWing', fish(2, 'xWing')],
+  ['swordfish', fish(3, 'swordfish')],
+  ['xyWing', xyWing],
+];

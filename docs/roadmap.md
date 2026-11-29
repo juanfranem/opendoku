@@ -18,11 +18,11 @@ Status: ☐ planned · ◐ in progress · ☑ done
 
 Domain
 
-- ☐ Board model, rules, candidates.
-- ☐ Brute-force solver with uniqueness check.
-- ☐ Human-technique solver (up to Swordfish / XY-Wing) and grading.
-- ☐ Seeded generator in a Web Worker, 5 levels, pre-generation cache.
-- ☐ Undo/redo history, hints, mistake limit.
+- ☑ Board model, rules, candidates.
+- ☑ Brute-force solver with uniqueness check.
+- ☑ Human-technique solver (up to Swordfish / XY-Wing) and grading.
+- ◐ Seeded generator in a Web Worker, 5 levels, pre-generation cache (generator done; worker and cache pending).
+- ☑ Undo/redo history, hints, mistake limit.
 
 Screens
 

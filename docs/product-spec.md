@@ -161,7 +161,7 @@ On entering a number:
 1. Check the cell is editable (not a given, not a hint).
 2. Validate according to the validation mode (§7.1).
 3. Update the board.
-4. If auto-remove candidates is enabled [P2], remove that digit from notes in the same row, column and box.
+4. Remove that digit from the notes of its row, column and box (on by default in the MVP; becomes a setting in P2). Undo restores those notes.
 5. Update progress and number-pad states.
 6. Check for completion (§7.3).
 

@@ -56,15 +56,15 @@ Runtime dependencies are kept to a minimum; any new one must be justified in a P
 opendoku/
 ├── src/
 │   ├── domain/                # Pure TypeScript. No DOM, no Svelte, no storage.
-│   │   ├── board.ts           # Grid model, coordinates, peers
-│   │   ├── rules.ts           # Validation, completion, candidates
-│   │   ├── history.ts         # Undo/redo commands
-│   │   ├── game.ts            # Game state transitions (reducer-style)
-│   │   ├── hints.ts           # Next logical step / hint selection
+│   │   ├── board.ts           # Geometry (units, peers), digit bitmasks, text format
+│   │   ├── game.ts            # Game state + actions (enter, notes, erase, hint, undo/redo)
+│   │   ├── hints.ts           # Picks the easiest next cell for a hint
 │   │   ├── solver/
 │   │   │   ├── bruteforce.ts  # Bitmask backtracking: solve + count solutions
-│   │   │   └── techniques/    # Human techniques used for grading and hints
-│   │   ├── generator.ts       # Seeded generation + uniqueness + grading
+│   │   │   ├── candidates.ts  # Values + candidate masks used by the logical solver
+│   │   │   ├── techniques.ts  # Human techniques used for grading and hints
+│   │   │   └── logical.ts     # Step-by-step human solver and grading
+│   │   ├── generator.ts       # Seeded generation + grading
 │   │   ├── difficulty.ts      # Level definitions and grading thresholds
 │   │   └── random.ts          # Seeded PRNG
 │   ├── workers/
@@ -105,72 +105,68 @@ opendoku/
 
 ## 4. Domain model
 
-```ts
-type Digit = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-type CellIndex = number; // 0..80, row-major
-type Grid = Uint8Array; // 81 cells, 0 = empty
+Grids are plain `number[]` of 81 cells (row-major, `0` = empty) so state serialises to JSON as-is. Digit sets (notes, candidates) are bitmasks where bit `d` means digit `d`. The solver uses typed arrays internally for speed.
 
+```ts
 interface Puzzle {
-  givens: Grid; // original numbers
-  solution: Grid; // unique solution
+  givens: number[]; // original numbers
+  solution: number[]; // unique solution
   difficulty: Difficulty; // 'novice'|'easy'|'medium'|'hard'|'expert'
   seed: string;
   generatorVersion: number;
-  score: number; // grading score within the level
+  steps: number; // logical steps needed; longer = harder within a level
 }
 
 interface GameState {
   id: string;
   puzzle: Puzzle;
-  values: Grid; // current values (incl. givens)
-  notes: Uint16Array; // 81 bitmasks, bit n = candidate n
-  hintCells: Set<CellIndex>;
+  rules: {
+    mistakeLimit: number | null; // mistakes that end the game; null = unlimited, 1 = none allowed
+    hintLimit: number | null; // null = unlimited
+    autoRemoveNotes: boolean;
+  };
+  source: { kind: 'random' } | { kind: 'daily'; date: string };
+  values: number[]; // current values (incl. givens)
+  notes: number[]; // candidate bitmask per cell
+  hintCells: number[];
   mistakes: number;
   hintsUsed: number;
   elapsedMs: number;
   status: 'playing' | 'won' | 'lost';
-  rules: {
-    mistakeLimit: number | null;
-    validation: 'immediate' | 'onComplete';
-    hintLimit: number | null;
-  };
-  undo: Command[];
-  redo: Command[];
-  source: { kind: 'random' } | { kind: 'daily'; date: string };
+  undo: Move[];
+  redo: Move[];
   startedAt: string;
   updatedAt: string;
 }
 ```
 
-Commands store before/after values for one cell (value and notes) so they can be undone exactly; auto-removed candidates in peers are part of the same command.
+A `Move` stores the before/after value and notes of every cell it touched, so it is undone exactly; candidates auto-removed from peers are part of the same move. Selection is UI state, not part of `GameState`. Validation mode (`onComplete`, P2) will be added to `rules` when implemented.
 
 ## 5. Puzzle generation
 
 Runs in `generator.worker.ts` so the UI never blocks.
 
-1. **Seeded PRNG** (`sfc32` seeded from a string hash). Random games use a random seed; daily games use `daily:<YYYY-MM-DD>`.
+1. **Seeded PRNG** (`sfc32` seeded from a `cyrb128` string hash). Random games use a random seed; daily games use `daily:<YYYY-MM-DD>`. Attempt _n_ uses the seed `<seed>#<n>`.
 2. **Full solution:** fill an empty grid with randomised bitmask backtracking.
-3. **Dig holes:** remove cells in a random (optionally symmetric) order; after each removal check uniqueness with the brute-force solver (stop counting at 2 solutions). Undo the removal if not unique.
-4. **Grade:** solve with the human-technique solver, applying the easiest available technique at each step. The hardest technique used and the number of steps produce a score.
-5. **Accept or retry:** if the grade matches the requested level, return it; otherwise retry with a new derived seed (bounded attempts, then return the closest match).
+3. **Dig holes:** remove clues in symmetric pairs (random order), keeping a removal only if the human-technique solver still solves the puzzle using techniques no harder than the level's tier. A puzzle solved by sound logic alone has a unique solution, so no separate uniqueness check is needed. If symmetric removal does not reach the tier, single clues are removed too. Digging stops at the level's minimum number of givens.
+4. **Grade:** the solver always applies the easiest technique available; the hardest one used is the puzzle's tier.
+5. **Accept or retry:** accept when the tier equals the level's tier; otherwise retry (max 200 attempts, then return the hardest candidate found).
 
-Technique tiers:
+| Level  | Tier | Hardest techniques allowed                        | Min givens | Typical givens |
+| ------ | ---- | ------------------------------------------------- | ---------- | -------------- |
+| Novice | 1    | Naked single                                      | 40         | 40–41          |
+| Easy   | 2    | Hidden single                                     | 34         | 34–35          |
+| Medium | 3    | Locked candidates (pointing/claiming), naked pair | 28         | 28–30          |
+| Hard   | 4    | Hidden pair/triple, naked triple, X-Wing          | 22         | 23–28          |
+| Expert | 5    | Swordfish, XY-Wing                                | 17         | 23–30          |
 
-| Level  | Max technique tier                       | Typical givens |
-| ------ | ---------------------------------------- | -------------- |
-| Novice | Naked single                             | 40–46          |
-| Easy   | Hidden single                            | 34–40          |
-| Medium | Pointing / claiming, naked pair          | 28–34          |
-| Hard   | Hidden pair/triple, naked triple, X-Wing | 24–30          |
-| Expert | Swordfish, XY-Wing, (later) chains       | 22–28          |
-
-Puzzles that need guessing (beyond the implemented techniques) are rejected.
+Puzzles that need guessing (beyond the implemented techniques) are never produced. Tests check on generated puzzles that no technique ever removes or places a wrong digit.
 
 **Pre-generation:** after starting a game, the worker generates the next puzzle for that difficulty and stores it in `puzzleCache`, so "New game" is instant.
 
 **Versioning:** `GENERATOR_VERSION` is bumped whenever the output for a given seed changes. Daily puzzles are identical across players running the same generator version.
 
-**Performance budget:** Novice–Hard < 300 ms, Expert < 2 s on a mid-range phone (measured in CI with a benchmark test on desktop, scaled).
+**Performance (desktop, 15 seeds per level):** median 5 ms (Novice), 7 ms (Easy), 50 ms (Medium), 430 ms (Hard), 240 ms (Expert); worst case 1.3 s (Hard). Phones are several times slower, which is why generation runs in a worker and the next puzzle is pre-generated.
 
 ## 6. Persistence
 

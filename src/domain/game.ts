@@ -1,0 +1,302 @@
+/**
+ * Game state transitions. Every action is a pure function returning a new state
+ * (or the same object when the action does not apply), which keeps undo/redo,
+ * persistence and tests simple.
+ */
+import { CELL_COUNT, DIGITS, PEERS, digitBit, isDigit, type Digit } from './board';
+import type { Puzzle } from './generator';
+import { nextHintCell } from './hints';
+
+export type GameStatus = 'playing' | 'won' | 'lost';
+
+export interface GameRules {
+  /** Number of mistakes that ends the game; null = unlimited (1 = no mistakes allowed). */
+  mistakeLimit: number | null;
+  /** Hints available per game; null = unlimited. */
+  hintLimit: number | null;
+  /** Remove a placed digit from the notes of its row, column and box. */
+  autoRemoveNotes: boolean;
+}
+
+export type GameSource = { kind: 'random' } | { kind: 'daily'; date: string };
+
+interface CellSnapshot {
+  cell: number;
+  value: number;
+  notes: number;
+}
+
+/** One undoable change: the state of every touched cell before and after. */
+export interface Move {
+  kind: 'value' | 'erase' | 'note' | 'hint';
+  before: CellSnapshot[];
+  after: CellSnapshot[];
+}
+
+export interface GameState {
+  id: string;
+  puzzle: Puzzle;
+  rules: GameRules;
+  source: GameSource;
+  values: number[];
+  /** Candidate bitmask per cell (bit d = digit d). */
+  notes: number[];
+  hintCells: number[];
+  mistakes: number;
+  hintsUsed: number;
+  elapsedMs: number;
+  status: GameStatus;
+  undo: Move[];
+  redo: Move[];
+  startedAt: string;
+  updatedAt: string;
+}
+
+export const DEFAULT_RULES: GameRules = { mistakeLimit: 3, hintLimit: 3, autoRemoveNotes: true };
+
+export interface NewGameOptions {
+  id: string;
+  puzzle: Puzzle;
+  rules?: GameRules;
+  source?: GameSource;
+  now: string;
+}
+
+export function createGame({
+  id,
+  puzzle,
+  rules = DEFAULT_RULES,
+  source = { kind: 'random' },
+  now,
+}: NewGameOptions): GameState {
+  return {
+    id,
+    puzzle,
+    rules,
+    source,
+    values: [...puzzle.givens],
+    notes: new Array<number>(CELL_COUNT).fill(0),
+    hintCells: [],
+    mistakes: 0,
+    hintsUsed: 0,
+    elapsedMs: 0,
+    status: 'playing',
+    undo: [],
+    redo: [],
+    startedAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Same puzzle and rules, fresh progress. */
+export function restartGame(state: GameState, id: string, now: string): GameState {
+  return createGame({ id, puzzle: state.puzzle, rules: state.rules, source: state.source, now });
+}
+
+export const isGiven = (state: GameState, cell: number): boolean => state.puzzle.givens[cell] !== 0;
+
+export const isEditable = (state: GameState, cell: number): boolean =>
+  state.status === 'playing' &&
+  cell >= 0 &&
+  cell < CELL_COUNT &&
+  !isGiven(state, cell) &&
+  !state.hintCells.includes(cell);
+
+export const isMistake = (state: GameState, cell: number): boolean =>
+  state.values[cell] !== 0 && state.values[cell] !== state.puzzle.solution[cell];
+
+export const hintsRemaining = (state: GameState): number | null =>
+  state.rules.hintLimit === null ? null : Math.max(0, state.rules.hintLimit - state.hintsUsed);
+
+/** How many correct placements each digit has (index 1..9). A digit is complete at 9. */
+export function digitProgress(state: GameState): Record<Digit, number> {
+  const counts = Object.fromEntries(DIGITS.map((d) => [d, 0])) as Record<Digit, number>;
+  state.values.forEach((v, cell) => {
+    if (isDigit(v) && v === state.puzzle.solution[cell]) counts[v]++;
+  });
+  return counts;
+}
+
+// ---------------------------------------------------------------------------
+// Internal helpers
+
+const snapshot = (values: number[], notes: number[], cell: number): CellSnapshot => ({
+  cell,
+  value: values[cell]!,
+  notes: notes[cell]!,
+});
+
+function applySnapshots(state: GameState, snapshots: CellSnapshot[]) {
+  const values = [...state.values];
+  const notes = [...state.notes];
+  for (const s of snapshots) {
+    values[s.cell] = s.value;
+    notes[s.cell] = s.notes;
+  }
+  return { values, notes };
+}
+
+const isSolved = (values: number[], solution: number[]): boolean =>
+  values.every((v, i) => v === solution[i]);
+
+/** Sets a digit in a cell, clears the cell's notes and optionally the digit from peer notes. */
+function writeDigit(state: GameState, cell: number, digit: number, kind: Move['kind']) {
+  const values = [...state.values];
+  const notes = [...state.notes];
+  const touched = new Set([cell]);
+  if (digit !== 0 && state.rules.autoRemoveNotes) {
+    for (const peer of PEERS[cell]!) if (notes[peer]! & digitBit(digit)) touched.add(peer);
+  }
+  const before = [...touched].map((c) => snapshot(values, notes, c));
+  values[cell] = digit;
+  notes[cell] = 0;
+  if (digit !== 0 && state.rules.autoRemoveNotes) {
+    for (const c of touched) if (c !== cell) notes[c]! &= ~digitBit(digit);
+  }
+  const after = [...touched].map((c) => snapshot(values, notes, c));
+  return { values, notes, move: { kind, before, after } satisfies Move };
+}
+
+function finish(state: GameState, now: string): GameState {
+  if (state.status !== 'playing') return { ...state, updatedAt: now };
+  if (isSolved(state.values, state.puzzle.solution))
+    return { ...state, status: 'won', updatedAt: now };
+  const limit = state.rules.mistakeLimit;
+  if (limit !== null && state.mistakes >= limit)
+    return { ...state, status: 'lost', updatedAt: now };
+  return { ...state, updatedAt: now };
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+
+/** Places `digit`, or clears the cell when it already holds that digit. Wrong digits count as mistakes. */
+export function enterDigit(state: GameState, cell: number, digit: Digit, now: string): GameState {
+  if (!isEditable(state, cell)) return state;
+  if (state.values[cell] === digit) return eraseCell(state, cell, now);
+
+  const { values, notes, move } = writeDigit(state, cell, digit, 'value');
+  const wrong = digit !== state.puzzle.solution[cell];
+  return finish(
+    {
+      ...state,
+      values,
+      notes,
+      mistakes: state.mistakes + (wrong ? 1 : 0),
+      undo: [...state.undo, move],
+      redo: [],
+    },
+    now,
+  );
+}
+
+/** Toggles a candidate in an empty cell. */
+export function toggleNote(state: GameState, cell: number, digit: Digit, now: string): GameState {
+  if (!isEditable(state, cell) || state.values[cell] !== 0) return state;
+  const notes = [...state.notes];
+  const before = [snapshot(state.values, notes, cell)];
+  notes[cell]! ^= digitBit(digit);
+  const after = [snapshot(state.values, notes, cell)];
+  return {
+    ...state,
+    notes,
+    undo: [...state.undo, { kind: 'note', before, after }],
+    redo: [],
+    updatedAt: now,
+  };
+}
+
+/** Clears the value, or all notes, of an editable cell. */
+export function eraseCell(state: GameState, cell: number, now: string): GameState {
+  if (!isEditable(state, cell)) return state;
+  if (state.values[cell] === 0 && state.notes[cell] === 0) return state;
+  const before = [snapshot(state.values, state.notes, cell)];
+  const values = [...state.values];
+  const notes = [...state.notes];
+  values[cell] = 0;
+  notes[cell] = 0;
+  const after = [snapshot(values, notes, cell)];
+  return {
+    ...state,
+    values,
+    notes,
+    undo: [...state.undo, { kind: 'erase', before, after }],
+    redo: [],
+    updatedAt: now,
+  };
+}
+
+export interface HintResult {
+  state: GameState;
+  /** The cell that received the hint, or null if no hint was given. */
+  cell: number | null;
+}
+
+/**
+ * Reveals the correct digit in `selected` when it is editable and not already
+ * correct; otherwise in the cell a human would most easily solve next.
+ */
+export function useHint(state: GameState, selected: number | null, now: string): HintResult {
+  const remaining = hintsRemaining(state);
+  if (state.status !== 'playing' || remaining === 0) return { state, cell: null };
+
+  const target =
+    selected !== null &&
+    isEditable(state, selected) &&
+    state.values[selected] !== state.puzzle.solution[selected]
+      ? selected
+      : nextHintCell(state.values, state.puzzle.solution);
+  if (target === null) return { state, cell: null };
+
+  const { values, notes, move } = writeDigit(state, target, state.puzzle.solution[target]!, 'hint');
+  const next = finish(
+    {
+      ...state,
+      values,
+      notes,
+      hintCells: [...state.hintCells, target],
+      hintsUsed: state.hintsUsed + 1,
+      undo: [...state.undo, move],
+      redo: [],
+    },
+    now,
+  );
+  return { state: next, cell: target };
+}
+
+/** Reverts the last move. Mistakes and hints already used are not refunded. */
+export function undo(state: GameState, now: string): GameState {
+  const move = state.undo.at(-1);
+  if (state.status !== 'playing' || !move) return state;
+  const cell = move.before[0]!.cell;
+  return {
+    ...state,
+    ...applySnapshots(state, move.before),
+    hintCells: move.kind === 'hint' ? state.hintCells.filter((c) => c !== cell) : state.hintCells,
+    undo: state.undo.slice(0, -1),
+    redo: [...state.redo, move],
+    updatedAt: now,
+  };
+}
+
+/** Re-applies the last undone move. Redoing a wrong digit does not count as a new mistake. */
+export function redo(state: GameState, now: string): GameState {
+  const move = state.redo.at(-1);
+  if (state.status !== 'playing' || !move) return state;
+  const cell = move.after[0]!.cell;
+  return finish(
+    {
+      ...state,
+      ...applySnapshots(state, move.after),
+      hintCells: move.kind === 'hint' ? [...state.hintCells, cell] : state.hintCells,
+      undo: [...state.undo, move],
+      redo: state.redo.slice(0, -1),
+    },
+    now,
+  );
+}
+
+export function addElapsed(state: GameState, ms: number): GameState {
+  if (state.status !== 'playing' || ms <= 0) return state;
+  return { ...state, elapsedMs: state.elapsedMs + ms };
+}
