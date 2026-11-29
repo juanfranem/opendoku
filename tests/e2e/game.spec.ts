@@ -51,7 +51,7 @@ test('ends the game at the mistake limit', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByText('None allowed').click();
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
 
   const game = await startGame(page);
   const index = emptyCells(game)[0]!;

@@ -1,6 +1,7 @@
 import type { Difficulty } from '../domain/difficulty';
 import type { GameState } from '../domain/game';
 import { GENERATOR_VERSION, type Puzzle } from '../domain/generator';
+import type { BackupData } from './backup';
 import { DEFAULT_SETTINGS, getDb, type GameRecord, type Settings } from './db';
 
 export async function loadSettings(): Promise<Settings> {
@@ -50,6 +51,44 @@ export async function hasCachedPuzzle(difficulty: Difficulty): Promise<boolean> 
 
 export async function cachePuzzle(puzzle: Puzzle): Promise<void> {
   await (await getDb()).put('puzzleCache', puzzle, puzzle.difficulty);
+}
+
+/** Everything a backup contains (the puzzle cache is regenerated, not exported). */
+export async function exportData(): Promise<BackupData> {
+  const db = await getDb();
+  return {
+    settings: await loadSettings(),
+    currentGame: (await db.get('currentGame', 'current')) ?? null,
+    records: await db.getAll('records'),
+  };
+}
+
+/** Replaces all user data in one transaction: either everything is imported or nothing changes. */
+export async function replaceAllData(data: BackupData): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction(['settings', 'currentGame', 'records'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('settings').put(data.settings, 'settings'),
+    tx.objectStore('currentGame').clear(),
+    tx.objectStore('records').clear(),
+  ]);
+  await Promise.all([
+    data.currentGame && tx.objectStore('currentGame').put(data.currentGame, 'current'),
+    ...data.records.map((record) => tx.objectStore('records').put(record)),
+  ]);
+  await tx.done;
+}
+
+/** Deletes saved game, records and settings. */
+export async function deleteAllData(): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction(['settings', 'currentGame', 'records'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('settings').clear(),
+    tx.objectStore('currentGame').clear(),
+    tx.objectStore('records').clear(),
+  ]);
+  await tx.done;
 }
 
 export async function getMeta<T>(key: string): Promise<T | undefined> {

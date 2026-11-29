@@ -1,0 +1,208 @@
+/**
+ * Backup file format (public contract, see docs/architecture.md#backup-format).
+ * Imported files are untrusted: everything is validated and rebuilt field by
+ * field before it can reach storage.
+ */
+import { CELL_COUNT, ALL_DIGITS_MASK } from '../domain/board';
+import { isDifficulty } from '../domain/difficulty';
+import type { GameRules, GameSource, GameState, Move } from '../domain/game';
+import type { Puzzle } from '../domain/generator';
+import { DEFAULT_SETTINGS, type GameRecord, type Settings } from './db';
+
+export const BACKUP_APP = 'opendoku';
+export const BACKUP_SCHEMA_VERSION = 1;
+export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+
+export interface BackupData {
+  settings: Settings;
+  currentGame: GameState | null;
+  records: GameRecord[];
+}
+
+export interface BackupFile {
+  app: typeof BACKUP_APP;
+  schemaVersion: number;
+  exportedAt: string;
+  appVersion: string;
+  data: BackupData;
+}
+
+export type BackupError = 'tooLarge' | 'notOpendoku' | 'tooNew' | 'invalid';
+export type ParseResult = { ok: true; data: BackupData } | { ok: false; error: BackupError };
+
+export function createBackup(data: BackupData, exportedAt: string, appVersion: string): BackupFile {
+  return { app: BACKUP_APP, schemaVersion: BACKUP_SCHEMA_VERSION, exportedAt, appVersion, data };
+}
+
+export const backupFileName = (date: Date): string =>
+  `opendoku-backup-${date.toISOString().slice(0, 10)}.json`;
+
+// ---------------------------------------------------------------------------
+// Validation helpers. Each `read*` returns a clean copy or throws `Invalid`.
+
+class Invalid extends Error {}
+
+function fail(): never {
+  throw new Invalid();
+}
+
+type Obj = Record<string, unknown>;
+
+const obj = (v: unknown): Obj =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : fail();
+
+const int = (v: unknown, min: number, max: number): number =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : fail();
+
+const num = (v: unknown, min: number, max = Number.MAX_SAFE_INTEGER): number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : fail();
+
+const str = (v: unknown, maxLength = 200): string =>
+  typeof v === 'string' && v.length <= maxLength ? v : fail();
+
+const date = (v: unknown): string => (Number.isNaN(Date.parse(str(v))) ? fail() : (v as string));
+
+const bool = (v: unknown): boolean => (typeof v === 'boolean' ? v : fail());
+
+function oneOf<T>(v: unknown, options: readonly T[]): T {
+  return options.includes(v as T) ? (v as T) : fail();
+}
+
+function list<T>(v: unknown, read: (item: unknown) => T, maxLength: number): T[] {
+  return Array.isArray(v) && v.length <= maxLength ? v.map(read) : fail();
+}
+
+const grid = (v: unknown, max: number): number[] =>
+  list(v, (x) => int(x, 0, max), CELL_COUNT).length === CELL_COUNT ? (v as number[]) : fail();
+
+const limit = (v: unknown): number | null => (v === null ? null : int(v, 1, 99));
+
+function readSettings(v: unknown): Settings {
+  const s = { ...DEFAULT_SETTINGS, ...obj(v) };
+  return {
+    theme: oneOf(s.theme, ['system', 'light', 'dark'] as const),
+    locale: oneOf(s.locale, ['system', 'en', 'es'] as const),
+    mistakeLimit: oneOf(s.mistakeLimit, [null, 1, 3, 5] as const),
+  };
+}
+
+function readSource(v: unknown): GameSource {
+  const s = obj(v);
+  if (s.kind === 'random') return { kind: 'random' };
+  if (s.kind === 'daily') return { kind: 'daily', date: str(s.date, 10) };
+  return fail();
+}
+
+function readRecord(v: unknown): GameRecord {
+  const r = obj(v);
+  return {
+    id: str(r.id),
+    difficulty: isDifficulty(r.difficulty) ? r.difficulty : fail(),
+    result: oneOf(r.result, ['won', 'lost'] as const),
+    elapsedMs: num(r.elapsedMs, 0),
+    mistakes: int(r.mistakes, 0, 10_000),
+    hintsUsed: int(r.hintsUsed, 0, 81),
+    source: readSource(r.source),
+    finishedAt: date(r.finishedAt),
+  };
+}
+
+function readPuzzle(v: unknown): Puzzle {
+  const p = obj(v);
+  const givens = grid(p.givens, 9);
+  const solution = grid(p.solution, 9);
+  if (solution.some((d) => d === 0) || givens.some((d, i) => d !== 0 && d !== solution[i])) fail();
+  return {
+    givens: [...givens],
+    solution: [...solution],
+    difficulty: isDifficulty(p.difficulty) ? p.difficulty : fail(),
+    seed: str(p.seed),
+    generatorVersion: int(p.generatorVersion, 1, 10_000),
+    steps: int(p.steps, 0, 10_000),
+  };
+}
+
+function readRules(v: unknown): GameRules {
+  const r = obj(v);
+  return {
+    mistakeLimit: limit(r.mistakeLimit),
+    hintLimit: limit(r.hintLimit),
+    autoRemoveNotes: bool(r.autoRemoveNotes),
+  };
+}
+
+function readMove(v: unknown): Move {
+  const m = obj(v);
+  const snapshots = (s: unknown) =>
+    list(
+      s,
+      (x) => {
+        const c = obj(x);
+        return {
+          cell: int(c.cell, 0, CELL_COUNT - 1),
+          value: int(c.value, 0, 9),
+          notes: int(c.notes, 0, ALL_DIGITS_MASK),
+        };
+      },
+      CELL_COUNT,
+    );
+  const before = snapshots(m.before);
+  const after = snapshots(m.after);
+  if (before.length === 0 || before.length !== after.length) fail();
+  return { kind: oneOf(m.kind, ['value', 'erase', 'note', 'hint'] as const), before, after };
+}
+
+function readGame(v: unknown): GameState {
+  const g = obj(v);
+  const puzzle = readPuzzle(g.puzzle);
+  const values = grid(g.values, 9);
+  if (puzzle.givens.some((d, i) => d !== 0 && values[i] !== d)) fail();
+  const hintCells = list(g.hintCells, (c) => int(c, 0, CELL_COUNT - 1), CELL_COUNT);
+  return {
+    id: str(g.id),
+    puzzle,
+    rules: readRules(g.rules),
+    source: readSource(g.source),
+    values: [...values],
+    notes: [...grid(g.notes, ALL_DIGITS_MASK)],
+    hintCells: [...hintCells],
+    mistakes: int(g.mistakes, 0, 10_000),
+    hintsUsed: int(g.hintsUsed, 0, CELL_COUNT),
+    elapsedMs: num(g.elapsedMs, 0),
+    status: oneOf(g.status, ['playing'] as const),
+    undo: list(g.undo, readMove, 10_000),
+    redo: list(g.redo, readMove, 10_000),
+    startedAt: date(g.startedAt),
+    updatedAt: date(g.updatedAt),
+  };
+}
+
+/** Parses and validates a backup file's text. Never throws. */
+export function parseBackup(text: string): ParseResult {
+  if (text.length > MAX_BACKUP_BYTES) return { ok: false, error: 'tooLarge' };
+  let file: Obj;
+  try {
+    file = obj(JSON.parse(text));
+  } catch {
+    return { ok: false, error: 'invalid' };
+  }
+  if (file.app !== BACKUP_APP) return { ok: false, error: 'notOpendoku' };
+  if (!Number.isInteger(file.schemaVersion) || (file.schemaVersion as number) < 1) {
+    return { ok: false, error: 'invalid' };
+  }
+  if ((file.schemaVersion as number) > BACKUP_SCHEMA_VERSION) return { ok: false, error: 'tooNew' };
+  // Future schema versions: migrate older `file.data` shapes here before reading.
+  try {
+    const data = obj(file.data);
+    return {
+      ok: true,
+      data: {
+        settings: readSettings(data.settings),
+        currentGame: data.currentGame == null ? null : readGame(data.currentGame),
+        records: list(data.records, readRecord, 100_000),
+      },
+    };
+  } catch {
+    return { ok: false, error: 'invalid' };
+  }
+}

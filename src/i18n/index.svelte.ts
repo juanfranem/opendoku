@@ -29,3 +29,13 @@ export function setLocalePreference(preference: Locale | 'system'): void {
 export function t(key: MessageKey, params?: Params): string {
   return translate(state.locale, key, params);
 }
+
+// Distributes over the key union: 'share.mistakes.other' → 'share.mistakes'.
+type BaseOf<K> = K extends `${infer B}.other` ? B : never;
+type CountBase = BaseOf<MessageKey>;
+
+/** Picks the `.one`/`.other` form for `count` using the locale's plural rules. */
+export function tCount(base: CountBase, count: number): string {
+  const form = new Intl.PluralRules(state.locale).select(count) === 'one' ? 'one' : 'other';
+  return t(`${base}.${form}` as MessageKey, { count });
+}

@@ -46,4 +46,8 @@ npm run dev
 
 ## Releases
 
-Maintainers push a tag `vX.Y.Z`; GitHub Actions builds and publishes the multi-arch image to GHCR.
+1. Bump the version and create the tag: `npm version <x.y.z>` (updates `package.json`, commits and tags `vX.Y.Z`).
+2. Push: `git push --follow-tags`.
+3. GitHub Actions (`release.yml`) re-runs every check, publishes the `linux/amd64` + `linux/arm64` image to `ghcr.io/juanfranem/opendoku` (tags `X.Y.Z`, `X.Y`, `X` from 1.0 on, `latest`) and creates a GitHub Release with generated notes.
+
+The release fails if the tag and the `package.json` version differ.

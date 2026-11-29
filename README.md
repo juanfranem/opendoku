@@ -9,7 +9,7 @@ A calm, minimal, open-source Sudoku you can self-host with one Docker command an
 - ✏️ Notes, undo/redo, hints, mistake limit, keyboard and screen-reader support.
 - 💾 Export/import your data as a backup file.
 
-> **Status:** in design. See the [roadmap](docs/roadmap.md).
+> **Status:** first version (`v0.1`) feature-complete, pending release. Statistics and daily challenges come next — see the [roadmap](docs/roadmap.md).
 
 ## Run it
 

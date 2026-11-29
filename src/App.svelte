@@ -3,7 +3,9 @@
   import { router } from './router.svelte';
   import { initGameSession, session } from './stores/game.svelte';
   import { prefillAll } from './stores/puzzles';
+  import { initPwa } from './stores/pwa.svelte';
   import { initSettings } from './stores/settings.svelte';
+  import Notices from './ui/components/Notices.svelte';
   import Difficulty from './ui/screens/Difficulty.svelte';
   import Game from './ui/screens/Game.svelte';
   import Home from './ui/screens/Home.svelte';
@@ -13,6 +15,7 @@
   let ready = $state(false);
 
   onMount(async () => {
+    initPwa();
     await Promise.all([initSettings(), initGameSession()]);
     ready = true;
     // Pre-generate puzzles once the first screen is on display.
@@ -34,4 +37,5 @@
   {/if}
 {/if}
 
+<Notices />
 <div class="visually-hidden" aria-live="polite" role="status">{session.announcement}</div>

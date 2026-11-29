@@ -95,4 +95,46 @@ export const es: Messages = {
   'settings.version': 'Versión {version}',
   'settings.license': 'Código abierto con licencia MIT.',
   'settings.source': 'Código fuente',
+  'settings.data': 'Datos',
+  'settings.data.description':
+    'Tus partidas se guardan solo en este dispositivo. Exporta una copia para no perderlas o pasarlas a otro dispositivo.',
+  'settings.export': 'Exportar copia',
+  'settings.import': 'Importar copia',
+  'settings.deleteAll': 'Borrar todos los datos',
+  'settings.install': 'Instalar app',
+  'settings.install.description': 'Juega a pantalla completa y sin conexión, como una app más.',
+  'settings.install.ios':
+    'Para instalarla en iPhone o iPad: pulsa Compartir y luego «Añadir a pantalla de inicio».',
+  'settings.insecure':
+    'Esta web no se sirve por HTTPS, así que no se puede instalar ni usar sin conexión.',
+
+  'confirm.import.title': '¿Reemplazar tus datos?',
+  'confirm.import.body': 'Todo lo guardado en este dispositivo se sustituirá por la copia.',
+  'confirm.import.action': 'Importar',
+  'confirm.deleteAll.title': '¿Borrar todos los datos?',
+  'confirm.deleteAll.body':
+    'Se borrarán tu partida guardada, tus resultados y tus ajustes. No se puede deshacer.',
+  'confirm.deleteAll.action': 'Borrar todo',
+
+  'backup.imported': 'Copia importada.',
+  'backup.deleted': 'Se han borrado todos los datos.',
+  'backup.error.invalid': 'Este archivo no es una copia válida de Opendoku.',
+  'backup.error.notOpendoku': 'Este archivo no es una copia de Opendoku.',
+  'backup.error.tooNew':
+    'Esta copia es de una versión más nueva de Opendoku. Actualiza la app y vuelve a intentarlo.',
+  'backup.error.tooLarge': 'Este archivo es demasiado grande para ser una copia.',
+
+  'pwa.update': 'Hay una versión nueva disponible.',
+  'pwa.reload': 'Actualizar',
+  'pwa.offlineReady': 'Lista para jugar sin conexión.',
+  'common.dismiss': 'Cerrar',
+
+  'results.share': 'Compartir',
+  'share.copied': 'Resultado copiado al portapapeles.',
+  'share.failed': 'No se ha podido compartir el resultado.',
+  'share.text': 'Opendoku · {difficulty} · {time} · {mistakes} · {hints}',
+  'share.mistakes.one': '{count} error',
+  'share.mistakes.other': '{count} errores',
+  'share.hints.one': '{count} pista',
+  'share.hints.other': '{count} pistas',
 };

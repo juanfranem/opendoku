@@ -1,18 +1,35 @@
 <script lang="ts">
-  import { House, Plus, Trophy } from '@lucide/svelte';
+  import { House, Plus, Share2, Trophy } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
+  import { renderResultCard, shareResult } from '../../share/share';
   import { session } from '../../stores/game.svelte';
+  import { showToast } from '../../stores/toast.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import { formatDuration } from '../format';
 
   const result = $derived(session.lastResult);
+  // Rendered ahead of time so sharing starts right inside the tap.
+  let card: Blob | null = null;
 
   onMount(() => {
-    if (!session.lastResult) navigate('home', { replace: true });
+    if (!session.lastResult) {
+      navigate('home', { replace: true });
+      return;
+    }
+    renderResultCard(session.lastResult.record)
+      .then((blob) => (card = blob))
+      .catch(() => (card = null));
   });
+
+  async function share(): Promise<void> {
+    if (!result) return;
+    const outcome = await shareResult(result.record, card);
+    if (outcome === 'copied') showToast(t('share.copied'));
+    else if (outcome === 'failed') showToast(t('share.failed'));
+  }
 </script>
 
 {#if result}
@@ -58,6 +75,10 @@
       <Button variant="secondary" onclick={() => navigate('home', { replace: true })}>
         {#snippet icon()}<House size={20} />{/snippet}
         {t('results.home')}
+      </Button>
+      <Button variant="text" onclick={() => void share()}>
+        {#snippet icon()}<Share2 size={18} />{/snippet}
+        {t('results.share')}
       </Button>
     </nav>
   </main>

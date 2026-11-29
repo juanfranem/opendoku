@@ -30,19 +30,19 @@ Screens
 - ☑ Difficulty selection.
 - ☑ Game screen: header, info, board, actions, number pad.
 - ☑ Pause overlay, auto-pause on background.
-- ◐ Results screen with share (text + image) (results done; share pending).
-- ◐ Settings (MVP set: theme, language, mistake limit, data, about) (data section pending).
+- ☑ Results screen with share (text + image).
+- ☑ Settings (MVP set: theme, language, mistake limit, data, about).
 
 Platform
 
 - ☑ Responsive layouts: phone portrait/landscape, tablet, desktop.
 - ☑ Keyboard play and screen-reader support.
 - ☑ Auto-save, exact restore, persistent storage request.
-- ☐ Backup export/import.
-- ☐ PWA: manifest, icons, offline, update prompt, install hints.
+- ☑ Backup export/import.
+- ☑ PWA: manifest, icons, offline, update prompt, install hints.
 - ☑ Game records stored (for future statistics).
-- ☐ `release.yml`: multi-arch image to GHCR on tags.
-- ☐ README with deployment guide.
+- ☑ `release.yml`: multi-arch image to GHCR on tags.
+- ☑ README with deployment guide.
 
 ## Phase 2 — Engagement
 

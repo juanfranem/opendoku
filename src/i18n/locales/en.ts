@@ -94,6 +94,47 @@ export const en = {
   'settings.version': 'Version {version}',
   'settings.license': 'Open source under the MIT licence.',
   'settings.source': 'Source code',
+  'settings.data': 'Data',
+  'settings.data.description':
+    'Your games are stored only on this device. Export a backup to keep them safe or move them to another device.',
+  'settings.export': 'Export backup',
+  'settings.import': 'Import backup',
+  'settings.deleteAll': 'Delete all data',
+  'settings.install': 'Install app',
+  'settings.install.description': 'Play full screen and offline, like a native app.',
+  'settings.install.ios': 'To install on iPhone or iPad: tap Share, then “Add to Home Screen”.',
+  'settings.insecure':
+    'This site is not served over HTTPS, so it cannot be installed or used offline.',
+
+  'confirm.import.title': 'Replace your data?',
+  'confirm.import.body': 'Everything on this device will be replaced by the backup.',
+  'confirm.import.action': 'Import',
+  'confirm.deleteAll.title': 'Delete all data?',
+  'confirm.deleteAll.body':
+    'Your saved game, results and settings will be deleted. This cannot be undone.',
+  'confirm.deleteAll.action': 'Delete everything',
+
+  'backup.imported': 'Backup imported.',
+  'backup.deleted': 'All data deleted.',
+  'backup.error.invalid': 'This file is not a valid Opendoku backup.',
+  'backup.error.notOpendoku': 'This file is not an Opendoku backup.',
+  'backup.error.tooNew':
+    'This backup comes from a newer version of Opendoku. Update the app and try again.',
+  'backup.error.tooLarge': 'This file is too large to be a backup.',
+
+  'pwa.update': 'A new version is available.',
+  'pwa.reload': 'Update',
+  'pwa.offlineReady': 'Ready to play offline.',
+  'common.dismiss': 'Dismiss',
+
+  'results.share': 'Share',
+  'share.copied': 'Result copied to the clipboard.',
+  'share.failed': 'Could not share the result.',
+  'share.text': 'Opendoku · {difficulty} · {time} · {mistakes} · {hints}',
+  'share.mistakes.one': '{count} mistake',
+  'share.mistakes.other': '{count} mistakes',
+  'share.hints.one': '{count} hint',
+  'share.hints.other': '{count} hints',
 } as const;
 
 export type MessageKey = keyof typeof en;
