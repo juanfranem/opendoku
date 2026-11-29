@@ -11,6 +11,8 @@
   import Home from './ui/screens/Home.svelte';
   import Results from './ui/screens/Results.svelte';
   import Settings from './ui/screens/Settings.svelte';
+  import Daily from './ui/screens/Daily.svelte';
+  import Statistics from './ui/screens/Statistics.svelte';
 
   let ready = $state(false);
 
@@ -34,6 +36,10 @@
     <Results />
   {:else if router.screen === 'settings'}
     <Settings />
+  {:else if router.screen === 'statistics'}
+    <Statistics />
+  {:else if router.screen === 'daily'}
+    <Daily />
   {/if}
 {/if}
 

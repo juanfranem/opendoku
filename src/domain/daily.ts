@@ -1,0 +1,79 @@
+/**
+ * Daily challenge: one puzzle per calendar day, identical for every player on
+ * the same generator version because the seed is derived from the date.
+ */
+import type { Difficulty } from './difficulty';
+import type { GameRecord } from './records';
+
+/** Indexed by Date#getDay(): Sunday first. Easier early in the week, Expert on Sunday. */
+const DIFFICULTY_BY_WEEKDAY: readonly Difficulty[] = [
+  'expert',
+  'easy',
+  'easy',
+  'medium',
+  'medium',
+  'hard',
+  'hard',
+];
+
+export interface DailyChallenge {
+  /** Local calendar date, YYYY-MM-DD. */
+  date: string;
+  difficulty: Difficulty;
+  seed: string;
+}
+
+/** The device's local calendar date as YYYY-MM-DD. */
+export function localDateKey(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Parses YYYY-MM-DD as a calendar day (UTC midnight, so day arithmetic ignores DST). */
+function dayNumber(key: string): number {
+  const [y, m, d] = key.split('-').map(Number) as [number, number, number];
+  return Date.UTC(y, m - 1, d) / 86_400_000;
+}
+
+export function dailyChallenge(date: string): DailyChallenge {
+  const weekday = new Date(dayNumber(date) * 86_400_000).getUTCDay();
+  return { date, difficulty: DIFFICULTY_BY_WEEKDAY[weekday]!, seed: `daily:${date}` };
+}
+
+/** Dates (YYYY-MM-DD) of daily challenges that were won. */
+export function completedDailyDates(records: readonly GameRecord[]): Set<string> {
+  return new Set(
+    records.flatMap((r) =>
+      r.source.kind === 'daily' && r.result === 'won' ? [r.source.date] : [],
+    ),
+  );
+}
+
+export interface DailyStreak {
+  current: number;
+  best: number;
+}
+
+/**
+ * Consecutive completed days. The current streak counts back from today, or
+ * from yesterday if today's challenge is not done yet (so it is not lost mid-day).
+ */
+export function dailyStreak(completed: ReadonlySet<string>, today: string): DailyStreak {
+  const days = [...completed].map(dayNumber).sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  days.forEach((day, i) => {
+    run = i > 0 && day === days[i - 1]! + 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+
+  const set = new Set(days);
+  let cursor = dayNumber(today);
+  if (!set.has(cursor)) cursor--;
+  let current = 0;
+  while (set.has(cursor)) {
+    current++;
+    cursor--;
+  }
+  return { current, best };
+}

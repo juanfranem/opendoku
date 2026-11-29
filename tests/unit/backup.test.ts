@@ -8,7 +8,7 @@ import {
   parseBackup,
   type BackupData,
 } from '../../src/storage/backup';
-import type { GameRecord } from '../../src/storage/db';
+import { DEFAULT_SETTINGS, type GameRecord } from '../../src/storage/db';
 import { CLASSIC, classicPuzzle } from './fixtures';
 
 const NOW = '2026-11-29T10:00:00.000Z';
@@ -28,7 +28,13 @@ function sampleData(): BackupData {
     finishedAt: NOW,
   };
   return {
-    settings: { theme: 'dark', locale: 'es', mistakeLimit: null },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      theme: 'dark',
+      locale: 'es',
+      mistakeLimit: null,
+      accent: 'green',
+    },
     currentGame: game,
     records: [record],
   };

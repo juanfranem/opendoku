@@ -7,7 +7,17 @@ import { CELL_COUNT, ALL_DIGITS_MASK } from '../domain/board';
 import { isDifficulty } from '../domain/difficulty';
 import type { GameRules, GameSource, GameState, Move } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
-import { DEFAULT_SETTINGS, type GameRecord, type Settings } from './db';
+import {
+  ACCENTS,
+  BOARD_SIZES,
+  DEFAULT_SETTINGS,
+  HINT_LIMITS,
+  LOCALE_PREFERENCES,
+  MISTAKE_LIMITS,
+  THEMES,
+  type GameRecord,
+  type Settings,
+} from './db';
 
 export const BACKUP_APP = 'opendoku';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -78,11 +88,18 @@ const grid = (v: unknown, max: number): number[] =>
 const limit = (v: unknown): number | null => (v === null ? null : int(v, 1, 99));
 
 function readSettings(v: unknown): Settings {
+  // Settings added after the backup was made take their defaults.
   const s = { ...DEFAULT_SETTINGS, ...obj(v) };
   return {
-    theme: oneOf(s.theme, ['system', 'light', 'dark'] as const),
-    locale: oneOf(s.locale, ['system', 'en', 'es'] as const),
-    mistakeLimit: oneOf(s.mistakeLimit, [null, 1, 3, 5] as const),
+    theme: oneOf(s.theme, THEMES),
+    locale: oneOf(s.locale, LOCALE_PREFERENCES),
+    accent: oneOf(s.accent, ACCENTS),
+    boardSize: oneOf(s.boardSize, BOARD_SIZES),
+    mistakeLimit: oneOf(s.mistakeLimit, MISTAKE_LIMITS),
+    hintLimit: oneOf(s.hintLimit, HINT_LIMITS),
+    highlightPeers: bool(s.highlightPeers),
+    highlightSameNumber: bool(s.highlightSameNumber),
+    autoRemoveNotes: bool(s.autoRemoveNotes),
   };
 }
 

@@ -1,0 +1,116 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { DIFFICULTIES, type Difficulty } from '../../domain/difficulty';
+  import type { GameRecord } from '../../domain/records';
+  import { computeStats } from '../../domain/statistics';
+  import { getLocale, t } from '../../i18n/index.svelte';
+  import { goBack } from '../../router.svelte';
+  import { allRecords } from '../../storage/repositories';
+  import Card from '../components/Card.svelte';
+  import ChoiceGroup from '../components/ChoiceGroup.svelte';
+  import ScreenHeader from '../components/ScreenHeader.svelte';
+  import { formatDuration } from '../format';
+
+  let records: GameRecord[] = $state.raw([]);
+  let loaded = $state(false);
+  let filter: Difficulty | 'all' = $state('all');
+
+  onMount(async () => {
+    records = await allRecords();
+    loaded = true;
+  });
+
+  const stats = $derived(computeStats(records, filter === 'all' ? undefined : filter));
+  const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }));
+  const time = (ms: number | null) => (ms === null ? '—' : formatDuration(ms));
+
+  const tiles = $derived([
+    { label: t('stats.played'), value: String(stats.played) },
+    { label: t('stats.won'), value: String(stats.won) },
+    {
+      label: t('stats.winRate'),
+      value: stats.winRate === null ? '—' : percent.format(stats.winRate),
+    },
+    { label: t('stats.bestTime'), value: time(stats.bestMs) },
+    { label: t('stats.averageTime'), value: time(stats.averageMs) },
+    { label: t('stats.totalTime'), value: formatDuration(stats.totalMs) },
+    { label: t('stats.currentStreak'), value: String(stats.currentStreak) },
+    { label: t('stats.bestStreak'), value: String(stats.bestStreak) },
+    { label: t('stats.hints'), value: String(stats.hintsUsed) },
+    { label: t('stats.mistakes'), value: String(stats.mistakes) },
+  ]);
+</script>
+
+<main class="screen">
+  <ScreenHeader title={t('stats.title')} onback={() => goBack()} />
+
+  <ChoiceGroup
+    legend={t('stats.filter')}
+    value={filter}
+    options={[
+      { value: 'all', label: t('stats.all') },
+      ...DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) })),
+    ]}
+    onchange={(value) => (filter = value)}
+  />
+
+  {#if !loaded}
+    <!-- Avoid flashing the empty state while records load. -->
+  {:else if stats.played === 0}
+    <p class="empty">{t('stats.empty')}</p>
+  {:else}
+    <dl class="tiles">
+      {#each tiles as tile (tile.label)}
+        <Card>
+          <div class="tile">
+            <dt>{tile.label}</dt>
+            <dd>{tile.value}</dd>
+          </div>
+        </Card>
+      {/each}
+    </dl>
+  {/if}
+</main>
+
+<style>
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    width: min(100%, 40rem);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-4) var(--space-8);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-section);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty {
+    margin: var(--space-8) 0;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+</style>

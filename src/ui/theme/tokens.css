@@ -66,6 +66,9 @@
 
   /* Sizing */
   --target-min: 48px;
+  /* Board size setting: share of the available space, and multiplier on the maximum size. */
+  --board-fill: 1;
+  --board-scale: 1;
   --button-height-primary: 3.25rem;
   --button-height-secondary: 3rem;
 
@@ -81,6 +84,46 @@
   --duration-dialog: 220ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-board-size='small'] {
+  --board-fill: 0.88;
+  --board-scale: 0.85;
+}
+
+:root[data-board-size='large'] {
+  --board-scale: 1.2;
+}
+
+/* Accent colours (violet is the default above). Same contrast level as violet. */
+:root[data-accent='blue'] {
+  --color-primary: light-dark(#2f6bd0, #78a6f5);
+  --color-primary-light: light-dark(#dce8fd, #2e3f63);
+  --color-primary-dark: light-dark(#2456ad, #9dbffa);
+  --color-cell-selected: light-dark(#dce8fd, #2e3f63);
+  --color-cell-peer: light-dark(#eef3fc, #2f3547);
+  --color-cell-same-number: light-dark(#e3ecfc, #36405a);
+  --color-value-user: light-dark(#2f6bd0, #9dbffa);
+}
+
+:root[data-accent='green'] {
+  --color-primary: light-dark(#1f7f53, #5ccb95);
+  --color-primary-light: light-dark(#d6f2e4, #2c4a3d);
+  --color-primary-dark: light-dark(#186643, #86ddb1);
+  --color-cell-selected: light-dark(#d6f2e4, #2c4a3d);
+  --color-cell-peer: light-dark(#eef8f2, #2e3a36);
+  --color-cell-same-number: light-dark(#e1f3e9, #33463e);
+  --color-value-user: light-dark(#1f7f53, #86ddb1);
+}
+
+:root[data-accent='pink'] {
+  --color-primary: light-dark(#c2417a, #f27fb0);
+  --color-primary-light: light-dark(#fddeeb, #5a2e44);
+  --color-primary-dark: light-dark(#a03463, #f7a3c7);
+  --color-cell-selected: light-dark(#fddeeb, #5a2e44);
+  --color-cell-peer: light-dark(#fbeff4, #3d2f38);
+  --color-cell-same-number: light-dark(#f9e3ed, #4a3341);
+  --color-value-user: light-dark(#c2417a, #f7a3c7);
 }
 
 :root[data-theme='light'] {

@@ -1,0 +1,323 @@
+<script lang="ts">
+  import { Check, ChevronLeft, ChevronRight, Flame, Play } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import {
+    completedDailyDates,
+    dailyChallenge,
+    dailyStreak,
+    localDateKey,
+  } from '../../domain/daily';
+  import type { GameRecord } from '../../domain/records';
+  import { getLocale, t, tCount } from '../../i18n/index.svelte';
+  import { goBack, navigate } from '../../router.svelte';
+  import { allRecords } from '../../storage/repositories';
+  import { session, startDailyGame } from '../../stores/game.svelte';
+  import Button from '../components/Button.svelte';
+  import Card from '../components/Card.svelte';
+  import Dialog from '../components/Dialog.svelte';
+  import ScreenHeader from '../components/ScreenHeader.svelte';
+  import { formatDuration } from '../format';
+
+  const today = localDateKey(new Date());
+  const challenge = dailyChallenge(today);
+
+  let records: GameRecord[] = $state.raw([]);
+  let loaded = $state(false);
+  let confirmReplace = $state(false);
+  // Month shown in the history calendar (first day of month).
+  let month = $state(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+
+  onMount(async () => {
+    records = await allRecords();
+    loaded = true;
+  });
+
+  const completed = $derived(completedDailyDates(records));
+  const streak = $derived(dailyStreak(completed, today));
+  const todayRecord = $derived(
+    records.find((r) => r.result === 'won' && r.source.kind === 'daily' && r.source.date === today),
+  );
+  const inProgress = $derived(
+    session.game?.source.kind === 'daily' && session.game.source.date === today,
+  );
+
+  const locale = $derived(getLocale());
+  const longDate = $derived(
+    new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+  );
+  const monthTitle = $derived(
+    new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(month),
+  );
+  const firstDay = $derived(
+    (
+      new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number } }
+    ).getWeekInfo?.().firstDay ?? 1,
+  );
+  const weekdays = $derived(
+    Array.from({ length: 7 }, (_, i) => {
+      // 2024-01-01 was a Monday (ISO day 1).
+      const day = ((firstDay - 1 + i) % 7) + 1;
+      return new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(new Date(2024, 0, day));
+    }),
+  );
+  const cells = $derived.by(() => {
+    const year = month.getFullYear();
+    const m = month.getMonth();
+    const isoFirst = ((month.getDay() + 6) % 7) + 1; // 1 = Monday … 7 = Sunday
+    const offset = (isoFirst - firstDay + 7) % 7;
+    const days = new Date(year, m + 1, 0).getDate();
+    return [
+      ...Array.from({ length: offset }, () => null),
+      ...Array.from({ length: days }, (_, i) => {
+        const date = new Date(year, m, i + 1);
+        const key = localDateKey(date);
+        return { day: i + 1, key, date, done: completed.has(key), today: key === today };
+      }),
+    ];
+  });
+  const isCurrentMonth = $derived(
+    month.getFullYear() === new Date().getFullYear() && month.getMonth() === new Date().getMonth(),
+  );
+
+  function shiftMonth(delta: number): void {
+    month = new Date(month.getFullYear(), month.getMonth() + delta, 1);
+  }
+
+  function play(): void {
+    if (inProgress) navigate('game', { replace: true });
+    else if (session.game?.status === 'playing') confirmReplace = true;
+    else void startDailyGame(today);
+  }
+</script>
+
+<main class="screen">
+  <ScreenHeader title={t('daily.title')} onback={() => goBack()} />
+
+  <Card elevated>
+    <p class="date">{longDate.format(new Date())}</p>
+    <!-- Status depends on stored records: render it once they are loaded. -->
+    {#if loaded}
+      <p class="meta">
+        {t(`difficulty.${challenge.difficulty}`)} ·
+        {#if todayRecord}
+          <span class="done">
+            <Check size={16} aria-hidden="true" />
+            {t('daily.completed', { time: formatDuration(todayRecord.elapsedMs) })}
+          </span>
+        {:else if inProgress}
+          {t('daily.inProgress')}
+        {:else}
+          {t('daily.notStarted')}
+        {/if}
+      </p>
+      {#if todayRecord}
+        <Button variant="secondary" disabled>{t('daily.done')}</Button>
+      {:else}
+        <Button variant="primary" disabled={session.loading} onclick={play}>
+          {#snippet icon()}<Play size={20} />{/snippet}
+          {inProgress ? t('daily.continue') : t('daily.play')}
+        </Button>
+      {/if}
+      {#if session.loading}
+        <p class="meta" role="status">{t('difficulty.preparing')}</p>
+      {/if}
+    {/if}
+  </Card>
+
+  <div class="streaks">
+    <Card>
+      <span class="streak-value">
+        <Flame size={20} aria-hidden="true" />{tCount('daily.days', streak.current)}
+      </span>
+      <span class="label">{t('daily.streak')}</span>
+    </Card>
+    <Card>
+      <span class="streak-value">{tCount('daily.days', streak.best)}</span>
+      <span class="label">{t('daily.bestStreak')}</span>
+    </Card>
+  </div>
+
+  <section aria-labelledby="history-title">
+    <div class="month">
+      <h2 id="history-title">
+        {t('daily.history')} · <span class="month-name">{monthTitle}</span>
+      </h2>
+      <div class="month-nav">
+        <button type="button" aria-label={t('daily.previousMonth')} onclick={() => shiftMonth(-1)}>
+          <ChevronLeft size={20} />
+        </button>
+        <button
+          type="button"
+          aria-label={t('daily.nextMonth')}
+          disabled={isCurrentMonth}
+          onclick={() => shiftMonth(1)}
+        >
+          <ChevronRight size={20} />
+        </button>
+      </div>
+    </div>
+    <div class="calendar">
+      {#each weekdays as weekday, i (i)}
+        <span class="weekday" aria-hidden="true">{weekday}</span>
+      {/each}
+      {#each cells as cell, i (cell?.key ?? `pad-${i}`)}
+        {#if cell}
+          <span class="day" class:done={cell.done} class:today={cell.today}>
+            <span aria-hidden="true">{cell.day}</span>
+            <span class="visually-hidden">
+              {cell.done
+                ? t('daily.dayCompleted', { date: longDate.format(cell.date) })
+                : longDate.format(cell.date)}
+            </span>
+          </span>
+        {:else}
+          <span></span>
+        {/if}
+      {/each}
+    </div>
+  </section>
+</main>
+
+<Dialog
+  open={confirmReplace}
+  title={t('confirm.newGame.title')}
+  description={t('confirm.newGame.body')}
+  oncancel={() => (confirmReplace = false)}
+>
+  <Button
+    variant="primary"
+    onclick={() => {
+      confirmReplace = false;
+      void startDailyGame(today);
+    }}
+  >
+    {t('confirm.newGame.action')}
+  </Button>
+  <Button variant="secondary" onclick={() => (confirmReplace = false)}>{t('common.cancel')}</Button>
+</Dialog>
+
+<style>
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    width: min(100%, 32rem);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-4) var(--space-8);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .date {
+    font-family: var(--font-heading);
+    font-size: var(--text-section);
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .meta {
+    color: var(--color-text-secondary);
+  }
+
+  .done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-success);
+    font-weight: 600;
+  }
+
+  .streaks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .streak-value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-heading);
+    font-size: var(--text-section);
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .label {
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+  }
+
+  .month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+  }
+
+  h2 {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .month-name {
+    text-transform: capitalize;
+  }
+
+  .month-nav {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .month-nav button {
+    display: grid;
+    place-items: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    border: none;
+    border-radius: var(--radius-button);
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .month-nav button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--space-1);
+    text-align: center;
+  }
+
+  .weekday {
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .day {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day.done {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+  }
+
+  .day.today:not(.done) {
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+  }
+</style>

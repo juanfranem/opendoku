@@ -23,6 +23,7 @@
     toggleNotesMode,
     undoMove,
   } from '../../stores/game.svelte';
+  import { settings } from '../../stores/settings.svelte';
   import ActionBar from '../components/ActionBar.svelte';
   import Board from '../components/Board.svelte';
   import Button from '../components/Button.svelte';
@@ -130,7 +131,14 @@
     </div>
 
     <div class="board">
-      <Board {game} selected={session.selected} hidden={session.paused} onselect={select} />
+      <Board
+        {game}
+        selected={session.selected}
+        hidden={session.paused}
+        highlightPeers={settings.highlightPeers}
+        highlightSame={settings.highlightSameNumber}
+        onselect={select}
+      />
     </div>
 
     <div class="controls">
@@ -230,7 +238,7 @@
     grid-area: board;
     justify-self: center;
     /* Fit the width, but leave room below for actions and the number pad. */
-    width: min(100%, 34rem, 100dvh - 19rem);
+    width: min(100% * var(--board-fill), 34rem * var(--board-scale), 100dvh - 19rem);
     min-width: 16rem;
   }
 
@@ -255,7 +263,7 @@
     }
 
     .board {
-      width: min(100dvh - 6rem, 100vw - 28rem, 45rem);
+      width: min((100dvh - 6rem) * var(--board-fill), 100vw - 28rem, 45rem * var(--board-scale));
       align-self: start;
     }
 

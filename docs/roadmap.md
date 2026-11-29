@@ -46,11 +46,11 @@ Platform
 
 ## Phase 2 — Engagement
 
-- ☐ Statistics screen with difficulty filter.
-- ☐ Daily challenge with weekday difficulty rotation, history and streaks.
-- ☐ Game settings: highlight toggles, validation on completion, auto-remove candidates, auto-fill notes, confirm erase/hint, hint limit.
-- ☐ Appearance: accent colours, board size.
-- ☐ Data: reset statistics, restore default settings.
+- ☑ Statistics screen with difficulty filter.
+- ☑ Daily challenge with weekday difficulty rotation, history and streaks.
+- ◐ Game settings: highlight toggles ☑, auto-remove candidates ☑, hint limit ☑; validation on completion, show mistakes, auto-fill notes, confirm erase/hint pending.
+- ☑ Appearance: accent colours, board size.
+- ☑ Data: reset statistics, restore default settings.
 
 ## Phase 3 — Polish
 

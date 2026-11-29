@@ -4,6 +4,7 @@
  * when time runs and what happens when a game ends.
  */
 import { colOf, rowOf, type Digit } from '../domain/board';
+import { dailyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
   addElapsed,
@@ -16,8 +17,10 @@ import {
   toggleNote,
   undo,
   useHint,
+  type GameSource,
   type GameState,
 } from '../domain/game';
+import type { Puzzle } from '../domain/generator';
 import { t } from '../i18n/index.svelte';
 import { navigate } from '../router.svelte';
 import type { GameRecord } from '../storage/db';
@@ -29,10 +32,10 @@ import {
   recordsFor,
   saveCurrentGame,
 } from '../storage/repositories';
+import { generateInWorker } from '../workers/generator-client';
 import { takePuzzle } from './puzzles';
 import { settings } from './settings.svelte';
 
-export const HINT_LIMIT = 3;
 const SAVE_DELAY_MS = 400;
 
 export interface GameResult {
@@ -138,14 +141,31 @@ export function suspend(): void {
 // ---------------------------------------------------------------------------
 // Game lifecycle
 
-export async function startNewGame(difficulty: Difficulty): Promise<void> {
+/** Starts a random game of the given difficulty. */
+export function startNewGame(difficulty: Difficulty): Promise<void> {
+  return begin(() => takePuzzle(difficulty), { kind: 'random' });
+}
+
+/** Starts the daily challenge for a date (YYYY-MM-DD). */
+export function startDailyGame(date: string): Promise<void> {
+  const { difficulty, seed } = dailyChallenge(date);
+  return begin(() => generateInWorker(difficulty, seed), { kind: 'daily', date });
+}
+
+async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Promise<void> {
   session.loading = true;
   try {
-    const puzzle = await takePuzzle(difficulty);
+    const puzzle = await getPuzzle();
     session.game = createGame({
       id: newId(),
       puzzle,
-      rules: { mistakeLimit: settings.mistakeLimit, hintLimit: HINT_LIMIT, autoRemoveNotes: true },
+      // Rules are fixed when the game starts; changing settings later affects new games only.
+      rules: {
+        mistakeLimit: settings.mistakeLimit,
+        hintLimit: settings.hintLimit,
+        autoRemoveNotes: settings.autoRemoveNotes,
+      },
+      source,
       now: now(),
     });
     session.selected = null;

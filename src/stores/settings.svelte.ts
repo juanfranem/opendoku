@@ -20,11 +20,19 @@ function applyTheme(theme: ThemePreference): void {
 function apply(): void {
   applyTheme(settings.theme);
   setLocalePreference(settings.locale);
+  const root = document.documentElement;
+  if (settings.accent === 'violet') delete root.dataset.accent;
+  else root.dataset.accent = settings.accent;
+  root.dataset.boardSize = settings.boardSize;
 }
 
 export async function initSettings(): Promise<void> {
   Object.assign(settings, await loadSettings());
   apply();
+}
+
+export async function restoreDefaultSettings(): Promise<void> {
+  await updateSettings({ ...DEFAULT_SETTINGS });
 }
 
 export async function updateSettings(changes: Partial<Settings>): Promise<void> {

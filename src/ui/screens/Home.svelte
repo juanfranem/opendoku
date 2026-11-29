@@ -1,13 +1,21 @@
 <script lang="ts">
-  import { Play, Plus, Settings } from '@lucide/svelte';
+  import { ChartNoAxesColumn, Check, Play, Plus, Settings, Trophy } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import { completedDailyDates, localDateKey } from '../../domain/daily';
   import { t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
+  import { allRecords } from '../../storage/repositories';
   import { session } from '../../stores/game.svelte';
   import Button from '../components/Button.svelte';
   import Logo from '../components/Logo.svelte';
   import { formatDuration } from '../format';
 
   const saved = $derived(session.game?.status === 'playing' ? session.game : null);
+  let dailyDone = $state(false);
+
+  onMount(async () => {
+    dailyDone = completedDailyDates(await allRecords()).has(localDateKey(new Date()));
+  });
 </script>
 
 <main class="home">
@@ -41,6 +49,17 @@
         {t('home.play')}
       </Button>
     {/if}
+    <Button variant="secondary" onclick={() => navigate('daily')}>
+      {#snippet icon()}<Trophy size={20} />{/snippet}
+      {t('home.dailyChallenge')}
+      {#if dailyDone}
+        <span class="badge"><Check size={14} aria-hidden="true" />{t('home.dailyDone')}</span>
+      {/if}
+    </Button>
+    <Button variant="secondary" onclick={() => navigate('statistics')}>
+      {#snippet icon()}<ChartNoAxesColumn size={20} />{/snippet}
+      {t('home.statistics')}
+    </Button>
     <Button variant="secondary" onclick={() => navigate('settings')}>
       {#snippet icon()}<Settings size={20} />{/snippet}
       {t('home.settings')}
@@ -49,6 +68,18 @@
 </main>
 
 <style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-light);
+    color: var(--color-primary-dark);
+    font-size: var(--text-secondary);
+    font-weight: 600;
+  }
+
   .home {
     display: flex;
     flex-direction: column;

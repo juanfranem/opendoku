@@ -1,7 +1,12 @@
 /** User-facing data operations: export, import and delete. */
 import { backupFileName, createBackup, parseBackup, type ParseResult } from '../storage/backup';
 import type { BackupData } from '../storage/backup';
-import { deleteAllData, exportData, replaceAllData } from '../storage/repositories';
+import {
+  deleteAllData,
+  deleteAllRecords,
+  exportData,
+  replaceAllData,
+} from '../storage/repositories';
 import { flushSave, initGameSession } from './game.svelte';
 import { initSettings } from './settings.svelte';
 
@@ -27,6 +32,10 @@ async function reloadState(): Promise<void> {
 export async function importBackup(data: BackupData): Promise<void> {
   await replaceAllData(data);
   await reloadState();
+}
+
+export async function resetStatistics(): Promise<void> {
+  await deleteAllRecords();
 }
 
 export async function deleteEverything(): Promise<void> {

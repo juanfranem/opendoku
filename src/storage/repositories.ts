@@ -34,6 +34,14 @@ export async function recordsFor(difficulty: Difficulty): Promise<GameRecord[]> 
   return (await getDb()).getAllFromIndex('records', 'byDifficulty', difficulty);
 }
 
+export async function allRecords(): Promise<GameRecord[]> {
+  return (await getDb()).getAll('records');
+}
+
+export async function deleteAllRecords(): Promise<void> {
+  await (await getDb()).clear('records');
+}
+
 /** Removes and returns the cached puzzle for a difficulty, if it was made by this generator version. */
 export async function takeCachedPuzzle(difficulty: Difficulty): Promise<Puzzle | null> {
   const db = await getDb();

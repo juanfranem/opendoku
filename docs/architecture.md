@@ -66,6 +66,9 @@ opendoku/
 │   │   │   └── logical.ts     # Step-by-step human solver and grading
 │   │   ├── generator.ts       # Seeded generation + grading
 │   │   ├── difficulty.ts      # Level definitions and grading thresholds
+│   │   ├── records.ts         # Finished-game record type
+│   │   ├── statistics.ts      # Aggregates records into statistics
+│   │   ├── daily.ts           # Daily challenge: date seed, weekday difficulty, streaks
 │   │   └── random.ts          # Seeded PRNG
 │   ├── workers/
 │   │   └── generator.worker.ts

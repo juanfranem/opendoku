@@ -1,6 +1,13 @@
 <script lang="ts">
-  import { Download, Smartphone, Trash2, Upload } from '@lucide/svelte';
-  import { t } from '../../i18n/index.svelte';
+  import {
+    ChartNoAxesColumn,
+    Download,
+    RotateCcw,
+    Smartphone,
+    Trash2,
+    Upload,
+  } from '@lucide/svelte';
+  import { t, type MessageKey } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import type { BackupData } from '../../storage/backup';
   import {
@@ -8,22 +15,40 @@
     downloadBackup,
     importBackup,
     readBackupFile,
+    resetStatistics,
   } from '../../stores/data';
   import { install, needsManualIosInstall, pwa } from '../../stores/pwa.svelte';
-  import { settings, updateSettings } from '../../stores/settings.svelte';
+  import { restoreDefaultSettings, settings, updateSettings } from '../../stores/settings.svelte';
   import { showToast } from '../../stores/toast.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
+  import Switch from '../components/Switch.svelte';
 
   const SOURCE_URL = 'https://github.com/juanfranem/opendoku';
 
   let fileInput: HTMLInputElement | undefined = $state();
   // Raw (not deeply reactive): this object goes straight into IndexedDB, which cannot store proxies.
   let pendingImport: BackupData | null = $state.raw(null);
-  let confirmDelete = $state(false);
+
+  /** Destructive actions, each confirmed in a dialog before running. */
+  const ACTIONS = {
+    resetStats: { run: resetStatistics, done: 'data.statsReset' },
+    restoreDefaults: { run: restoreDefaultSettings, done: 'data.defaultsRestored' },
+    deleteAll: { run: deleteEverything, done: 'backup.deleted' },
+  } satisfies Record<string, { run: () => Promise<void>; done: MessageKey }>;
+  type Action = keyof typeof ACTIONS;
+  let confirming: Action | null = $state(null);
+
+  async function runConfirmed(): Promise<void> {
+    const action = confirming;
+    confirming = null;
+    if (!action) return;
+    await ACTIONS[action].run();
+    showToast(t(ACTIONS[action].done));
+  }
 
   async function onFileChosen(event: Event): Promise<void> {
     const input = event.currentTarget as HTMLInputElement;
@@ -41,12 +66,6 @@
     if (!data) return;
     await importBackup(data);
     showToast(t('backup.imported'));
-  }
-
-  async function confirmDeleteAll(): Promise<void> {
-    confirmDelete = false;
-    await deleteEverything();
-    showToast(t('backup.deleted'));
   }
 </script>
 
@@ -76,6 +95,28 @@
         ]}
         onchange={(locale) => void updateSettings({ locale })}
       />
+      <ChoiceGroup
+        legend={t('settings.accent')}
+        value={settings.accent}
+        options={[
+          { value: 'violet', label: t('settings.accent.violet') },
+          { value: 'blue', label: t('settings.accent.blue') },
+          { value: 'green', label: t('settings.accent.green') },
+          { value: 'pink', label: t('settings.accent.pink') },
+        ]}
+        onchange={(accent) => void updateSettings({ accent })}
+      />
+      <ChoiceGroup
+        legend={t('settings.boardSize')}
+        description={t('settings.boardSize.description')}
+        value={settings.boardSize}
+        options={[
+          { value: 'small', label: t('settings.boardSize.small') },
+          { value: 'normal', label: t('settings.boardSize.normal') },
+          { value: 'large', label: t('settings.boardSize.large') },
+        ]}
+        onchange={(boardSize) => void updateSettings({ boardSize })}
+      />
     </Card>
   </section>
 
@@ -93,6 +134,37 @@
           { value: 1, label: t('settings.mistakeLimit.none') },
         ]}
         onchange={(mistakeLimit) => void updateSettings({ mistakeLimit })}
+      />
+      <ChoiceGroup
+        legend={t('settings.hintLimit')}
+        description={t('settings.newGamesOnly')}
+        value={settings.hintLimit}
+        options={[
+          { value: null, label: t('settings.hintLimit.unlimited') },
+          { value: 5, label: '5' },
+          { value: 3, label: '3' },
+          { value: 1, label: '1' },
+          { value: 0, label: t('settings.hintLimit.none') },
+        ]}
+        onchange={(hintLimit) => void updateSettings({ hintLimit })}
+      />
+      <Switch
+        label={t('settings.highlightPeers')}
+        description={t('settings.highlightPeers.description')}
+        checked={settings.highlightPeers}
+        onchange={(highlightPeers) => void updateSettings({ highlightPeers })}
+      />
+      <Switch
+        label={t('settings.highlightSame')}
+        description={t('settings.highlightSame.description')}
+        checked={settings.highlightSameNumber}
+        onchange={(highlightSameNumber) => void updateSettings({ highlightSameNumber })}
+      />
+      <Switch
+        label={t('settings.autoRemoveNotes')}
+        description={t('settings.autoRemoveNotes.description')}
+        checked={settings.autoRemoveNotes}
+        onchange={(autoRemoveNotes) => void updateSettings({ autoRemoveNotes })}
       />
     </Card>
   </section>
@@ -116,7 +188,15 @@
         hidden
         onchange={(event) => void onFileChosen(event)}
       />
-      <Button variant="text" onclick={() => (confirmDelete = true)}>
+      <Button variant="text" onclick={() => (confirming = 'resetStats')}>
+        {#snippet icon()}<ChartNoAxesColumn size={18} />{/snippet}
+        {t('settings.resetStats')}
+      </Button>
+      <Button variant="text" onclick={() => (confirming = 'restoreDefaults')}>
+        {#snippet icon()}<RotateCcw size={18} />{/snippet}
+        {t('settings.restoreDefaults')}
+      </Button>
+      <Button variant="text" onclick={() => (confirming = 'deleteAll')}>
         {#snippet icon()}<Trash2 size={18} />{/snippet}
         {t('settings.deleteAll')}
       </Button>
@@ -160,15 +240,15 @@
 </Dialog>
 
 <Dialog
-  open={confirmDelete}
-  title={t('confirm.deleteAll.title')}
-  description={t('confirm.deleteAll.body')}
-  oncancel={() => (confirmDelete = false)}
+  open={confirming !== null}
+  title={confirming ? t(`confirm.${confirming}.title`) : ''}
+  description={confirming ? t(`confirm.${confirming}.body`) : ''}
+  oncancel={() => (confirming = null)}
 >
-  <Button variant="primary" onclick={() => void confirmDeleteAll()}>
-    {t('confirm.deleteAll.action')}
+  <Button variant="primary" onclick={() => void runConfirmed()}>
+    {confirming ? t(`confirm.${confirming}.action`) : ''}
   </Button>
-  <Button variant="secondary" onclick={() => (confirmDelete = false)}>{t('common.cancel')}</Button>
+  <Button variant="secondary" onclick={() => (confirming = null)}>{t('common.cancel')}</Button>
 </Dialog>
 
 <style>

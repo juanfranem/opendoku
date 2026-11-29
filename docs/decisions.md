@@ -72,3 +72,10 @@ Uses the native share sheet (Web Share API). The image (a result card) is drawn 
 - **Sounds (roadmap):** synthesised at runtime with the Web Audio API, no audio files.
 - **Why:** works offline, no external requests (privacy), no licensing doubts.
 - **Consequences:** a strict Content Security Policy (`'self'` only) is possible and expected.
+
+## D-012 — Daily challenge follows the device's local date
+
+The daily puzzle is chosen by the device's local calendar date (`daily:YYYY-MM-DD` seed), not by a global UTC day.
+
+- **Why:** there is no server to define "today"; players expect the puzzle to change at their own midnight.
+- **Consequences:** players in different time zones may be on different daily puzzles at the same instant. Changing the device clock changes the day; this is accepted (there are no leaderboards to protect).

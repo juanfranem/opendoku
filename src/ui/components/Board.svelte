@@ -7,15 +7,24 @@
     game: GameState;
     selected: number | null;
     hidden?: boolean;
+    highlightPeers?: boolean;
+    highlightSame?: boolean;
     onselect: (cell: number) => void;
   }
 
-  let { game, selected, hidden = false, onselect }: Props = $props();
+  let {
+    game,
+    selected,
+    hidden = false,
+    highlightPeers = true,
+    highlightSame = true,
+    onselect,
+  }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
 
-  const selectedValue = $derived(selected === null ? 0 : game.values[selected]!);
+  const selectedValue = $derived(selected === null || !highlightSame ? 0 : game.values[selected]!);
   const peers = $derived(
-    selected === null
+    selected === null || !highlightPeers
       ? new Set<number>()
       : new Set([...ROWS[rowOf(selected)]!, ...COLS[colOf(selected)]!, ...BOXES[boxOf(selected)]!]),
   );

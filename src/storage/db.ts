@@ -1,35 +1,48 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Difficulty } from '../domain/difficulty';
-import type { GameSource, GameState } from '../domain/game';
+import type { GameState } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
+import type { GameRecord } from '../domain/records';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
-export type LocalePreference = 'system' | 'en' | 'es';
+export type { GameRecord };
+
+export const THEMES = ['system', 'light', 'dark'] as const;
+export const LOCALE_PREFERENCES = ['system', 'en', 'es'] as const;
+export const ACCENTS = ['violet', 'blue', 'green', 'pink'] as const;
+export const BOARD_SIZES = ['small', 'normal', 'large'] as const;
+export const MISTAKE_LIMITS = [null, 5, 3, 1] as const;
+export const HINT_LIMITS = [null, 5, 3, 1, 0] as const;
+
+export type ThemePreference = (typeof THEMES)[number];
+export type LocalePreference = (typeof LOCALE_PREFERENCES)[number];
+export type Accent = (typeof ACCENTS)[number];
+export type BoardSize = (typeof BOARD_SIZES)[number];
 
 export interface Settings {
   theme: ThemePreference;
   locale: LocalePreference;
+  accent: Accent;
+  boardSize: BoardSize;
   /** Mistakes that end a game; null = unlimited, 1 = no mistakes allowed. */
-  mistakeLimit: number | null;
+  mistakeLimit: (typeof MISTAKE_LIMITS)[number];
+  /** Hints per game; null = unlimited. */
+  hintLimit: (typeof HINT_LIMITS)[number];
+  highlightPeers: boolean;
+  highlightSameNumber: boolean;
+  autoRemoveNotes: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   locale: 'system',
+  accent: 'violet',
+  boardSize: 'normal',
   mistakeLimit: 3,
+  hintLimit: 3,
+  highlightPeers: true,
+  highlightSameNumber: true,
+  autoRemoveNotes: true,
 };
-
-/** One finished game (won or lost), kept for results and statistics. */
-export interface GameRecord {
-  id: string;
-  difficulty: Difficulty;
-  result: 'won' | 'lost';
-  elapsedMs: number;
-  mistakes: number;
-  hintsUsed: number;
-  source: GameSource;
-  finishedAt: string;
-}
 
 interface OpendokuSchema extends DBSchema {
   settings: { key: 'settings'; value: Settings };

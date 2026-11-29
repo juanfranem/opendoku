@@ -302,11 +302,21 @@ Each option has a label and a short description. Changes apply immediately.
 
 ### 11.2 Appearance [P2–P3]
 
-Accent colour (Violet · Blue · Green · Pink) · board size (Small · Normal · Large) · board style (Classic · Soft).
+- **Accent colour** (Violet · Blue · Green · Pink) [P2, done]. Applies immediately.
+- **Board size** (Small · Normal · Large) [P2, done]. Small uses less of the available space; Large raises the maximum board size. On phones in portrait the board already fills the width, so Large is mostly noticeable on tablets and desktops.
+- **Board style** (Classic · Soft) [P3].
 
 ### 11.3 Game [P2]
 
-Highlight identical numbers · highlight row/column/box · show mistakes · validation mode · auto-remove candidates · auto-fill notes · confirm erase · confirm hint · hint limit.
+Done:
+
+- **Mistake limit** (Unlimited · 5 · 3 · None allowed) and **hints per game** (Unlimited · 5 · 3 · 1 · None). Default 3 and 3.
+- **Highlight row, column and box** and **highlight identical numbers** (both on by default). Apply immediately, also to the game in progress.
+- **Remove notes automatically** (on by default).
+
+Rules (mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
+
+Pending: show mistakes · validation mode (on completion) · auto-fill notes · confirm erase · confirm hint.
 
 ### 11.4 Sound and vibration [P3]
 
@@ -324,19 +334,25 @@ Export/import backup (MVP) · reset statistics (P2) · delete saved games (MVP) 
 
 ## 12. Statistics [P2]
 
-Indicators, filterable by difficulty: games played · games won · win rate · total time · average time · best time · current streak · best streak · hints used · mistakes made. Simple charts for progress over time [P3].
+Indicators, filterable by difficulty (All · each level): games played · games won · win rate · total time · average time · best time · current win streak · best win streak · hints used · mistakes made. Simple charts for progress over time [P3].
 
-Game results are **recorded from the MVP onwards**, so statistics will include past games when the screen ships.
+- Every finished game counts (won or lost; random and daily). Abandoned games do not.
+- Average and best time consider won games only. Total time includes lost games.
+- A win streak is a run of consecutive won games in the order they finished; a loss resets it.
+- Game results are recorded from the MVP onwards, so statistics include games played before the screen shipped.
 
 ---
 
 ## 13. Daily challenge [P2]
 
-- One puzzle per calendar day (device local date), identical for every player of the same app version.
-- Difficulty rotates by weekday (e.g. Mon Easy → Sun Expert).
-- Shows today's status (not started · in progress · completed with time).
-- Calendar history of completed days, participation streaks.
-- Only today's puzzle is playable; past days can be replayed for practice without affecting streaks [P3].
+- One puzzle per calendar day (device local date), identical for every player of the same generator version (seed `daily:YYYY-MM-DD`).
+- Difficulty by weekday: Mon/Tue Easy · Wed/Thu Medium · Fri/Sat Hard · Sun Expert.
+- Shows today's status (not started · in progress · completed with time). A day counts as completed only when won; after a loss it can be tried again.
+- Once completed, today's challenge cannot be replayed ("Come back tomorrow").
+- Starting it while another game is unfinished asks for confirmation.
+- Calendar history (month view, navigable back in time) marks completed days; current and best participation streaks (consecutive completed days). The current streak is kept until a full day is missed.
+- Home shows a "Done today" badge on the Daily challenge button.
+- Replaying past days for practice, without affecting streaks [P3].
 
 ---
 
