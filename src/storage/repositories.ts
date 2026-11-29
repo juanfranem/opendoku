@@ -1,0 +1,61 @@
+import type { Difficulty } from '../domain/difficulty';
+import type { GameState } from '../domain/game';
+import { GENERATOR_VERSION, type Puzzle } from '../domain/generator';
+import { DEFAULT_SETTINGS, getDb, type GameRecord, type Settings } from './db';
+
+export async function loadSettings(): Promise<Settings> {
+  const stored = await (await getDb()).get('settings', 'settings');
+  // Merge so settings added in later versions get their defaults.
+  return { ...DEFAULT_SETTINGS, ...stored };
+}
+
+export async function saveSettings(settings: Settings): Promise<void> {
+  await (await getDb()).put('settings', settings, 'settings');
+}
+
+export async function loadCurrentGame(): Promise<GameState | null> {
+  return (await (await getDb()).get('currentGame', 'current')) ?? null;
+}
+
+export async function saveCurrentGame(game: GameState): Promise<void> {
+  await (await getDb()).put('currentGame', game, 'current');
+}
+
+export async function deleteCurrentGame(): Promise<void> {
+  await (await getDb()).delete('currentGame', 'current');
+}
+
+export async function addRecord(record: GameRecord): Promise<void> {
+  await (await getDb()).put('records', record);
+}
+
+export async function recordsFor(difficulty: Difficulty): Promise<GameRecord[]> {
+  return (await getDb()).getAllFromIndex('records', 'byDifficulty', difficulty);
+}
+
+/** Removes and returns the cached puzzle for a difficulty, if it was made by this generator version. */
+export async function takeCachedPuzzle(difficulty: Difficulty): Promise<Puzzle | null> {
+  const db = await getDb();
+  const tx = db.transaction('puzzleCache', 'readwrite');
+  const puzzle = await tx.store.get(difficulty);
+  if (puzzle) await tx.store.delete(difficulty);
+  await tx.done;
+  return puzzle?.generatorVersion === GENERATOR_VERSION ? puzzle : null;
+}
+
+export async function hasCachedPuzzle(difficulty: Difficulty): Promise<boolean> {
+  const puzzle = await (await getDb()).get('puzzleCache', difficulty);
+  return puzzle?.generatorVersion === GENERATOR_VERSION;
+}
+
+export async function cachePuzzle(puzzle: Puzzle): Promise<void> {
+  await (await getDb()).put('puzzleCache', puzzle, puzzle.difficulty);
+}
+
+export async function getMeta<T>(key: string): Promise<T | undefined> {
+  return (await (await getDb()).get('meta', key)) as T | undefined;
+}
+
+export async function setMeta(key: string, value: unknown): Promise<void> {
+  await (await getDb()).put('meta', value, key);
+}

@@ -1,0 +1,275 @@
+/**
+ * Current game session: bridges the UI, the pure domain actions and storage.
+ * The domain decides what a move does; this module decides when to save,
+ * when time runs and what happens when a game ends.
+ */
+import { colOf, rowOf, type Digit } from '../domain/board';
+import type { Difficulty } from '../domain/difficulty';
+import {
+  addElapsed,
+  createGame,
+  enterDigit,
+  eraseCell,
+  isEditable,
+  redo,
+  restartGame,
+  toggleNote,
+  undo,
+  useHint,
+  type GameState,
+} from '../domain/game';
+import { t } from '../i18n/index.svelte';
+import { navigate } from '../router.svelte';
+import type { GameRecord } from '../storage/db';
+import { requestPersistentStorageOnce } from '../storage/persistence';
+import {
+  addRecord,
+  deleteCurrentGame,
+  loadCurrentGame,
+  recordsFor,
+  saveCurrentGame,
+} from '../storage/repositories';
+import { takePuzzle } from './puzzles';
+import { settings } from './settings.svelte';
+
+export const HINT_LIMIT = 3;
+const SAVE_DELAY_MS = 400;
+
+export interface GameResult {
+  record: GameRecord;
+  personalBest: boolean;
+}
+
+interface Session {
+  game: GameState | null;
+  selected: number | null;
+  notesMode: boolean;
+  paused: boolean;
+  loading: boolean;
+  lastResult: GameResult | null;
+  /** Polite screen-reader announcement; changes trigger a new announcement. */
+  announcement: string;
+  /** Increments on every mistake so the UI can replay the error animation. */
+  mistakeTick: number;
+}
+
+export const session = $state<Session>({
+  game: null,
+  selected: null,
+  notesMode: false,
+  paused: false,
+  loading: false,
+  lastResult: null,
+  announcement: '',
+  mistakeTick: 0,
+});
+
+const now = (): string => new Date().toISOString();
+const newId = (): string => crypto.randomUUID();
+
+// ---------------------------------------------------------------------------
+// Persistence
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+function scheduleSave(): void {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, SAVE_DELAY_MS);
+}
+
+export function flushSave(): void {
+  clearTimeout(saveTimer);
+  const game = session.game;
+  if (game?.status === 'playing') void saveCurrentGame($state.snapshot(game) as GameState);
+}
+
+export async function initGameSession(): Promise<void> {
+  session.game = await loadCurrentGame();
+}
+
+// ---------------------------------------------------------------------------
+// Timer: time only runs while the game screen is visible and not paused.
+
+let lastTick: number | null = null;
+let timer: ReturnType<typeof setInterval> | undefined;
+
+function tick(): void {
+  const t0 = performance.now();
+  if (lastTick !== null && session.game) {
+    session.game = addElapsed(session.game, t0 - lastTick);
+    scheduleSave();
+  }
+  lastTick = t0;
+}
+
+function startClock(): void {
+  stopClock();
+  lastTick = performance.now();
+  timer = setInterval(tick, 1000);
+}
+
+function stopClock(): void {
+  if (timer !== undefined) tick();
+  clearInterval(timer);
+  timer = undefined;
+  lastTick = null;
+}
+
+/** Called by the game screen when it becomes visible/active. */
+export function resume(): void {
+  if (session.game?.status !== 'playing') return;
+  session.paused = false;
+  startClock();
+}
+
+export function pause(): void {
+  if (!session.game || session.paused) return;
+  stopClock();
+  session.paused = true;
+  flushSave();
+}
+
+/** Called when leaving the game screen without pausing (e.g. back to Home). */
+export function suspend(): void {
+  stopClock();
+  flushSave();
+}
+
+// ---------------------------------------------------------------------------
+// Game lifecycle
+
+export async function startNewGame(difficulty: Difficulty): Promise<void> {
+  session.loading = true;
+  try {
+    const puzzle = await takePuzzle(difficulty);
+    session.game = createGame({
+      id: newId(),
+      puzzle,
+      rules: { mistakeLimit: settings.mistakeLimit, hintLimit: HINT_LIMIT, autoRemoveNotes: true },
+      now: now(),
+    });
+    session.selected = null;
+    session.notesMode = false;
+    session.paused = false;
+    flushSave();
+    navigate('game', { replace: true });
+  } finally {
+    session.loading = false;
+  }
+}
+
+export function restart(): void {
+  if (!session.game) return;
+  session.game = restartGame(session.game, newId(), now());
+  session.selected = null;
+  session.notesMode = false;
+  flushSave();
+  resume();
+}
+
+/** Abandons the current game. Abandoned games are not recorded. */
+export async function quit(): Promise<void> {
+  stopClock();
+  session.game = null;
+  session.paused = false;
+  await deleteCurrentGame();
+  navigate('home', { replace: true });
+}
+
+async function finish(game: GameState): Promise<void> {
+  stopClock();
+  const record: GameRecord = {
+    id: game.id,
+    difficulty: game.puzzle.difficulty,
+    result: game.status === 'won' ? 'won' : 'lost',
+    elapsedMs: Math.round(game.elapsedMs),
+    mistakes: game.mistakes,
+    hintsUsed: game.hintsUsed,
+    // Plain copy: IndexedDB cannot store Svelte's reactive proxies.
+    source: $state.snapshot(game.source),
+    finishedAt: game.updatedAt,
+  };
+  const previous = await recordsFor(record.difficulty);
+  const bestBefore = Math.min(
+    ...previous.filter((r) => r.result === 'won').map((r) => r.elapsedMs),
+  );
+  await addRecord(record);
+  await deleteCurrentGame();
+  session.lastResult = {
+    record,
+    personalBest: record.result === 'won' && record.elapsedMs < bestBefore,
+  };
+  session.game = null;
+  session.paused = false;
+  navigate('results', { replace: true });
+}
+
+// ---------------------------------------------------------------------------
+// Moves
+
+function apply(next: GameState): void {
+  const before = session.game;
+  if (!before || next === before) return;
+  session.game = next;
+  if (next.mistakes > before.mistakes) {
+    session.mistakeTick++;
+    session.announcement = t('game.announce.mistake', {
+      count: next.mistakes,
+    });
+  }
+  void requestPersistentStorageOnce();
+  if (next.status !== 'playing') void finish(next);
+  else scheduleSave();
+}
+
+const canPlay = (): boolean => session.game?.status === 'playing' && !session.paused;
+
+export function select(cell: number): void {
+  session.selected = cell;
+}
+
+export function moveSelection(dRow: number, dCol: number): void {
+  const cell = session.selected ?? 40;
+  const row = (rowOf(cell) + dRow + 9) % 9;
+  const col = (colOf(cell) + dCol + 9) % 9;
+  session.selected = row * 9 + col;
+}
+
+export function toggleNotesMode(): void {
+  session.notesMode = !session.notesMode;
+}
+
+/** Enters a digit, or toggles it as a note in notes mode (or when `asNote` is forced). */
+export function inputDigit(digit: Digit, asNote = false): void {
+  const { game, selected } = session;
+  if (!canPlay() || !game || selected === null) return;
+  const note = asNote || session.notesMode;
+  apply(note ? toggleNote(game, selected, digit, now()) : enterDigit(game, selected, digit, now()));
+}
+
+export function erase(): void {
+  const { game, selected } = session;
+  if (!canPlay() || !game || selected === null) return;
+  apply(eraseCell(game, selected, now()));
+}
+
+export function hint(): void {
+  const game = session.game;
+  if (!canPlay() || !game) return;
+  const result = useHint(game, session.selected, now());
+  if (result.cell === null) return;
+  session.selected = result.cell;
+  session.announcement = t('game.announce.hint');
+  apply(result.state);
+}
+
+export function undoMove(): void {
+  if (canPlay() && session.game) apply(undo(session.game, now()));
+}
+
+export function redoMove(): void {
+  if (canPlay() && session.game) apply(redo(session.game, now()));
+}
+
+export const selectedIsEditable = (): boolean =>
+  session.game !== null && session.selected !== null && isEditable(session.game, session.selected);

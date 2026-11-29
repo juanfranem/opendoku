@@ -82,7 +82,7 @@ opendoku/
 │   │   ├── components/        # Board, Cell, NumberPad, GameHeader, Timer, ...
 │   │   └── screens/           # Home, Difficulty, Game, Pause, Results, Settings, ...
 │   ├── share/                 # Share text + result card renderer (canvas)
-│   ├── router.ts
+│   ├── router.svelte.ts       # In-memory screen router on the History API (URL never changes)
 │   ├── App.svelte
 │   └── main.ts
 ├── public/                    # icons, fonts, robots.txt

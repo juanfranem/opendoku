@@ -1,0 +1,89 @@
+<script lang="ts">
+  import { Check } from '@lucide/svelte';
+  import { DIGITS, type Digit } from '../../domain/board';
+  import { t } from '../../i18n/index.svelte';
+
+  interface Props {
+    /** Correct placements per digit; 9 means complete. */
+    progress: Record<Digit, number>;
+    /** Digit in the selected cell, if any. */
+    current: number;
+    disabled: boolean;
+    ondigit: (digit: Digit) => void;
+  }
+
+  let { progress, current, disabled, ondigit }: Props = $props();
+</script>
+
+<div class="pad">
+  {#each DIGITS as digit (digit)}
+    {@const completed = progress[digit] >= 9}
+    <button
+      type="button"
+      class="key"
+      class:current={digit === current}
+      class:completed
+      {disabled}
+      aria-label={completed ? t('game.pad.completed', { digit }) : t('game.pad.digit', { digit })}
+      onclick={() => ondigit(digit)}
+    >
+      <span aria-hidden="true">{digit}</span>
+      {#if completed}<span class="check" aria-hidden="true"><Check size={12} /></span>{/if}
+    </button>
+  {/each}
+</div>
+
+<style>
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(var(--pad-columns, 9), 1fr);
+    gap: var(--space-2);
+  }
+
+  .key {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: var(--target-min);
+    height: var(--pad-key-height, auto);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-key);
+    background: var(--color-surface-secondary);
+    color: var(--color-primary);
+    font-size: max(var(--text-pad), var(--pad-key-height, 0px) * 0.4);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      transform var(--duration-micro) var(--ease-out),
+      background-color var(--duration-micro) var(--ease-out);
+  }
+
+  .key:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .key.current {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .key.completed {
+    color: var(--color-text-secondary);
+    opacity: 0.55;
+  }
+
+  .key:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .check {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: inline-flex;
+    color: var(--color-success);
+  }
+</style>

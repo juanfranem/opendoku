@@ -1,0 +1,44 @@
+import { expect, type Page } from '@playwright/test';
+
+interface StoredGame {
+  values: number[];
+  puzzle: { givens: number[]; solution: number[] };
+}
+
+/** Reads the saved game straight from IndexedDB (what the app would restore). */
+export async function readSavedGame(page: Page): Promise<StoredGame | null> {
+  return page.evaluate(
+    () =>
+      new Promise<StoredGame | null>((resolve, reject) => {
+        const open = indexedDB.open('opendoku');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const request = open.result
+            .transaction('currentGame')
+            .objectStore('currentGame')
+            .get('current');
+          request.onsuccess = () => resolve((request.result as StoredGame | undefined) ?? null);
+          request.onerror = () => reject(request.error);
+        };
+      }),
+  );
+}
+
+export async function waitForSavedGame(page: Page): Promise<StoredGame> {
+  await expect.poll(() => readSavedGame(page), { timeout: 15_000 }).not.toBeNull();
+  return (await readSavedGame(page))!;
+}
+
+export const cell = (page: Page, index: number) => page.locator(`[data-cell="${index}"]`);
+
+/** Starts a new game of the given difficulty (English UI) and waits for the board. */
+export async function startGame(page: Page, difficulty = 'Novice'): Promise<StoredGame> {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^(Play|New game)$/ }).click();
+  await page.getByRole('button', { name: new RegExp(`^${difficulty}`) }).click();
+  await expect(page.getByRole('grid', { name: 'Sudoku board' })).toBeVisible({ timeout: 15_000 });
+  return waitForSavedGame(page);
+}
+
+export const emptyCells = (game: StoredGame): number[] =>
+  game.puzzle.givens.flatMap((v, i) => (v === 0 ? [i] : []));

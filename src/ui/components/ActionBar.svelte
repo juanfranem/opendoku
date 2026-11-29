@@ -1,0 +1,143 @@
+<script lang="ts">
+  import { Eraser, Lightbulb, Pencil, Redo2, Undo2 } from '@lucide/svelte';
+  import type { Component } from 'svelte';
+  import { t } from '../../i18n/index.svelte';
+
+  interface Props {
+    canUndo: boolean;
+    canRedo: boolean;
+    notesMode: boolean;
+    /** Remaining hints; null = unlimited. */
+    hintsLeft: number | null;
+    onundo: () => void;
+    onredo: () => void;
+    onnotes: () => void;
+    onhint: () => void;
+    onerase: () => void;
+  }
+
+  let { canUndo, canRedo, notesMode, hintsLeft, onundo, onredo, onnotes, onhint, onerase }: Props =
+    $props();
+
+  interface Action {
+    label: string;
+    icon: Component;
+    onclick: () => void;
+    disabled?: boolean;
+    pressed?: boolean;
+    badge?: number | null;
+    title?: string;
+  }
+
+  const actions: Action[] = $derived([
+    { label: t('game.undo'), icon: Undo2, onclick: onundo, disabled: !canUndo },
+    { label: t('game.redo'), icon: Redo2, onclick: onredo, disabled: !canRedo },
+    {
+      label: t('game.notes'),
+      icon: Pencil,
+      onclick: onnotes,
+      pressed: notesMode,
+      title: notesMode ? t('game.notesOn') : t('game.notesOff'),
+    },
+    {
+      label: t('game.hint'),
+      icon: Lightbulb,
+      onclick: onhint,
+      disabled: hintsLeft === 0,
+      badge: hintsLeft,
+      title: hintsLeft === null ? undefined : t('game.hintsLeft', { count: hintsLeft }),
+    },
+    { label: t('game.erase'), icon: Eraser, onclick: onerase },
+  ]);
+</script>
+
+<div class="actions">
+  {#each actions as action (action.label)}
+    <button
+      type="button"
+      class="action"
+      class:pressed={action.pressed}
+      disabled={action.disabled}
+      aria-pressed={action.pressed}
+      title={action.title}
+      onclick={action.onclick}
+    >
+      <span class="icon" aria-hidden="true">
+        <action.icon size={22} />
+        {#if action.badge !== undefined && action.badge !== null}
+          <span class="badge">{action.badge}</span>
+        {/if}
+      </span>
+      <span class="label">{action.label}</span>
+    </button>
+  {/each}
+</div>
+
+<style>
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(var(--action-columns, 5), 1fr);
+    gap: var(--space-1);
+  }
+
+  .action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--target-min);
+    padding: var(--space-2) 0;
+    border: none;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--duration-micro) var(--ease-out);
+  }
+
+  .action:hover:not(:disabled) {
+    background: var(--color-surface-secondary);
+  }
+
+  .action:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-small);
+    background: var(--color-surface-secondary);
+    transition: background-color var(--duration-transition) var(--ease-in-out);
+  }
+
+  .pressed .icon {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .label {
+    line-height: 1.2;
+  }
+</style>

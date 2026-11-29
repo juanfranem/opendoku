@@ -16,3 +16,16 @@ test.describe('with a Spanish device', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
 });
+
+test('changes theme and language from settings and remembers them', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Dark', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByText('Español').click();
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Jugar' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});

@@ -1,0 +1,259 @@
+<script lang="ts">
+  import { BOXES, COLS, ROWS, boxOf, colOf, digitsOf, hasDigit, rowOf } from '../../domain/board';
+  import { isMistake, type GameState } from '../../domain/game';
+  import { t } from '../../i18n/index.svelte';
+
+  interface Props {
+    game: GameState;
+    selected: number | null;
+    hidden?: boolean;
+    onselect: (cell: number) => void;
+  }
+
+  let { game, selected, hidden = false, onselect }: Props = $props();
+  let board: HTMLDivElement | undefined = $state();
+
+  const selectedValue = $derived(selected === null ? 0 : game.values[selected]!);
+  const peers = $derived(
+    selected === null
+      ? new Set<number>()
+      : new Set([...ROWS[rowOf(selected)]!, ...COLS[colOf(selected)]!, ...BOXES[boxOf(selected)]!]),
+  );
+
+  // Keep keyboard focus on the selected cell while the board has focus.
+  $effect(() => {
+    if (selected === null || !board?.contains(document.activeElement)) return;
+    board.querySelector<HTMLElement>(`[data-cell="${selected}"]`)?.focus();
+  });
+
+  function label(cell: number): string {
+    const parts = [t('game.cell', { row: rowOf(cell) + 1, col: colOf(cell) + 1 })];
+    const value = game.values[cell]!;
+    if (value === 0) {
+      parts.push(t('game.cell.empty'));
+      const notes = digitsOf(game.notes[cell]!);
+      if (notes.length) parts.push(t('game.cell.notes', { notes: notes.join(' ') }));
+    } else {
+      parts.push(String(value));
+      if (game.puzzle.givens[cell]) parts.push(t('game.cell.given'));
+      else if (game.hintCells.includes(cell)) parts.push(t('game.cell.hint'));
+      else if (isMistake(game, cell)) parts.push(t('game.cell.wrong'));
+    }
+    return parts.join(', ');
+  }
+
+  const focusable = (cell: number) => cell === (selected ?? 0);
+</script>
+
+<div class="board" class:hidden role="grid" aria-label={t('game.board')} bind:this={board}>
+  {#each ROWS as row, r (r)}
+    <div class="row" role="row">
+      {#each row as cell (cell)}
+        {@const value = game.values[cell]!}
+        <div
+          role="gridcell"
+          data-cell={cell}
+          tabindex={focusable(cell) ? 0 : -1}
+          aria-selected={cell === selected}
+          aria-label={label(cell)}
+          class="cell"
+          class:box-right={colOf(cell) % 3 === 2 && colOf(cell) !== 8}
+          class:box-bottom={r % 3 === 2 && r !== 8}
+          class:selected={cell === selected}
+          class:peer={peers.has(cell)}
+          class:same={selectedValue !== 0 && value === selectedValue}
+          class:given={game.puzzle.givens[cell] !== 0}
+          class:hint={game.hintCells.includes(cell)}
+          class:wrong={isMistake(game, cell)}
+          onclick={() => onselect(cell)}
+          onkeydown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              onselect(cell);
+            }
+          }}
+        >
+          {#if hidden}
+            <!-- Board hidden while paused -->
+          {:else if value !== 0}
+            {#key value}<span class="value" aria-hidden="true">{value}</span>{/key}
+          {:else if game.notes[cell]}
+            <span class="notes" aria-hidden="true">
+              {#each [1, 2, 3, 4, 5, 6, 7, 8, 9] as d (d)}
+                <span class:match={d === selectedValue}>
+                  {hasDigit(game.notes[cell]!, d) ? d : ''}
+                </span>
+              {/each}
+            </span>
+          {/if}
+        </div>
+      {/each}
+    </div>
+  {/each}
+</div>
+
+<style>
+  .board {
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: repeat(9, 1fr);
+    width: 100%;
+    aspect-ratio: 1;
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-board);
+    background: var(--color-cell);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+  }
+
+  .cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-cell);
+    color: var(--color-value-user);
+    font-size: calc(100cqi / 9 * 0.56);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    cursor: pointer;
+    outline: none;
+    transition: background-color var(--duration-micro) var(--ease-out);
+  }
+
+  .row:last-child .cell {
+    border-bottom: none;
+  }
+
+  .cell:last-child {
+    border-right: none;
+  }
+
+  .cell.box-right {
+    border-right: 2px solid var(--color-border-strong);
+  }
+
+  .cell.box-bottom {
+    border-bottom: 2px solid var(--color-border-strong);
+  }
+
+  /* Precedence: selected > error > same number > peer > normal. */
+  .cell.peer {
+    background: var(--color-cell-peer);
+  }
+
+  .cell.same {
+    background: var(--color-cell-same-number);
+  }
+
+  .cell.hint {
+    background: var(--color-cell-hint-bg);
+    color: var(--color-value-hint);
+  }
+
+  .cell.wrong {
+    background: var(--color-cell-error-bg);
+    color: var(--color-value-error);
+  }
+
+  .cell.selected {
+    background: var(--color-cell-selected);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+  }
+
+  .cell:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--color-primary);
+  }
+
+  .cell.given {
+    color: var(--color-value-given);
+    font-weight: 600;
+  }
+
+  /* Non-colour cues: an underline for mistakes, a dot for hints. */
+  .cell.wrong::after,
+  .cell.hint::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    transform: translateX(-50%);
+  }
+
+  .cell.wrong::after {
+    width: 40%;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-error);
+  }
+
+  .cell.hint::after {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-hint);
+  }
+
+  .value {
+    animation: pop var(--duration-micro) var(--ease-out);
+  }
+
+  .cell.wrong .value {
+    animation: shake 240ms var(--ease-out);
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: 6%;
+    color: var(--color-note);
+    font-size: calc(100cqi / 9 * 0.26);
+    font-weight: 500;
+  }
+
+  .notes span {
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+  }
+
+  .notes .match:not(:empty) {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-12%);
+    }
+    40%,
+    80% {
+      transform: translateX(12%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .value,
+    .cell.wrong .value {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,149 @@
+<script lang="ts">
+  import { House, Plus, Trophy } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import { t } from '../../i18n/index.svelte';
+  import { navigate } from '../../router.svelte';
+  import { session } from '../../stores/game.svelte';
+  import Button from '../components/Button.svelte';
+  import Card from '../components/Card.svelte';
+  import { formatDuration } from '../format';
+
+  const result = $derived(session.lastResult);
+
+  onMount(() => {
+    if (!session.lastResult) navigate('home', { replace: true });
+  });
+</script>
+
+{#if result}
+  {@const { record, personalBest } = result}
+  <main class="results">
+    <header>
+      {#if record.result === 'won'}
+        <span class="badge won" aria-hidden="true"><Trophy size={36} /></span>
+        <h1>{t('results.won')}</h1>
+      {:else}
+        <h1>{t('results.lost')}</h1>
+        <p>{t('results.lostBody')}</p>
+      {/if}
+      {#if personalBest}<p class="best">{t('results.personalBest')}</p>{/if}
+    </header>
+
+    <Card elevated>
+      <dl>
+        <div>
+          <dt>{t('results.time')}</dt>
+          <dd>{formatDuration(record.elapsedMs)}</dd>
+        </div>
+        <div>
+          <dt>{t('results.difficulty')}</dt>
+          <dd>{t(`difficulty.${record.difficulty}`)}</dd>
+        </div>
+        <div>
+          <dt>{t('results.mistakes')}</dt>
+          <dd>{record.mistakes}</dd>
+        </div>
+        <div>
+          <dt>{t('results.hints')}</dt>
+          <dd>{record.hintsUsed}</dd>
+        </div>
+      </dl>
+    </Card>
+
+    <nav class="actions">
+      <Button variant="primary" onclick={() => navigate('difficulty', { replace: true })}>
+        {#snippet icon()}<Plus size={20} />{/snippet}
+        {t('results.newGame')}
+      </Button>
+      <Button variant="secondary" onclick={() => navigate('home', { replace: true })}>
+        {#snippet icon()}<House size={20} />{/snippet}
+        {t('results.home')}
+      </Button>
+    </nav>
+  </main>
+{/if}
+
+<style>
+  .results {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-6);
+    width: min(100%, 24rem);
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .best {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    animation: celebrate 600ms var(--ease-out);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-subtitle);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  @keyframes celebrate {
+    from {
+      opacity: 0;
+      transform: scale(0.5) rotate(-12deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge {
+      animation: none;
+    }
+  }
+</style>

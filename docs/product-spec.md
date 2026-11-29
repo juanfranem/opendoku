@@ -68,8 +68,8 @@ Vertical, centred layout:
 1. Game identity (logo/illustration).
 2. Title.
 3. Primary button **Play**.
-4. **Daily challenge** [P2].
-5. **Statistics** [P2].
+4. **Daily challenge** [P2] (hidden until implemented).
+5. **Statistics** [P2] (hidden until implemented).
 6. **Settings**.
 
 Behaviour of **Play**:
@@ -237,7 +237,7 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background (board hidden or blurred so pausing can't be used to think for free). Actions: **Resume**, **Restart**, **Settings**, **Quit game**. Timer stops while paused.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Restart** (with confirmation), **Quit game** (with confirmation), and **Settings** [P2]. Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
 
 ---
 

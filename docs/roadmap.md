@@ -21,26 +21,26 @@ Domain
 - ☑ Board model, rules, candidates.
 - ☑ Brute-force solver with uniqueness check.
 - ☑ Human-technique solver (up to Swordfish / XY-Wing) and grading.
-- ◐ Seeded generator in a Web Worker, 5 levels, pre-generation cache (generator done; worker and cache pending).
+- ☑ Seeded generator in a Web Worker, 5 levels, pre-generation cache.
 - ☑ Undo/redo history, hints, mistake limit.
 
 Screens
 
-- ☐ Home (Play / Continue / New game).
-- ☐ Difficulty selection.
-- ☐ Game screen: header, info, board, actions, number pad.
-- ☐ Pause overlay, auto-pause on background.
-- ☐ Results screen with share (text + image).
-- ☐ Settings (MVP set: theme, language, mistake limit, data, about).
+- ☑ Home (Play / Continue / New game).
+- ☑ Difficulty selection.
+- ☑ Game screen: header, info, board, actions, number pad.
+- ☑ Pause overlay, auto-pause on background.
+- ◐ Results screen with share (text + image) (results done; share pending).
+- ◐ Settings (MVP set: theme, language, mistake limit, data, about) (data section pending).
 
 Platform
 
-- ☐ Responsive layouts: phone portrait/landscape, tablet, desktop.
-- ☐ Keyboard play and screen-reader support.
-- ☐ Auto-save, exact restore, persistent storage request.
+- ☑ Responsive layouts: phone portrait/landscape, tablet, desktop.
+- ☑ Keyboard play and screen-reader support.
+- ☑ Auto-save, exact restore, persistent storage request.
 - ☐ Backup export/import.
 - ☐ PWA: manifest, icons, offline, update prompt, install hints.
-- ☐ Game records stored (for future statistics).
+- ☑ Game records stored (for future statistics).
 - ☐ `release.yml`: multi-arch image to GHCR on tags.
 - ☐ README with deployment guide.
 
