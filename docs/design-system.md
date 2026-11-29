@@ -14,61 +14,61 @@ Token names map to CSS variables, e.g. `--color-primary`.
 
 ### 1.1 Light theme
 
-| Token | Value | Use |
-|---|---|---|
-| `background` | `#F8F6FC` | App background |
-| `surface` | `#FFFFFF` | Cards, panels, board cells |
+| Token               | Value     | Use                                   |
+| ------------------- | --------- | ------------------------------------- |
+| `background`        | `#F8F6FC` | App background                        |
+| `surface`           | `#FFFFFF` | Cards, panels, board cells            |
 | `surface-secondary` | `#F0ECF8` | Secondary surfaces, secondary buttons |
-| `primary` | `#8055D9` | Primary accent |
-| `primary-light` | `#E9DFFF` | Selections |
-| `primary-dark` | `#6240AE` | Active/pressed states |
-| `on-primary` | `#FFFFFF` | Text/icons on primary |
-| `text-primary` | `#211B35` | Main text, givens |
-| `text-secondary` | `#777184` | Secondary text |
-| `border` | `#E3DDEE` | Separators, thin grid lines |
-| `border-strong` | `#211B35` | 3 × 3 box lines, board frame |
-| `success` | `#62B982` | Correct / completed |
-| `error` | `#EF6D78` | Mistakes |
-| `warning` | `#E6B75C` | Warnings |
-| `hint` | `#5B8DEF` | Hint cells (text/icon) |
+| `primary`           | `#8055D9` | Primary accent                        |
+| `primary-light`     | `#E9DFFF` | Selections                            |
+| `primary-dark`      | `#6240AE` | Active/pressed states                 |
+| `on-primary`        | `#FFFFFF` | Text/icons on primary                 |
+| `text-primary`      | `#211B35` | Main text, givens                     |
+| `text-secondary`    | `#777184` | Secondary text                        |
+| `border`            | `#E3DDEE` | Separators, thin grid lines           |
+| `border-strong`     | `#211B35` | 3 × 3 box lines, board frame          |
+| `success`           | `#62B982` | Correct / completed                   |
+| `error`             | `#EF6D78` | Mistakes                              |
+| `warning`           | `#E6B75C` | Warnings                              |
+| `hint`              | `#5B8DEF` | Hint cells (text/icon)                |
 
 ### 1.2 Dark theme
 
-| Token | Value | Use |
-|---|---|---|
-| `background` | `#20202D` | App background |
-| `surface` | `#2B2A3A` | Cards, panels, board cells |
-| `surface-secondary` | `#373548` | Secondary surfaces |
-| `primary` | `#A080F5` | Primary accent |
-| `primary-light` | `#493B68` | Selections |
-| `primary-dark` | `#B49AFF` | Bright accent / active |
-| `on-primary` | `#1A1528` | Text/icons on primary |
-| `text-primary` | `#F7F5FC` | Main text, givens |
-| `text-secondary` | `#B5B0C5` | Secondary text |
-| `border` | `#49465B` | Separators, thin grid lines |
-| `border-strong` | `#B5B0C5` | 3 × 3 box lines, board frame |
-| `success` | `#69C88D` | Correct |
-| `error` | `#F47D88` | Mistakes |
-| `warning` | `#EAC16D` | Warnings |
-| `hint` | `#7FA6F5` | Hint cells |
+| Token               | Value     | Use                          |
+| ------------------- | --------- | ---------------------------- |
+| `background`        | `#20202D` | App background               |
+| `surface`           | `#2B2A3A` | Cards, panels, board cells   |
+| `surface-secondary` | `#373548` | Secondary surfaces           |
+| `primary`           | `#A080F5` | Primary accent               |
+| `primary-light`     | `#493B68` | Selections                   |
+| `primary-dark`      | `#B49AFF` | Bright accent / active       |
+| `on-primary`        | `#1A1528` | Text/icons on primary        |
+| `text-primary`      | `#F7F5FC` | Main text, givens            |
+| `text-secondary`    | `#B5B0C5` | Secondary text               |
+| `border`            | `#49465B` | Separators, thin grid lines  |
+| `border-strong`     | `#B5B0C5` | 3 × 3 box lines, board frame |
+| `success`           | `#69C88D` | Correct                      |
+| `error`             | `#F47D88` | Mistakes                     |
+| `warning`           | `#EAC16D` | Warnings                     |
+| `hint`              | `#7FA6F5` | Hint cells                   |
 
 > `on-primary` for dark, `border-strong` and `hint` are additions to the original palette; verify contrast during implementation and adjust if needed. All text/background pairs must meet WCAG AA (4.5:1 for text, 3:1 for large text and UI).
 
 ### 1.3 Board state tokens
 
-| Token | Light | Dark |
-|---|---|---|
-| `cell` | `#FFFFFF` | `#2B2A3A` |
-| `cell-selected` | `#E9DFFF` | `#493B68` |
-| `cell-peer` (row/column/box) | `#F2EDFA` | `#353247` |
-| `cell-same-number` | `#EEE7FC` | `#413956` |
-| `cell-error-bg` | soft `error` tint | dark `error` tint |
-| `cell-hint-bg` | soft `hint` tint | dark `hint` tint |
-| `value-given` | `text-primary` | `text-primary` |
-| `value-user` | `primary` | `primary-dark` |
-| `value-error` | `error` | `error` |
-| `value-hint` | `hint` | `hint` |
-| `note` | `text-secondary` | `text-secondary` |
+| Token                        | Light             | Dark              |
+| ---------------------------- | ----------------- | ----------------- |
+| `cell`                       | `#FFFFFF`         | `#2B2A3A`         |
+| `cell-selected`              | `#E9DFFF`         | `#493B68`         |
+| `cell-peer` (row/column/box) | `#F2EDFA`         | `#353247`         |
+| `cell-same-number`           | `#EEE7FC`         | `#413956`         |
+| `cell-error-bg`              | soft `error` tint | dark `error` tint |
+| `cell-hint-bg`               | soft `hint` tint  | dark `hint` tint  |
+| `value-given`                | `text-primary`    | `text-primary`    |
+| `value-user`                 | `primary`         | `primary-dark`    |
+| `value-error`                | `error`           | `error`           |
+| `value-hint`                 | `hint`            | `hint`            |
+| `note`                       | `text-secondary`  | `text-secondary`  |
 
 Precedence when several states apply: **selected > error > same-number > peer > normal**.
 
@@ -78,7 +78,7 @@ Violet (default), Blue, Green, Pink. Each accent redefines `primary`, `primary-l
 
 ### 1.5 Theming mechanics
 
-- `color-scheme: light dark` and a `data-theme="light|dark"` attribute on `<html>`; "System" follows `prefers-color-scheme`.
+- Colour tokens use CSS `light-dark()`. `:root` declares `color-scheme: light dark` (System); a `data-theme="light|dark"` attribute on `<html>` forces one scheme.
 - `<meta name="theme-color">` updates with the theme so the browser/OS chrome matches.
 - High-contrast mode [P3] increases border strength and text contrast; also honour `prefers-contrast: more`.
 
@@ -90,16 +90,16 @@ Violet (default), Blue, Green, Pink. Each accent redefines `primary`, `primary-l
 - **Poppins** — titles and highlighted elements.
 - Both self-hosted (WOFF2), subset to Latin + Latin Extended. Fallback: `system-ui, sans-serif`.
 
-| Element | Size | Weight |
-|---|---:|---|
-| App title | 28 px | Bold 700 |
-| Section title | 20 px | SemiBold 600 |
-| Subtitle | 16 px | Medium 500 |
-| Body | 14 px | Regular 400 |
-| Secondary | 12 px | Regular 400 |
-| Board digits | 24 px (scales with cell size) | Medium 500 |
-| Notes | ~35 % of cell size | Regular 400 |
-| Number pad digits | 22 px | Medium 500 |
+| Element           |                          Size | Weight       |
+| ----------------- | ----------------------------: | ------------ |
+| App title         |                         28 px | Bold 700     |
+| Section title     |                         20 px | SemiBold 600 |
+| Subtitle          |                         16 px | Medium 500   |
+| Body              |                         14 px | Regular 400  |
+| Secondary         |                         12 px | Regular 400  |
+| Board digits      | 24 px (scales with cell size) | Medium 500   |
+| Notes             |            ~35 % of cell size | Regular 400  |
+| Number pad digits |                         22 px | Medium 500   |
 
 Board digit size is relative to cell size (`cqi` units or computed), with a minimum so it never becomes unreadable. Givens and user values differ by colour **and** weight (givens 600, user 500).
 
@@ -107,15 +107,15 @@ Board digit size is relative to cell size (`cqi` units or computed), with a mini
 
 ## 3. Shape, spacing, elevation
 
-| Component | Radius |
-|---|---:|
-| Main cards | 20 px |
-| Buttons | 14 px |
-| Number pad keys | 10 px |
-| Small containers | 12 px |
-| Dialogs | 24 px |
-| Chips | 9999 px (pill) |
-| Board frame | 12 px (cells inside are square) |
+| Component        |                          Radius |
+| ---------------- | ------------------------------: |
+| Main cards       |                           20 px |
+| Buttons          |                           14 px |
+| Number pad keys  |                           10 px |
+| Small containers |                           12 px |
+| Dialogs          |                           24 px |
+| Chips            |                  9999 px (pill) |
+| Board frame      | 12 px (cells inside are square) |
 
 Spacing scale: 4 · 8 · 12 · 16 · 24 · 32 px. Card padding 16 px; gap between card items 12 px.
 
@@ -127,20 +127,20 @@ Elevation: at most two very soft shadows (`sm` for cards, `md` for dialogs). In 
 
 All components support both themes and all interaction states (default, hover, focus-visible, pressed, disabled).
 
-| Component | Spec |
-|---|---|
-| **Primary button** | `primary` bg, `on-primary` text, radius 14, height 52, optional leading icon, press scale 0.97. E.g. Play, Continue, New game, Confirm. |
-| **Secondary button** | `surface-secondary` bg, `primary` text, no shadow, height 48. E.g. Daily challenge, Statistics, Cancel. |
-| **Icon button** | 48 × 48 hit area, line icon, transparent or `surface-secondary` bg, visible pressed state, mandatory accessible label. E.g. Pause, Settings, Undo. |
-| **Text button** | Text only, `primary` colour. E.g. Skip, Restore defaults. |
-| **Game action button** | Icon + label stacked; optional badge (hint count); toggled state for Notes. |
-| **Switch** | Active `primary`, inactive `border`; label + description; whole row is clickable. |
-| **Card** | `surface`, radius 20, padding 16, optional subtle shadow. |
-| **Chip** | Normal · selected · disabled. |
-| **Dialog** | Radius 24, dimmed backdrop, focus trapped, `Esc` closes when non-destructive. |
-| **Toast** | Short confirmation (e.g. "Copied to clipboard"), announced via live region. |
-| **Board / Cell** | See §5. |
-| **Number pad** | 1×9 row (portrait) or 3×3 grid (landscape); states available/selected/completed/disabled. |
+| Component              | Spec                                                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Primary button**     | `primary` bg, `on-primary` text, radius 14, height 52, optional leading icon, press scale 0.97. E.g. Play, Continue, New game, Confirm.            |
+| **Secondary button**   | `surface-secondary` bg, `primary` text, no shadow, height 48. E.g. Daily challenge, Statistics, Cancel.                                            |
+| **Icon button**        | 48 × 48 hit area, line icon, transparent or `surface-secondary` bg, visible pressed state, mandatory accessible label. E.g. Pause, Settings, Undo. |
+| **Text button**        | Text only, `primary` colour. E.g. Skip, Restore defaults.                                                                                          |
+| **Game action button** | Icon + label stacked; optional badge (hint count); toggled state for Notes.                                                                        |
+| **Switch**             | Active `primary`, inactive `border`; label + description; whole row is clickable.                                                                  |
+| **Card**               | `surface`, radius 20, padding 16, optional subtle shadow.                                                                                          |
+| **Chip**               | Normal · selected · disabled.                                                                                                                      |
+| **Dialog**             | Radius 24, dimmed backdrop, focus trapped, `Esc` closes when non-destructive.                                                                      |
+| **Toast**              | Short confirmation (e.g. "Copied to clipboard"), announced via live region.                                                                        |
+| **Board / Cell**       | See §5.                                                                                                                                            |
+| **Number pad**         | 1×9 row (portrait) or 3×3 grid (landscape); states available/selected/completed/disabled.                                                          |
 
 Focus: always visible focus ring (`2px` `primary` outline + `2px` offset) for keyboard users (`:focus-visible`).
 
@@ -152,7 +152,7 @@ Focus: always visible focus ring (`2px` `primary` outline + `2px` offset) for ke
 - Cell states and precedence: see §1.3.
 - Errors: `value-error` colour **plus** a small error marker (corner dot or underline) **plus** a short shake on entry.
 - Hints: `value-hint` colour **plus** a small lightbulb marker.
-- Notes: 3 × 3 mini-grid, digit *n* always in the same position; the note matching the selected number is highlighted.
+- Notes: 3 × 3 mini-grid, digit _n_ always in the same position; the note matching the selected number is highlighted.
 - Board styles [P2]: **Classic** (crisp lines) and **Soft** (rounded boxes with small gaps).
 
 ---
@@ -161,35 +161,35 @@ Focus: always visible focus ring (`2px` `primary` outline + `2px` offset) for ke
 
 Lucide icons, 24 px, stroke width 2 (same everywhere), rounded caps.
 
-| Action | Lucide icon |
-|---|---|
-| Back | `arrow-left` |
-| Pause / Resume | `pause` / `play` |
-| Settings | `settings` |
-| Undo / Redo | `undo-2` / `redo-2` |
-| Notes | `pencil` |
-| Hint | `lightbulb` |
-| Erase | `eraser` |
-| Statistics | `chart-no-axes-column` |
-| Sound | `volume-2` |
-| Vibration | `smartphone` |
-| Appearance | `palette` |
-| Daily challenge | `trophy` |
-| Info | `info` |
-| Share | `share-2` |
-| Timer | `timer` |
-| Mistakes | `heart` |
-| Export / Import | `download` / `upload` |
+| Action          | Lucide icon            |
+| --------------- | ---------------------- |
+| Back            | `arrow-left`           |
+| Pause / Resume  | `pause` / `play`       |
+| Settings        | `settings`             |
+| Undo / Redo     | `undo-2` / `redo-2`    |
+| Notes           | `pencil`               |
+| Hint            | `lightbulb`            |
+| Erase           | `eraser`               |
+| Statistics      | `chart-no-axes-column` |
+| Sound           | `volume-2`             |
+| Vibration       | `smartphone`           |
+| Appearance      | `palette`              |
+| Daily challenge | `trophy`               |
+| Info            | `info`                 |
+| Share           | `share-2`              |
+| Timer           | `timer`                |
+| Mistakes        | `heart`                |
+| Export / Import | `download` / `upload`  |
 
 ---
 
 ## 7. Motion
 
-| Kind | Duration | Easing |
-|---|---|---|
-| Micro-interactions | 100–150 ms | ease-out |
-| Transitions | 180–250 ms | ease-in-out |
-| Dialogs | 200–250 ms | ease-out (in), ease-in (out) |
+| Kind               | Duration   | Easing                       |
+| ------------------ | ---------- | ---------------------------- |
+| Micro-interactions | 100–150 ms | ease-out                     |
+| Transitions        | 180–250 ms | ease-in-out                  |
+| Dialogs            | 200–250 ms | ease-out (in), ease-in (out) |
 
 Under `prefers-reduced-motion: reduce` (or the in-app setting [P3]): no scale/shake/confetti; use instant changes or simple opacity fades ≤ 100 ms.
 
@@ -208,17 +208,17 @@ Layout is chosen from available width **and** aspect ratio:
 
 ## 9. Keyboard
 
-| Key | Action |
-|---|---|
-| Arrow keys / WASD | Move selection (wraps at edges) |
-| `1`–`9` (incl. numpad) | Enter digit (or toggle note in notes mode) |
-| `Backspace` / `Delete` / `0` | Erase |
-| `N` | Toggle notes mode |
-| `Shift` + digit | Toggle note without switching mode |
-| `H` | Hint |
-| `Ctrl/Cmd + Z` | Undo |
-| `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo |
-| `Esc` / `P` | Pause / close dialog |
+| Key                                    | Action                                     |
+| -------------------------------------- | ------------------------------------------ |
+| Arrow keys / WASD                      | Move selection (wraps at edges)            |
+| `1`–`9` (incl. numpad)                 | Enter digit (or toggle note in notes mode) |
+| `Backspace` / `Delete` / `0`           | Erase                                      |
+| `N`                                    | Toggle notes mode                          |
+| `Shift` + digit                        | Toggle note without switching mode         |
+| `H`                                    | Hint                                       |
+| `Ctrl/Cmd + Z`                         | Undo                                       |
+| `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo                                       |
+| `Esc` / `P`                            | Pause / close dialog                       |
 
 ---
 

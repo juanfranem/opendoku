@@ -1,0 +1,100 @@
+/*
+ * Design tokens — see docs/design-system.md.
+ * Colours use light-dark(): the active value follows `color-scheme`, which is
+ * "light dark" (system) by default and forced by <html data-theme="light|dark">.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Colour */
+  --color-background: light-dark(#f8f6fc, #20202d);
+  --color-surface: light-dark(#ffffff, #2b2a3a);
+  --color-surface-secondary: light-dark(#f0ecf8, #373548);
+  --color-primary: light-dark(#8055d9, #a080f5);
+  --color-primary-light: light-dark(#e9dfff, #493b68);
+  --color-primary-dark: light-dark(#6240ae, #b49aff);
+  --color-on-primary: light-dark(#ffffff, #1a1528);
+  --color-text-primary: light-dark(#211b35, #f7f5fc);
+  --color-text-secondary: light-dark(#777184, #b5b0c5);
+  --color-border: light-dark(#e3ddee, #49465b);
+  --color-border-strong: light-dark(#211b35, #b5b0c5);
+  --color-success: light-dark(#62b982, #69c88d);
+  --color-error: light-dark(#ef6d78, #f47d88);
+  --color-warning: light-dark(#e6b75c, #eac16d);
+  --color-hint: light-dark(#5b8def, #7fa6f5);
+
+  /* Board states */
+  --color-cell: var(--color-surface);
+  --color-cell-selected: light-dark(#e9dfff, #493b68);
+  --color-cell-peer: light-dark(#f2edfa, #353247);
+  --color-cell-same-number: light-dark(#eee7fc, #413956);
+  --color-cell-error-bg: light-dark(#fde7e9, #4a2c36);
+  --color-cell-hint-bg: light-dark(#e4ecfc, #2c3a57);
+  --color-value-given: var(--color-text-primary);
+  --color-value-user: light-dark(#8055d9, #b49aff);
+  --color-value-error: var(--color-error);
+  --color-value-hint: var(--color-hint);
+  --color-note: var(--color-text-secondary);
+
+  /* Typography */
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Poppins', 'Inter', system-ui, sans-serif;
+  --text-title: 1.75rem;
+  --text-section: 1.25rem;
+  --text-subtitle: 1rem;
+  --text-body: 0.875rem;
+  --text-secondary: 0.75rem;
+  --text-board: 1.5rem;
+  --text-pad: 1.375rem;
+
+  /* Shape */
+  --radius-card: 1.25rem;
+  --radius-button: 0.875rem;
+  --radius-key: 0.625rem;
+  --radius-small: 0.75rem;
+  --radius-dialog: 1.5rem;
+  --radius-board: 0.75rem;
+  --radius-pill: 9999px;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Sizing */
+  --target-min: 48px;
+  --button-height-primary: 3.25rem;
+  --button-height-secondary: 3rem;
+
+  /* Elevation (dark theme relies on lighter surfaces instead) */
+  --shadow-color-soft: light-dark(rgb(33 27 53 / 0.05), transparent);
+  --shadow-color-strong: light-dark(rgb(33 27 53 / 0.14), rgb(0 0 0 / 0.4));
+  --shadow-sm: 0 1px 2px var(--shadow-color-soft), 0 4px 12px var(--shadow-color-soft);
+  --shadow-md: 0 12px 32px var(--shadow-color-strong);
+
+  /* Motion */
+  --duration-micro: 120ms;
+  --duration-transition: 200ms;
+  --duration-dialog: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 0ms;
+    --duration-transition: 0ms;
+    --duration-dialog: 0ms;
+  }
+}

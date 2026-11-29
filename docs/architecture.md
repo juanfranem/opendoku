@@ -31,22 +31,22 @@ There is no backend API. The container serves a pre-built static bundle.
 
 ## 2. Tech stack
 
-| Concern | Choice |
-|---|---|
-| UI framework | Svelte 5 (runes) |
-| Language | TypeScript (strict) |
-| Build | Vite |
-| PWA | `vite-plugin-pwa` (Workbox, `generateSW`, prompt-for-update) |
-| Storage | IndexedDB via `idb` (small promise wrapper) |
-| Icons | `lucide-svelte` (tree-shaken) |
-| Fonts | Self-hosted Inter + Poppins (WOFF2) |
-| i18n | In-house typed dictionaries + `Intl` (`PluralRules`, `NumberFormat`, `DateTimeFormat`) |
-| Unit tests | Vitest |
-| E2E tests | Playwright (Chromium, WebKit, mobile viewports) |
-| Lint/format | ESLint + Prettier + `svelte-check` |
-| Package manager | npm |
-| Web server | `nginxinc/nginx-unprivileged:alpine` |
-| CI/CD | GitHub Actions → GHCR (amd64 + arm64) |
+| Concern         | Choice                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------- |
+| UI framework    | Svelte 5 (runes)                                                                       |
+| Language        | TypeScript (strict)                                                                    |
+| Build           | Vite                                                                                   |
+| PWA             | `vite-plugin-pwa` (Workbox, `generateSW`, prompt-for-update)                           |
+| Storage         | IndexedDB via `idb` (small promise wrapper)                                            |
+| Icons           | `@lucide/svelte` (tree-shaken)                                                         |
+| Fonts           | Inter + Poppins via `@fontsource`, bundled (Latin + Latin Extended subsets only)       |
+| i18n            | In-house typed dictionaries + `Intl` (`PluralRules`, `NumberFormat`, `DateTimeFormat`) |
+| Unit tests      | Vitest                                                                                 |
+| E2E tests       | Playwright (Chromium, WebKit, mobile viewports)                                        |
+| Lint/format     | ESLint + Prettier + `svelte-check`                                                     |
+| Package manager | npm                                                                                    |
+| Web server      | `nginxinc/nginx-unprivileged:alpine`                                                   |
+| CI/CD           | GitHub Actions → GHCR (amd64 + arm64)                                                  |
 
 Runtime dependencies are kept to a minimum; any new one must be justified in a PR.
 
@@ -106,34 +106,39 @@ opendoku/
 ## 4. Domain model
 
 ```ts
-type Digit = 1|2|3|4|5|6|7|8|9;
-type CellIndex = number;              // 0..80, row-major
-type Grid = Uint8Array;               // 81 cells, 0 = empty
+type Digit = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type CellIndex = number; // 0..80, row-major
+type Grid = Uint8Array; // 81 cells, 0 = empty
 
 interface Puzzle {
-  givens: Grid;                       // original numbers
-  solution: Grid;                     // unique solution
-  difficulty: Difficulty;             // 'novice'|'easy'|'medium'|'hard'|'expert'
+  givens: Grid; // original numbers
+  solution: Grid; // unique solution
+  difficulty: Difficulty; // 'novice'|'easy'|'medium'|'hard'|'expert'
   seed: string;
   generatorVersion: number;
-  score: number;                      // grading score within the level
+  score: number; // grading score within the level
 }
 
 interface GameState {
   id: string;
   puzzle: Puzzle;
-  values: Grid;                       // current values (incl. givens)
-  notes: Uint16Array;                 // 81 bitmasks, bit n = candidate n
+  values: Grid; // current values (incl. givens)
+  notes: Uint16Array; // 81 bitmasks, bit n = candidate n
   hintCells: Set<CellIndex>;
   mistakes: number;
   hintsUsed: number;
   elapsedMs: number;
-  status: 'playing'|'won'|'lost';
-  rules: { mistakeLimit: number|null; validation: 'immediate'|'onComplete'; hintLimit: number|null };
+  status: 'playing' | 'won' | 'lost';
+  rules: {
+    mistakeLimit: number | null;
+    validation: 'immediate' | 'onComplete';
+    hintLimit: number | null;
+  };
   undo: Command[];
   redo: Command[];
   source: { kind: 'random' } | { kind: 'daily'; date: string };
-  startedAt: string; updatedAt: string;
+  startedAt: string;
+  updatedAt: string;
 }
 ```
 
@@ -151,13 +156,13 @@ Runs in `generator.worker.ts` so the UI never blocks.
 
 Technique tiers:
 
-| Level | Max technique tier | Typical givens |
-|---|---|---|
-| Novice | Naked single | 40–46 |
-| Easy | Hidden single | 34–40 |
-| Medium | Pointing / claiming, naked pair | 28–34 |
-| Hard | Hidden pair/triple, naked triple, X-Wing | 24–30 |
-| Expert | Swordfish, XY-Wing, (later) chains | 22–28 |
+| Level  | Max technique tier                       | Typical givens |
+| ------ | ---------------------------------------- | -------------- |
+| Novice | Naked single                             | 40–46          |
+| Easy   | Hidden single                            | 34–40          |
+| Medium | Pointing / claiming, naked pair          | 28–34          |
+| Hard   | Hidden pair/triple, naked triple, X-Wing | 24–30          |
+| Expert | Swordfish, XY-Wing, (later) chains       | 22–28          |
 
 Puzzles that need guessing (beyond the implemented techniques) are rejected.
 
@@ -171,13 +176,13 @@ Puzzles that need guessing (beyond the implemented techniques) are rejected.
 
 IndexedDB database `opendoku`, versioned with explicit migrations.
 
-| Store | Key | Content |
-|---|---|---|
-| `settings` | `'settings'` | Single settings object |
-| `currentGame` | `'current'` | The unfinished game (`GameState`), if any |
-| `records` | auto id | One per finished game: difficulty, result, time, mistakes, hints, date, source |
-| `puzzleCache` | difficulty | One pre-generated puzzle per difficulty |
-| `meta` | key | Schema version, persistence-tip dismissed, etc. |
+| Store         | Key          | Content                                                                        |
+| ------------- | ------------ | ------------------------------------------------------------------------------ |
+| `settings`    | `'settings'` | Single settings object                                                         |
+| `currentGame` | `'current'`  | The unfinished game (`GameState`), if any                                      |
+| `records`     | auto id      | One per finished game: difficulty, result, time, mistakes, hints, date, source |
+| `puzzleCache` | difficulty   | One pre-generated puzzle per difficulty                                        |
+| `meta`        | key          | Schema version, persistence-tip dismissed, etc.                                |
 
 - Save after every command (debounced ~300 ms) and on `visibilitychange` → hidden / `pagehide`.
 - Call `navigator.storage.persist()` after the first move of the first game; store the outcome.
@@ -192,9 +197,9 @@ IndexedDB database `opendoku`, versioned with explicit migrations.
   "exportedAt": "2026-11-29T10:00:00.000Z",
   "appVersion": "0.1.0",
   "data": {
-    "settings": { },
-    "currentGame": { },
-    "records": [ ]
+    "settings": {},
+    "currentGame": {},
+    "records": []
   }
 }
 ```

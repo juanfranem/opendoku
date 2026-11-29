@@ -21,7 +21,7 @@ services:
     image: ghcr.io/juanfranem/opendoku:latest
     container_name: opendoku
     ports:
-      - "8080:8080"
+      - '8080:8080'
     read_only: true
     tmpfs:
       - /tmp
@@ -32,11 +32,11 @@ services:
 
 Browsers only allow installing a web app and using it offline in a **secure context**: HTTPS, or `localhost`.
 
-| Access | Playable | Installable / offline |
-|---|---|---|
-| `http://localhost:8080` | ✅ | ✅ |
-| `http://192.168.1.20:8080` (LAN IP) | ✅ | ❌ |
-| `https://sudoku.example.com` | ✅ | ✅ |
+| Access                              | Playable | Installable / offline |
+| ----------------------------------- | -------- | --------------------- |
+| `http://localhost:8080`             | ✅       | ✅                    |
+| `http://192.168.1.20:8080` (LAN IP) | ✅       | ❌                    |
+| `https://sudoku.example.com`        | ✅       | ✅                    |
 
 Put the container behind a reverse proxy that terminates TLS. Serve it at the **root** of a domain or subdomain (sub-paths are not supported yet).
 
@@ -70,15 +70,15 @@ Self-signed certificates generally do **not** work for installation unless the c
 
 ## 3. Installing on devices
 
-- **Android (Chrome/Edge):** an *Install app* prompt appears, or use the menu → *Install app*.
-- **iOS/iPadOS (Safari):** *Share* → *Add to Home Screen*.
+- **Android (Chrome/Edge):** an _Install app_ prompt appears, or use the menu → _Install app_.
+- **iOS/iPadOS (Safari):** _Share_ → _Add to Home Screen_.
 - **Desktop (Chrome/Edge):** install icon in the address bar.
 
 ## 4. Player data
 
 - Stored in the browser (IndexedDB) on each device; nothing is sent to the server.
 - Different browsers, devices or domains have separate data.
-- Changing the domain/URL of your instance means players start fresh on the new address (they can move data with *Settings → Data → Export/Import backup*).
+- Changing the domain/URL of your instance means players start fresh on the new address (they can move data with _Settings → Data → Export/Import backup_).
 - Browsers may delete data of sites that are not installed and not used for a while (Safari: 7 days). Installing the app and exporting backups prevents loss.
 
 ## 5. Updating
@@ -94,14 +94,14 @@ Pin a version (`ghcr.io/juanfranem/opendoku:1.2.0`) for reproducible deployments
 
 ## 6. Container details
 
-| Item | Value |
-|---|---|
-| Port | `8080` |
-| User | non-root (`nginx`, uid 101) |
-| Health check | `GET /healthz` → `200` |
-| Filesystem | works read-only (needs writable `/tmp`) |
-| Environment variables | none |
-| Volumes | none |
+| Item                  | Value                                   |
+| --------------------- | --------------------------------------- |
+| Port                  | `8080`                                  |
+| User                  | non-root (`nginx`, uid 101)             |
+| Health check          | `GET /healthz` → `200`                  |
+| Filesystem            | works read-only (needs writable `/tmp`) |
+| Environment variables | none                                    |
+| Volumes               | none                                    |
 
 ## 7. Building the image yourself
 

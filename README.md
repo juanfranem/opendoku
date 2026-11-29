@@ -21,15 +21,15 @@ Open <http://localhost:8080>. To install it as an app on other devices it must b
 
 ## Documentation
 
-| Document | Contents |
-|---|---|
-| [Product specification](docs/product-spec.md) | Features, screens, rules, behaviour |
-| [Design system](docs/design-system.md) | Colours, typography, components, motion, keyboard |
-| [Architecture](docs/architecture.md) | Stack, structure, generator, storage, PWA, Docker |
-| [Deployment](docs/deployment.md) | Docker, HTTPS, installing, updating |
-| [Roadmap](docs/roadmap.md) | Phases and status |
-| [Decision log](docs/decisions.md) | Why things are the way they are |
-| [Contributing](CONTRIBUTING.md) | Development setup, translations, conventions |
+| Document                                      | Contents                                          |
+| --------------------------------------------- | ------------------------------------------------- |
+| [Product specification](docs/product-spec.md) | Features, screens, rules, behaviour               |
+| [Design system](docs/design-system.md)        | Colours, typography, components, motion, keyboard |
+| [Architecture](docs/architecture.md)          | Stack, structure, generator, storage, PWA, Docker |
+| [Deployment](docs/deployment.md)              | Docker, HTTPS, installing, updating               |
+| [Roadmap](docs/roadmap.md)                    | Phases and status                                 |
+| [Decision log](docs/decisions.md)             | Why things are the way they are                   |
+| [Contributing](CONTRIBUTING.md)               | Development setup, translations, conventions      |
 
 ## Development
 

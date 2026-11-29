@@ -33,27 +33,27 @@ Any modern browser (latest two versions of Chrome, Edge, Firefox, Safari), with 
 
 Platform limitations to respect:
 
-| Feature | Limitation |
-|---|---|
-| Install as app | Requires HTTPS (or `localhost`). iOS installs via *Share → Add to Home Screen* only. |
-| Vibration | Not available on iOS/Safari. Hide vibration settings where unsupported. |
-| Share image | File sharing unsupported on some desktop browsers → fall back to text, then clipboard. |
-| Storage | Browsers may evict data; mitigated by persistent storage + backup (see §15.5). |
+| Feature        | Limitation                                                                             |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Install as app | Requires HTTPS (or `localhost`). iOS installs via _Share → Add to Home Screen_ only.   |
+| Vibration      | Not available on iOS/Safari. Hide vibration settings where unsupported.                |
+| Share image    | File sharing unsupported on some desktop browsers → fall back to text, then clipboard. |
+| Storage        | Browsers may evict data; mitigated by persistent storage + backup (see §15.5).         |
 
 ---
 
 ## 2. Screens and navigation
 
-| # | Screen | Phase |
-|---|---|---|
-| 1 | Home | MVP |
-| 2 | Difficulty selection | MVP |
-| 3 | Game | MVP |
-| 4 | Pause (overlay) | MVP |
-| 5 | Results | MVP |
-| 6 | Settings | MVP (reduced), full in P2–P3 |
-| 7 | Statistics | P2 |
-| 8 | Daily challenge | P2 |
+| #   | Screen               | Phase                        |
+| --- | -------------------- | ---------------------------- |
+| 1   | Home                 | MVP                          |
+| 2   | Difficulty selection | MVP                          |
+| 3   | Game                 | MVP                          |
+| 4   | Pause (overlay)      | MVP                          |
+| 5   | Results              | MVP                          |
+| 6   | Settings             | MVP (reduced), full in P2–P3 |
+| 7   | Statistics           | P2                           |
+| 8   | Daily challenge      | P2                           |
 
 Navigation stays shallow: every screen is reachable from Home in at most two steps. The browser/system back button must behave like the in-app back button. Leaving the game screen never loses progress (it is auto-saved).
 
@@ -85,13 +85,13 @@ Daily challenge [P2]: opens today's challenge and shows whether it has been comp
 
 One card per level, each with icon, name, short description and selected state. Selecting a card starts a new game immediately.
 
-| Level | Description | Techniques required (upper bound) |
-|---|---|---|
-| Novice | Perfect to start | Naked singles, many givens |
-| Easy | Relaxing | Naked + hidden singles |
-| Medium | A balanced challenge | + pointing/claiming, naked pairs |
-| Hard | For experienced players | + hidden pairs/triples, naked triples, X-Wing |
-| Expert | For the most skilled | + Swordfish, XY-Wing and harder |
+| Level  | Description             | Techniques required (upper bound)             |
+| ------ | ----------------------- | --------------------------------------------- |
+| Novice | Perfect to start        | Naked singles, many givens                    |
+| Easy   | Relaxing                | Naked + hidden singles                        |
+| Medium | A balanced challenge    | + pointing/claiming, naked pairs              |
+| Hard   | For experienced players | + hidden pairs/triples, naked triples, X-Wing |
+| Expert | For the most skilled    | + Swordfish, XY-Wing and harder               |
 
 Difficulty is defined by the techniques needed to solve the puzzle without guessing, not only by the number of empty cells. Exact grading rules are in [architecture.md](architecture.md#puzzle-generation).
 
@@ -129,12 +129,12 @@ Undo · Redo · Notes (toggle) · Hint (with remaining-count badge) · Erase. Ea
 
 Digits 1–9. Each key shows its state:
 
-| State | Meaning |
-|---|---|
-| Available | Can be placed |
-| Selected | Matches the selected cell's value |
+| State     | Meaning                                                     |
+| --------- | ----------------------------------------------------------- |
+| Available | Can be placed                                               |
+| Selected  | Matches the selected cell's value                           |
 | Completed | All nine instances placed correctly — key is dimmed/checked |
-| Disabled | No editable cell selected |
+| Disabled  | No editable cell selected                                   |
 
 Optionally show how many of each digit remain [P3].
 
@@ -206,17 +206,17 @@ Confirm-before-erase is an option [P2].
 
 ### 7.1 Validation modes
 
-| Mode | Behaviour | Phase |
-|---|---|---|
-| Immediate (default) | A value that differs from the solution is shown as an error at once and counts as a mistake. | MVP |
-| On completion | No feedback while playing; the player can request a check, and the board is checked when full. | P2 |
+| Mode                | Behaviour                                                                                      | Phase |
+| ------------------- | ---------------------------------------------------------------------------------------------- | ----- |
+| Immediate (default) | A value that differs from the solution is shown as an error at once and counts as a mistake.   | MVP   |
+| On completion       | No feedback while playing; the player can request a check, and the board is checked when full. | P2    |
 
 Because every puzzle has a unique solution, "wrong" means "differs from the solution", even if it doesn't yet conflict with another number.
 
 ### 7.2 Mistake limit
 
 Options: **Unlimited**, **3** (default), **5**, **No mistakes allowed** (the first mistake ends the game).
-When the limit is reached: game-over dialog → *Restart* (same puzzle) or *Quit*. The result is recorded as lost.
+When the limit is reached: game-over dialog → _Restart_ (same puzzle) or _Quit_. The result is recorded as lost.
 
 ### 7.3 Completion
 
@@ -264,6 +264,7 @@ Order: header → game info → board → actions → number pad. Board width = 
 ### 10.2 Landscape
 
 Two columns:
+
 - **Left:** compact header + board (square, not full width).
 - **Right:** time, mistakes, actions, number pad (3 × 3 grid).
 
@@ -271,13 +272,13 @@ Two columns:
 
 The layout depends on available size and aspect ratio, not only on orientation.
 
-| Situation | Layout |
-|---|---|
-| Compact phone | Portrait stack |
-| Large phone | Portrait stack |
-| Phone landscape | Two columns |
-| Tablet portrait | Portrait stack, board centred with max size |
-| Tablet landscape / desktop | Two wide columns |
+| Situation                  | Layout                                      |
+| -------------------------- | ------------------------------------------- |
+| Compact phone              | Portrait stack                              |
+| Large phone                | Portrait stack                              |
+| Phone landscape            | Two columns                                 |
+| Tablet portrait            | Portrait stack, board centred with max size |
+| Tablet landscape / desktop | Two wide columns                            |
 
 Never distort the board; keep touch targets ≥ 44 px (48 px preferred); never push controls off-screen; never use tiny text.
 
@@ -289,15 +290,15 @@ Each option has a label and a short description. Changes apply immediately.
 
 ### 11.1 MVP settings
 
-| Section | Option | Values |
-|---|---|---|
-| Appearance | Theme | Light · Dark · System (default) |
-| Language | Language | System (default) · English · Español |
-| Game | Mistake limit | Unlimited · 3 · 5 · None allowed |
-| Data | Export backup | Downloads a JSON file |
-| Data | Import backup | Loads a JSON file (with confirmation) |
-| Data | Delete saved game / all data | With confirmation |
-| About | Version, licence, source link | — |
+| Section    | Option                        | Values                                |
+| ---------- | ----------------------------- | ------------------------------------- |
+| Appearance | Theme                         | Light · Dark · System (default)       |
+| Language   | Language                      | System (default) · English · Español  |
+| Game       | Mistake limit                 | Unlimited · 3 · 5 · None allowed      |
+| Data       | Export backup                 | Downloads a JSON file                 |
+| Data       | Import backup                 | Loads a JSON file (with confirmation) |
+| Data       | Delete saved game / all data  | With confirmation                     |
+| About      | Version, licence, source link | —                                     |
 
 ### 11.2 Appearance [P2–P3]
 
@@ -341,16 +342,16 @@ Game results are **recorded from the MVP onwards**, so statistics will include p
 
 ## 14. Feedback and animation
 
-| Action | Animation | Duration |
-|---|---|---|
-| Select cell | Background change | 100–150 ms |
-| Enter number | Fade + slight scale | 100–150 ms |
-| Mistake | Short horizontal shake + error colour + icon | 150–250 ms |
-| Digit completed | Highlight pulse on its cells | 180–250 ms |
-| Toggle notes | State transition | 180–250 ms |
-| Hint | Temporary highlight | 180–250 ms |
-| Game complete | Success animation | ≤ 1 s |
-| Open dialog | Fade + scale | 200–250 ms |
+| Action          | Animation                                    | Duration   |
+| --------------- | -------------------------------------------- | ---------- |
+| Select cell     | Background change                            | 100–150 ms |
+| Enter number    | Fade + slight scale                          | 100–150 ms |
+| Mistake         | Short horizontal shake + error colour + icon | 150–250 ms |
+| Digit completed | Highlight pulse on its cells                 | 180–250 ms |
+| Toggle notes    | State transition                             | 180–250 ms |
+| Hint            | Temporary highlight                          | 180–250 ms |
+| Game complete   | Success animation                            | ≤ 1 s      |
+| Open dialog     | Fade + scale                                 | 200–250 ms |
 
 All motion is disabled or reduced when `prefers-reduced-motion` is set.
 

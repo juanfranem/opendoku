@@ -14,15 +14,15 @@ npm install
 npm run dev
 ```
 
-| Script | Purpose |
-|---|---|
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` | Production build |
-| `npm run preview` | Serve the production build (service worker enabled) |
-| `npm run lint` | ESLint + Prettier check |
-| `npm run check` | `svelte-check` type checking |
-| `npm test` | Vitest unit tests |
-| `npm run test:e2e` | Playwright end-to-end tests |
+| Script             | Purpose                                             |
+| ------------------ | --------------------------------------------------- |
+| `npm run dev`      | Dev server with hot reload                          |
+| `npm run build`    | Production build                                    |
+| `npm run preview`  | Serve the production build (service worker enabled) |
+| `npm run lint`     | ESLint + Prettier check                             |
+| `npm run check`    | `svelte-check` type checking                        |
+| `npm test`         | Vitest unit tests                                   |
+| `npm run test:e2e` | Playwright end-to-end tests                         |
 
 ## Conventions
 

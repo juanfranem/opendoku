@@ -8,15 +8,16 @@ Status: ☐ planned · ◐ in progress · ☑ done
 
 ## Phase 0 — Foundations
 
-- ☐ Project scaffold: Svelte 5 + TypeScript + Vite, lint, format, `svelte-check`.
-- ☐ Design tokens (light/dark), fonts, base components.
-- ☐ i18n infrastructure with `en` and `es`.
-- ☐ Vitest + Playwright setup.
-- ☐ Dockerfile + nginx config + `ci.yml`.
+- ☑ Project scaffold: Svelte 5 + TypeScript + Vite, lint, format, `svelte-check`.
+- ☑ Design tokens (light/dark), fonts, base components.
+- ☑ i18n infrastructure with `en` and `es`.
+- ☑ Vitest + Playwright setup.
+- ☑ Dockerfile + nginx config + `ci.yml`.
 
 ## Phase 1 — MVP (`v0.1`)
 
 Domain
+
 - ☐ Board model, rules, candidates.
 - ☐ Brute-force solver with uniqueness check.
 - ☐ Human-technique solver (up to Swordfish / XY-Wing) and grading.
@@ -24,6 +25,7 @@ Domain
 - ☐ Undo/redo history, hints, mistake limit.
 
 Screens
+
 - ☐ Home (Play / Continue / New game).
 - ☐ Difficulty selection.
 - ☐ Game screen: header, info, board, actions, number pad.
@@ -32,6 +34,7 @@ Screens
 - ☐ Settings (MVP set: theme, language, mistake limit, data, about).
 
 Platform
+
 - ☐ Responsive layouts: phone portrait/landscape, tablet, desktop.
 - ☐ Keyboard play and screen-reader support.
 - ☐ Auto-save, exact restore, persistent storage request.
