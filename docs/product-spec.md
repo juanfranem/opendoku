@@ -325,9 +325,12 @@ Done:
 
 Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 
-### 11.4 Sound and vibration [P3]
+### 11.4 Sound and vibration [P3, done]
 
-Master sound · sound on input · error sound · success sound · vibrate on tap · vibrate on error. Vibration options hidden when unsupported.
+Master sound (off by default) · sound on input · error sound · success sound (shown while sound is on, each on by default) · vibrate on tap (off) · vibrate on error (on). Vibration options are hidden when unsupported (iOS). Apply immediately.
+
+- "Input" is any move that changes the board (numbers, notes, erase, undo/redo); "error" is a counted mistake; "success" is solving the puzzle. Vibrate on tap also covers solving.
+- Sounds are short synthesised tones; no audio files (decision D-011).
 
 ### 11.5 Accessibility [P3]
 

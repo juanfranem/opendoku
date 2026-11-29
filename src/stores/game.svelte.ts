@@ -38,6 +38,7 @@ import {
 import { generateInWorker } from '../workers/generator-client';
 import { takePuzzle } from './puzzles';
 import { settings } from './settings.svelte';
+import { feedback } from './feedback';
 import { showToast } from './toast.svelte';
 
 const SAVE_DELAY_MS = 400;
@@ -242,6 +243,7 @@ function apply(next: GameState): void {
   if (!before || next === before) return;
   session.game = next;
   session.revealMistakes = false;
+  feedback(next.status === 'won' ? 'success' : next.mistakes > before.mistakes ? 'error' : 'input');
   if (next.mistakes > before.mistakes) {
     session.mistakeTick++;
     session.announcement = t('game.announce.mistake', {

@@ -120,3 +120,53 @@ test('checks numbers at the end, confirms hints and opens settings from the paus
   await page.getByRole('button', { name: 'Fill in all notes' }).click();
   await expect(page.locator('.notes').first()).toBeVisible();
 });
+
+test('plays sounds and vibrates when enabled', async ({ page }) => {
+  // Record audio and vibration calls instead of producing them.
+  await page.addInitScript(() => {
+    const calls = { tones: 0, vibrations: [] as unknown[] };
+    (window as unknown as { feedbackCalls: typeof calls }).feedbackCalls = calls;
+    Object.defineProperty(Navigator.prototype, 'vibrate', {
+      configurable: true,
+      value: (pattern: VibratePattern) => {
+        calls.vibrations.push(pattern);
+        return true;
+      },
+    });
+    // Playwright's WebKit on Windows/Linux has no Web Audio; real Safari does.
+    if (typeof AudioContext === 'undefined') return;
+    const createOscillator = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function (this: AudioContext) {
+      calls.tones++;
+      return createOscillator.call(this);
+    };
+  });
+  const calls = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { feedbackCalls: { tones: number; vibrations: unknown[] } })
+          .feedbackCalls,
+    );
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: /^Easy/ }).click();
+  let game = await waitForSavedGame(page);
+  const [first] = emptyCells(game);
+  await cell(page, first!).click();
+  await page.keyboard.press(String((game.puzzle.solution[first!]! % 9) + 1));
+  // Sound is off by default; vibrate on mistakes is on.
+  await expect.poll(calls).toEqual({ tones: 0, vibrations: [[40, 60, 40]] });
+
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('switch', { name: 'Sound', exact: true }).click();
+  await expect(page.getByRole('switch', { name: 'Sound on mistakes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  game = await waitForSavedGame(page);
+  await cell(page, first!).click();
+  await page.keyboard.press(String(game.puzzle.solution[first!]));
+  if (await page.evaluate(() => typeof AudioContext !== 'undefined'))
+    await expect.poll(async () => (await calls()).tones).toBeGreaterThan(0);
+});

@@ -85,6 +85,7 @@ opendoku/
 │   │   ├── components/        # Board, Cell, NumberPad, GameHeader, Timer, ...
 │   │   └── screens/           # Home, Difficulty, Game, Pause, Results, Settings, ...
 │   ├── share/                 # Share text + result card renderer (canvas)
+│   ├── feedback/              # Synthesised sounds (Web Audio) and vibration
 │   ├── router.svelte.ts       # In-memory screen router on the History API (URL never changes)
 │   ├── App.svelte
 │   └── main.ts

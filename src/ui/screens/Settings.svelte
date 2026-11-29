@@ -7,6 +7,7 @@
     Trash2,
     Upload,
   } from '@lucide/svelte';
+  import { canVibrate } from '../../feedback/feedback';
   import { t, type MessageKey } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import type { BackupData } from '../../storage/backup';
@@ -186,6 +187,47 @@
         checked={settings.confirmHint}
         onchange={(confirmHint) => void updateSettings({ confirmHint })}
       />
+    </Card>
+  </section>
+
+  <section>
+    <h2>{t('settings.soundVibration')}</h2>
+    <Card>
+      <Switch
+        label={t('settings.sound')}
+        checked={settings.sound}
+        onchange={(sound) => void updateSettings({ sound })}
+      />
+      {#if settings.sound}
+        <Switch
+          label={t('settings.soundInput')}
+          checked={settings.soundInput}
+          onchange={(soundInput) => void updateSettings({ soundInput })}
+        />
+        <Switch
+          label={t('settings.soundError')}
+          checked={settings.soundError}
+          onchange={(soundError) => void updateSettings({ soundError })}
+        />
+        <Switch
+          label={t('settings.soundSuccess')}
+          checked={settings.soundSuccess}
+          onchange={(soundSuccess) => void updateSettings({ soundSuccess })}
+        />
+      {/if}
+      <!-- Hidden where the browser cannot vibrate (e.g. iOS). -->
+      {#if canVibrate()}
+        <Switch
+          label={t('settings.vibrateTap')}
+          checked={settings.vibrateTap}
+          onchange={(vibrateTap) => void updateSettings({ vibrateTap })}
+        />
+        <Switch
+          label={t('settings.vibrateError')}
+          checked={settings.vibrateError}
+          onchange={(vibrateError) => void updateSettings({ vibrateError })}
+        />
+      {/if}
     </Card>
   </section>
 

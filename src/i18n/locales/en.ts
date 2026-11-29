@@ -211,6 +211,13 @@ export const en = {
   'confirm.erase.action': 'Erase',
   'confirm.hint.title': 'Use a hint?',
   'confirm.hint.action': 'Use hint',
+  'settings.soundVibration': 'Sound and vibration',
+  'settings.sound': 'Sound',
+  'settings.soundInput': 'Sound when entering numbers',
+  'settings.soundError': 'Sound on mistakes',
+  'settings.soundSuccess': 'Sound when solved',
+  'settings.vibrateTap': 'Vibrate on tap',
+  'settings.vibrateError': 'Vibrate on mistakes',
   'settings.resetStats': 'Reset statistics',
   'settings.restoreDefaults': 'Restore default settings',
 

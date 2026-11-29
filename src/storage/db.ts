@@ -33,6 +33,13 @@ export interface Settings {
   validation: ValidationMode;
   confirmErase: boolean;
   confirmHint: boolean;
+  /** Master sound switch; the three sound options below only apply while it is on. */
+  sound: boolean;
+  soundInput: boolean;
+  soundError: boolean;
+  soundSuccess: boolean;
+  vibrateTap: boolean;
+  vibrateError: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -48,6 +55,12 @@ export const DEFAULT_SETTINGS: Settings = {
   validation: 'immediate',
   confirmErase: false,
   confirmHint: false,
+  sound: false,
+  soundInput: true,
+  soundError: true,
+  soundSuccess: true,
+  vibrateTap: false,
+  vibrateError: true,
 };
 
 interface OpendokuSchema extends DBSchema {

@@ -109,6 +109,12 @@ function readSettings(v: unknown): Settings {
     validation: oneOf(s.validation, VALIDATION_MODES),
     confirmErase: bool(s.confirmErase),
     confirmHint: bool(s.confirmHint),
+    sound: bool(s.sound),
+    soundInput: bool(s.soundInput),
+    soundError: bool(s.soundError),
+    soundSuccess: bool(s.soundSuccess),
+    vibrateTap: bool(s.vibrateTap),
+    vibrateError: bool(s.vibrateError),
   };
 }
 
