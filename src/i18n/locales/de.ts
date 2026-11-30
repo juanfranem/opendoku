@@ -60,6 +60,8 @@ export const de: Messages = {
   'game.cell.hint': 'Tipp',
   'game.cell.wrong': 'falsch',
   'game.cell.notes': 'Notizen {notes}',
+  'game.cell.impossibleNotes': 'unmögliche Notizen {notes}',
+  'game.cell.missingNote': 'richtige Zahl fehlt in den Notizen',
   'game.pad.digit': '{digit} eintragen',
   'game.pad.completed': '{digit}, vollständig',
   'game.pad.pick': '{digit} wählen',
@@ -98,6 +100,7 @@ export const de: Messages = {
   'pause.restart': 'Neu starten',
   'pause.quit': 'Spiel beenden',
   'pause.fillNotes': 'Alle Notizen ausfüllen',
+  'pause.checkNotes': 'Notizen prüfen',
   'pause.check': 'Spielfeld prüfen',
   'pause.settings': 'Einstellungen',
   'pause.share': 'Rätsel teilen',
@@ -119,6 +122,13 @@ export const de: Messages = {
   'game.check.correct': 'Bisher keine Fehler.',
   'game.check.wrong.one': '{count} Zahl ist falsch.',
   'game.check.wrong.other': '{count} Zahlen sind falsch.',
+  'game.notes.fine': 'Deine Notizen sind in Ordnung.',
+  'game.notes.conflicts.one':
+    '{count} Notiz wiederholt eine Zahl aus ihrer Zeile, Spalte oder ihrem Block.',
+  'game.notes.conflicts.other':
+    '{count} Notizen wiederholen eine Zahl aus ihrer Zeile, Spalte oder ihrem Block.',
+  'game.notes.missing.one': 'In {count} Feld fehlt die richtige Zahl in den Notizen.',
+  'game.notes.missing.other': 'In {count} Feldern fehlt die richtige Zahl in den Notizen.',
 
   'results.won': 'Rätsel gelöst!',
   'results.lost': 'Spiel vorbei',

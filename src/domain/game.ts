@@ -160,6 +160,30 @@ export const isBoardFull = (state: GameState): boolean => state.values.every((v)
 export const wrongCells = (state: GameState): number[] =>
   state.values.flatMap((_, cell) => (isMistake(state, cell) ? [cell] : []));
 
+export interface NotesCheck {
+  /** Per cell, the notes (bitmask) whose digit is already placed in its row, column or box. */
+  impossible: number[];
+  /** Empty cells with notes that leave out the correct digit. */
+  missing: number[];
+}
+
+/**
+ * Problems in the notes of empty cells. Impossible notes are judged against every
+ * placed digit, right or wrong, so the check never reveals a hidden mistake.
+ */
+export function checkNotes(state: GameState): NotesCheck {
+  const impossible = new Array<number>(CELL_COUNT).fill(0);
+  const missing: number[] = [];
+  state.notes.forEach((notes, cell) => {
+    if (notes === 0 || state.values[cell] !== 0) return;
+    let used = 0;
+    for (const peer of PEERS[cell]!) used |= digitBit(state.values[peer]!);
+    impossible[cell] = notes & used;
+    if ((notes & digitBit(state.puzzle.solution[cell]!)) === 0) missing.push(cell);
+  });
+  return { impossible, missing };
+}
+
 // ---------------------------------------------------------------------------
 // Internal helpers
 

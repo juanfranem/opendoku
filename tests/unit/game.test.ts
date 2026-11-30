@@ -4,6 +4,7 @@ import {
   DEFAULT_RULES,
   addElapsed,
   autoFillNotes,
+  checkNotes,
   createGame,
   digitProgress,
   enterDigit,
@@ -194,6 +195,36 @@ describe('step-by-step hint plan', () => {
     const plan = planHint(g, EMPTY)!;
     const hinted = useHint(g, EMPTY, NOW).state;
     expect(useHint(hinted, null, NOW, plan).cell).toBeNull();
+  });
+});
+
+describe('check notes', () => {
+  const withNotes = (s: GameState, cell: number, digits: Digit[]) =>
+    digits.reduce((acc, d) => toggleNote(acc, cell, d, NOW), s);
+
+  it('finds nothing when the notes hold the answer and no repeated number', () => {
+    const { impossible, missing } = checkNotes(withNotes(newGame(), EMPTY, [ANSWER, 1]));
+    expect(impossible.every((mask) => mask === 0)).toBe(true);
+    expect(missing).toEqual([]);
+  });
+
+  it('marks notes that repeat a placed number, even a wrong one', () => {
+    // 5 is a given in the same row; 1 is a wrong digit placed in the same row.
+    let s = enterDigit(newGame(), 3, 1, NOW);
+    s = withNotes(s, EMPTY, [ANSWER, 5, 1]);
+    expect(checkNotes(s).impossible[EMPTY]).toBe(digitBit(5) | digitBit(1));
+  });
+
+  it('lists cells whose notes leave out the right number', () => {
+    const s = withNotes(newGame(), EMPTY, [1, 2]);
+    expect(checkNotes(s).missing).toEqual([EMPTY]);
+  });
+
+  it('ignores filled cells and cells without notes', () => {
+    const s = enterDigit(withNotes(newGame(), EMPTY, [1]), EMPTY, ANSWER, NOW);
+    const result = checkNotes(s);
+    expect(result.missing).toEqual([]);
+    expect(result.impossible[EMPTY]).toBe(0);
   });
 });
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BOXES, COLS, ROWS, boxOf, colOf, digitsOf, hasDigit, rowOf } from '../../domain/board';
-  import { isMistake, type GameState } from '../../domain/game';
+  import { isMistake, type GameState, type NotesCheck } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
 
   interface Props {
@@ -15,6 +15,8 @@
     sameDigit?: number | null;
     /** Cells to point at (the "where to look" step of a step-by-step hint). */
     area?: readonly number[] | null;
+    /** Note problems found by "Check notes". */
+    notesCheck?: NotesCheck | null;
     onselect: (cell: number) => void;
   }
 
@@ -27,6 +29,7 @@
     showMistakes = true,
     sameDigit = null,
     area = null,
+    notesCheck = null,
     onselect,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
@@ -53,6 +56,10 @@
       parts.push(t('game.cell.empty'));
       const notes = digitsOf(game.notes[cell]!);
       if (notes.length) parts.push(t('game.cell.notes', { notes: notes.join(' ') }));
+      const impossible = digitsOf(notesCheck?.impossible[cell] ?? 0);
+      if (impossible.length)
+        parts.push(t('game.cell.impossibleNotes', { notes: impossible.join(' ') }));
+      if (notesCheck?.missing.includes(cell)) parts.push(t('game.cell.missingNote'));
     } else {
       parts.push(String(value));
       if (game.puzzle.givens[cell]) parts.push(t('game.cell.given'));
@@ -86,6 +93,7 @@
           class:hint={game.hintCells.includes(cell)}
           class:wrong={showMistakes && isMistake(game, cell)}
           class:area={area?.includes(cell)}
+          class:missing={notesCheck?.missing.includes(cell)}
           onclick={() => onselect(cell)}
           onkeydown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -101,7 +109,10 @@
           {:else if game.notes[cell]}
             <span class="notes" aria-hidden="true">
               {#each [1, 2, 3, 4, 5, 6, 7, 8, 9] as d (d)}
-                <span class:match={d === selectedValue}>
+                <span
+                  class:match={d === selectedValue}
+                  class:impossible={hasDigit(notesCheck?.impossible[cell] ?? 0, d)}
+                >
                   {hasDigit(game.notes[cell]!, d) ? d : ''}
                 </span>
               {/each}
@@ -187,7 +198,8 @@
     outline-offset: -4px;
   }
 
-  .cell.wrong {
+  .cell.wrong,
+  .cell.missing {
     background: var(--color-cell-error-bg);
     color: var(--color-value-error);
   }
@@ -208,6 +220,7 @@
 
   /* Non-colour cues: an underline for mistakes, a dot for hints. */
   .cell.wrong::after,
+  .cell.missing::after,
   .cell.hint::after {
     content: '';
     position: absolute;
@@ -216,7 +229,13 @@
     transform: translateX(-50%);
   }
 
-  .cell.wrong::after {
+  /* Below the notes' bottom row. */
+  .cell.missing::after {
+    bottom: 3%;
+  }
+
+  .cell.wrong::after,
+  .cell.missing::after {
     width: 40%;
     height: 2px;
     border-radius: 1px;
@@ -302,6 +321,12 @@
   .notes .match:not(:empty) {
     background: var(--color-primary);
     color: var(--color-on-primary);
+  }
+
+  /* Struck through, not colour alone. */
+  .notes .impossible {
+    color: var(--color-error);
+    text-decoration: line-through 2px;
   }
 
   @keyframes pop {

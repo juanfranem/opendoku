@@ -23,6 +23,7 @@
     redoMove,
     restart,
     resume,
+    reviewNotes,
     selectedIsEditable,
     session,
     suspend,
@@ -204,6 +205,7 @@
         showMistakes={!onCompletion || session.revealMistakes}
         sameDigit={activeDigit()}
         area={session.hintArea}
+        notesCheck={session.notesCheck}
         onselect={tapCell}
       />
     </div>
@@ -248,6 +250,9 @@
       <Button variant="primary" onclick={resume}>{t('pause.resume')}</Button>
       <Button variant="secondary" onclick={() => fromPause(fillNotes)}>
         {t('pause.fillNotes')}
+      </Button>
+      <Button variant="secondary" onclick={() => fromPause(reviewNotes)}>
+        {t('pause.checkNotes')}
       </Button>
       {#if onCompletion}
         <Button variant="secondary" onclick={() => fromPause(checkBoard)}>

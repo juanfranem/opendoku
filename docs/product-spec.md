@@ -188,6 +188,11 @@ The **Input order** setting (§11.3) offers _Cell first_ (default, described abo
 - Placing a value hides the cell's notes; erasing the value restores nothing (notes are cleared).
 - Erase on a cell with only notes clears all its notes.
 - Auto-fill notes [P2, done]: _Fill in all notes_ in the pause menu sets every empty cell's notes to the digits not yet used in its row, column and box. One undoable move.
+- Check notes [P5, done]: _Check notes_ in the pause menu marks, until the next move, two kinds of problems in the notes of empty cells:
+  - **Impossible notes**: the digit is already on the board in the cell's row, column or box. Any placed digit counts, right or wrong, so the check never gives away a mistake hidden by "Check numbers: At the end". Shown struck through.
+  - **Missing number**: the cell has notes, but not its correct digit. The cell gets the error colour and the underline used for mistakes.
+  - A notice sums up what was found ("Your notes look fine.", or how many notes conflict and how many cells are missing their number). It does not use a hint and is not recorded.
+  - Screen readers hear the same in the cell description ("impossible notes 3 5", "right number missing from notes").
 
 ### 6.4 Undo / redo
 
@@ -270,7 +275,7 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Check notes** [P5], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
 
 ---
 

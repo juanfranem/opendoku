@@ -160,3 +160,26 @@ test('step-by-step hints point the way before placing the digit', async ({ page 
     .poll(async () => (await readSavedGame(page))?.values.filter((v) => v).length)
     .toBeGreaterThan(0);
 });
+
+test('checks notes from the pause menu until the next move', async ({ page }) => {
+  const game = await startGame(page);
+  const index = emptyCells(game)[0]!;
+  const row = Math.floor(index / 9);
+  // A digit already given in the same row, which is never the answer.
+  const repeated = game.puzzle.givens.slice(row * 9, row * 9 + 9).find((v) => v !== 0)!;
+
+  await cell(page, index).click();
+  await page.keyboard.press(`Shift+${repeated}`);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Check notes' }).click();
+
+  await expect(page.getByText(/1 note repeats a number/)).toBeVisible();
+  await expect(page.getByText(/1 cell is missing its right number/)).toBeVisible();
+  await expect(cell(page, index)).toHaveAccessibleName(
+    new RegExp(`impossible notes ${repeated}, right number missing`),
+  );
+
+  // The next move clears the marks.
+  await page.keyboard.press(`Shift+${game.puzzle.solution[index]}`);
+  await expect(cell(page, index)).not.toHaveAccessibleName(/impossible|missing/);
+});

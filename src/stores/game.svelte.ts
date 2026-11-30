@@ -3,12 +3,13 @@
  * The domain decides what a move does; this module decides when to save,
  * when time runs and what happens when a game ends.
  */
-import { colOf, rowOf, type Digit } from '../domain/board';
+import { bitCount, colOf, rowOf, type Digit } from '../domain/board';
 import { dailyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
   addElapsed,
   autoFillNotes,
+  checkNotes,
   createGame,
   enterDigit,
   eraseCell,
@@ -24,6 +25,7 @@ import {
   type GameSource,
   type GameState,
   type HintPlan,
+  type NotesCheck,
 } from '../domain/game';
 import { newlyUnlocked, type AchievementId } from '../domain/achievements';
 import type { Puzzle } from '../domain/generator';
@@ -71,6 +73,8 @@ interface Session {
   revealMistakes: boolean;
   /** Cells highlighted by the "where to look" step of a step-by-step hint. */
   hintArea: readonly number[] | null;
+  /** Problems found by "Check notes", shown until the next move. */
+  notesCheck: NotesCheck | null;
 }
 
 export const session = $state<Session>({
@@ -85,6 +89,7 @@ export const session = $state<Session>({
   mistakeTick: 0,
   revealMistakes: false,
   hintArea: null,
+  notesCheck: null,
 });
 
 const now = (): string => new Date().toISOString();
@@ -203,6 +208,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
     clearHintSteps();
     session.paused = false;
     session.revealMistakes = false;
+    session.notesCheck = null;
     flushSave();
     navigate('game', { replace: true });
   } finally {
@@ -218,6 +224,7 @@ export function restart(): void {
   session.pickedDigit = null;
   clearHintSteps();
   session.revealMistakes = false;
+  session.notesCheck = null;
   flushSave();
   resume();
 }
@@ -270,6 +277,7 @@ function apply(next: GameState): void {
   if (!before || next === before) return;
   session.game = next;
   session.revealMistakes = false;
+  session.notesCheck = null;
   // Any change to the board makes a hint in progress out of date.
   clearHintSteps();
   feedback(next.status === 'won' ? 'success' : next.mistakes > before.mistakes ? 'error' : 'input');
@@ -432,6 +440,22 @@ export function checkBoard(): void {
   session.revealMistakes = wrong > 0;
   // The toast is a polite live region, so screen readers announce it too.
   showToast(wrong === 0 ? t('game.check.correct') : tCount('game.check.wrong', wrong));
+}
+
+/** Marks impossible notes and cells whose notes leave out the right number. */
+export function reviewNotes(): void {
+  const game = session.game;
+  if (!game) return;
+  const result = checkNotes(game);
+  const conflicts = result.impossible.reduce((sum, mask) => sum + bitCount(mask), 0);
+  const missing = result.missing.length;
+  session.notesCheck = conflicts > 0 || missing > 0 ? result : null;
+  const parts = [
+    conflicts > 0 ? tCount('game.notes.conflicts', conflicts) : '',
+    missing > 0 ? tCount('game.notes.missing', missing) : '',
+  ].filter(Boolean);
+  // The toast is a polite live region, so screen readers announce it too.
+  showToast(parts.length ? parts.join(' ') : t('game.notes.fine'), 8000);
 }
 
 export function undoMove(): void {
