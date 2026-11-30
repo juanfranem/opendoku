@@ -59,7 +59,7 @@ Platform
 - ☑ Accessibility settings: number size, high contrast, reduce motion, larger targets.
 - ☑ Board style: Soft.
 - ☑ Progress indicator and remaining-count per digit.
-- ☐ Statistics charts.
+- ☑ Statistics charts.
 - ☐ Replay past daily challenges (practice, no streak).
 
 ## Phase 4 — Ideas (not committed)

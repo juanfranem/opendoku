@@ -160,6 +160,13 @@ export const en = {
   'stats.bestStreak': 'Best win streak',
   'stats.hints': 'Hints used',
   'stats.mistakes': 'Mistakes',
+  'stats.chart.times': 'Solve time, latest wins',
+  'stats.chart.weekly': 'Games per week',
+  'stats.chart.date': 'Date',
+  'stats.chart.time': 'Time',
+  'stats.chart.week': 'Week starting',
+  'stats.chart.games.one': '{count} game',
+  'stats.chart.games.other': '{count} games',
 
   'daily.title': 'Daily challenge',
   'daily.description': 'A new puzzle every day, the same for everyone.',

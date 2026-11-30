@@ -352,7 +352,13 @@ Export/import backup (MVP) · reset statistics (P2) · delete saved games (MVP) 
 
 ## 12. Statistics [P2]
 
-Indicators, filterable by difficulty (All · each level): games played · games won · win rate · total time · average time · best time · current win streak · best win streak · hints used · mistakes made. Simple charts for progress over time [P3].
+Indicators, filterable by difficulty (All · each level): games played · games won · win rate · total time · average time · best time · current win streak · best win streak · hints used · mistakes made.
+
+Charts [P3, done], following the same difficulty filter:
+
+- **Solve time, latest wins**: one bar per won game (up to the last 20), oldest first. Shown when there is at least one win.
+- **Games per week**: finished games in each of the last 8 weeks (Monday to Sunday, device time), including empty weeks.
+- Hovering or touching a bar shows its date and value. Screen readers get the same data as a table.
 
 - Every finished game counts (won or lost; random and daily). Abandoned games do not.
 - Average and best time consider won games only. Total time includes lost games.

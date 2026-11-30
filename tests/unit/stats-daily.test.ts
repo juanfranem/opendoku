@@ -6,7 +6,7 @@ import {
   localDateKey,
 } from '../../src/domain/daily';
 import type { GameRecord } from '../../src/domain/records';
-import { computeStats } from '../../src/domain/statistics';
+import { computeStats, gamesPerWeek, recentWinTimes, weekStart } from '../../src/domain/statistics';
 
 let n = 0;
 function record(partial: Partial<GameRecord>): GameRecord {
@@ -63,6 +63,51 @@ describe('computeStats', () => {
     const records = [record({ difficulty: 'hard' }), record({ difficulty: 'easy' })];
     expect(computeStats(records, 'hard').played).toBe(1);
     expect(computeStats(records, 'expert').played).toBe(0);
+  });
+});
+
+describe('statistics charts', () => {
+  const at = (day: number, partial: Partial<GameRecord> = {}) =>
+    record({ finishedAt: `2026-11-${String(day).padStart(2, '0')}T10:00:00.000Z`, ...partial });
+
+  it('lists the latest win times, oldest first', () => {
+    const records = [
+      at(3, { elapsedMs: 3 }),
+      at(1, { elapsedMs: 1 }),
+      at(2, { result: 'lost', elapsedMs: 2 }),
+      at(4, { elapsedMs: 4, difficulty: 'hard' }),
+    ];
+    expect(recentWinTimes(records).map((p) => p.value)).toEqual([1, 3, 4]);
+    expect(recentWinTimes(records, undefined, 2).map((p) => p.value)).toEqual([3, 4]);
+    expect(recentWinTimes(records, 'hard')).toEqual([
+      { key: '2026-11-04T10:00:00.000Z', value: 4 },
+    ]);
+  });
+
+  it('finds the Monday of a week', () => {
+    expect(weekStart(new Date(2026, 10, 29))).toBe('2026-11-23'); // Sunday
+    expect(weekStart(new Date(2026, 10, 30))).toBe('2026-11-30'); // Monday
+    expect(weekStart(new Date(2027, 0, 1))).toBe('2026-12-28'); // across the year
+  });
+
+  it('counts games per week, including empty weeks', () => {
+    const records = [
+      at(2),
+      at(8),
+      at(9, { result: 'lost' }),
+      at(25),
+      at(26, { difficulty: 'hard' }),
+    ];
+    const now = new Date(2026, 10, 30, 12);
+    expect(gamesPerWeek(records, now, undefined, 5)).toEqual([
+      { key: '2026-11-02', value: 2 },
+      { key: '2026-11-09', value: 1 },
+      { key: '2026-11-16', value: 0 },
+      { key: '2026-11-23', value: 2 },
+      { key: '2026-11-30', value: 0 },
+    ]);
+    expect(gamesPerWeek(records, now, 'hard', 2).map((p) => p.value)).toEqual([1, 0]);
+    expect(gamesPerWeek([], now)).toHaveLength(8);
   });
 });
 

@@ -54,6 +54,11 @@ test('shows statistics after a finished game', async ({ page }) => {
   await page.getByRole('button', { name: 'Statistics' }).click();
   const played = page.locator('div', { has: page.getByText('Games played', { exact: true }) });
   await expect(played.getByText('1', { exact: true }).first()).toBeVisible();
+  // Charts, with a table for screen readers.
+  await expect(page.getByRole('figure', { name: 'Solve time, latest wins' })).toBeVisible();
+  const weekly = page.getByRole('table', { name: 'Games per week' });
+  await expect(weekly.getByRole('row')).toHaveCount(9); // header + 8 weeks
+  await expect(weekly.getByRole('cell', { name: '1 game' })).toHaveCount(1);
   await page.getByText('Expert', { exact: true }).click();
   await expect(page.getByText('No finished games yet.', { exact: false })).toBeVisible();
 });

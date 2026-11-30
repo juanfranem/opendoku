@@ -187,6 +187,13 @@ export const es: Messages = {
   'stats.bestStreak': 'Mejor racha de victorias',
   'stats.hints': 'Pistas usadas',
   'stats.mistakes': 'Errores',
+  'stats.chart.times': 'Tiempo en tus últimas victorias',
+  'stats.chart.weekly': 'Partidas por semana',
+  'stats.chart.date': 'Fecha',
+  'stats.chart.time': 'Tiempo',
+  'stats.chart.week': 'Semana del',
+  'stats.chart.games.one': '{count} partida',
+  'stats.chart.games.other': '{count} partidas',
 
   'daily.title': 'Desafío diario',
   'daily.description': 'Un sudoku nuevo cada día, el mismo para todos.',

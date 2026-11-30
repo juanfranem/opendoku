@@ -129,20 +129,21 @@ Elevation: at most two very soft shadows (`sm` for cards, `md` for dialogs). In 
 
 All components support both themes and all interaction states (default, hover, focus-visible, pressed, disabled).
 
-| Component              | Spec                                                                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Primary button**     | `primary` bg, `on-primary` text, radius 14, height 52, optional leading icon, press scale 0.97. E.g. Play, Continue, New game, Confirm.            |
-| **Secondary button**   | `surface-secondary` bg, `primary` text, no shadow, height 48. E.g. Daily challenge, Statistics, Cancel.                                            |
-| **Icon button**        | 48 × 48 hit area, line icon, transparent or `surface-secondary` bg, visible pressed state, mandatory accessible label. E.g. Pause, Settings, Undo. |
-| **Text button**        | Text only, `primary` colour. E.g. Skip, Restore defaults.                                                                                          |
-| **Game action button** | Icon + label stacked; optional badge (hint count); toggled state for Notes.                                                                        |
-| **Switch**             | Active `primary`, inactive `border`; label + description; whole row is clickable.                                                                  |
-| **Card**               | `surface`, radius 20, padding 16, optional subtle shadow.                                                                                          |
-| **Chip**               | Normal · selected · disabled.                                                                                                                      |
-| **Dialog**             | Radius 24, dimmed backdrop, focus trapped, `Esc` closes when non-destructive.                                                                      |
-| **Toast**              | Short confirmation (e.g. "Copied to clipboard"), announced via live region.                                                                        |
-| **Board / Cell**       | See §5.                                                                                                                                            |
-| **Number pad**         | 1×9 row (portrait) or 3×3 grid (landscape); states available/selected/completed/disabled.                                                          |
+| Component              | Spec                                                                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Primary button**     | `primary` bg, `on-primary` text, radius 14, height 52, optional leading icon, press scale 0.97. E.g. Play, Continue, New game, Confirm.                                                                            |
+| **Secondary button**   | `surface-secondary` bg, `primary` text, no shadow, height 48. E.g. Daily challenge, Statistics, Cancel.                                                                                                            |
+| **Icon button**        | 48 × 48 hit area, line icon, transparent or `surface-secondary` bg, visible pressed state, mandatory accessible label. E.g. Pause, Settings, Undo.                                                                 |
+| **Text button**        | Text only, `primary` colour. E.g. Skip, Restore defaults.                                                                                                                                                          |
+| **Game action button** | Icon + label stacked; optional badge (hint count); toggled state for Notes.                                                                                                                                        |
+| **Switch**             | Active `primary`, inactive `border`; label + description; whole row is clickable.                                                                                                                                  |
+| **Card**               | `surface`, radius 20, padding 16, optional subtle shadow.                                                                                                                                                          |
+| **Chip**               | Normal · selected · disabled.                                                                                                                                                                                      |
+| **Dialog**             | Radius 24, dimmed backdrop, focus trapped, `Esc` closes when non-destructive.                                                                                                                                      |
+| **Toast**              | Short confirmation (e.g. "Copied to clipboard"), announced via live region.                                                                                                                                        |
+| **Bar chart**          | Single series in `primary` (`primary-dark` on hover), bars with `radius-bar` top corners, dashed top gridline labelled with the maximum, first and last labels only, tooltip on hover, visually hidden data table. |
+| **Board / Cell**       | See §5.                                                                                                                                                                                                            |
+| **Number pad**         | 1×9 row (portrait) or 3×3 grid (landscape); states available/selected/completed/disabled.                                                                                                                          |
 
 Focus: always visible focus ring (`2px` `primary` outline + `2px` offset) for keyboard users (`:focus-visible`).
 

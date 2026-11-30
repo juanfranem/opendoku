@@ -1,3 +1,4 @@
+import { localDateKey } from './daily';
 import type { Difficulty } from './difficulty';
 import type { GameRecord } from './records';
 
@@ -17,11 +18,16 @@ export interface Stats {
   mistakes: number;
 }
 
-/** Aggregates finished games, optionally for a single difficulty. */
-export function computeStats(records: readonly GameRecord[], difficulty?: Difficulty): Stats {
-  const games = records
+/** Games of one difficulty (or all), oldest first. */
+function chronological(records: readonly GameRecord[], difficulty?: Difficulty): GameRecord[] {
+  return records
     .filter((r) => !difficulty || r.difficulty === difficulty)
     .sort((a, b) => a.finishedAt.localeCompare(b.finishedAt));
+}
+
+/** Aggregates finished games, optionally for a single difficulty. */
+export function computeStats(records: readonly GameRecord[], difficulty?: Difficulty): Stats {
+  const games = chronological(records, difficulty);
   const wins = games.filter((r) => r.result === 'won');
 
   let streak = 0;
@@ -45,4 +51,48 @@ export function computeStats(records: readonly GameRecord[], difficulty?: Diffic
     hintsUsed: sum(games.map((r) => r.hintsUsed)),
     mistakes: sum(games.map((r) => r.mistakes)),
   };
+}
+
+/** One bar of a statistics chart. */
+export interface ChartPoint {
+  /** finishedAt for a game, the week's Monday (YYYY-MM-DD) for a week. */
+  key: string;
+  value: number;
+}
+
+/** Solve times of the latest won games, oldest first. */
+export function recentWinTimes(
+  records: readonly GameRecord[],
+  difficulty?: Difficulty,
+  limit = 20,
+): ChartPoint[] {
+  return chronological(records, difficulty)
+    .filter((r) => r.result === 'won')
+    .slice(-limit)
+    .map((r) => ({ key: r.finishedAt, value: r.elapsedMs }));
+}
+
+/** Local date (YYYY-MM-DD) of the Monday starting the week that contains `date`. */
+export function weekStart(date: Date): string {
+  const offset = (date.getDay() + 6) % 7;
+  return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - offset));
+}
+
+/** Finished games per week (Monday to Sunday) for the last `weeks` weeks up to `now`, oldest first. */
+export function gamesPerWeek(
+  records: readonly GameRecord[],
+  now: Date,
+  difficulty?: Difficulty,
+  weeks = 8,
+): ChartPoint[] {
+  const counts = new Map<string, number>();
+  for (const r of chronological(records, difficulty)) {
+    const key = weekStart(new Date(r.finishedAt));
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return Array.from({ length: weeks }, (_, i) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7 * (weeks - 1 - i));
+    const key = weekStart(day);
+    return { key, value: counts.get(key) ?? 0 };
+  });
 }

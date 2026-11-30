@@ -2,10 +2,11 @@
   import { onMount } from 'svelte';
   import { DIFFICULTIES, type Difficulty } from '../../domain/difficulty';
   import type { GameRecord } from '../../domain/records';
-  import { computeStats } from '../../domain/statistics';
-  import { getLocale, t } from '../../i18n/index.svelte';
+  import { computeStats, gamesPerWeek, recentWinTimes } from '../../domain/statistics';
+  import { getLocale, t, tCount } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
+  import BarChart from '../components/BarChart.svelte';
   import Card from '../components/Card.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
@@ -20,9 +21,31 @@
     loaded = true;
   });
 
-  const stats = $derived(computeStats(records, filter === 'all' ? undefined : filter));
+  const difficulty = $derived(filter === 'all' ? undefined : filter);
+  const stats = $derived(computeStats(records, difficulty));
   const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }));
   const time = (ms: number | null) => (ms === null ? '—' : formatDuration(ms));
+
+  const shortDate = $derived(
+    new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'short' }),
+  );
+  const winTimes = $derived(
+    recentWinTimes(records, difficulty).map((p) => ({
+      ...p,
+      label: shortDate.format(new Date(p.key)),
+      valueLabel: formatDuration(p.value),
+    })),
+  );
+  const weekly = $derived(
+    gamesPerWeek(records, new Date(), difficulty).map((p) => {
+      const [y, m, d] = p.key.split('-').map(Number) as [number, number, number];
+      return {
+        ...p,
+        label: shortDate.format(new Date(y, m - 1, d)),
+        valueLabel: tCount('stats.chart.games', p.value),
+      };
+    }),
+  );
 
   const tiles = $derived([
     { label: t('stats.played'), value: String(stats.played) },
@@ -69,6 +92,26 @@
         </Card>
       {/each}
     </dl>
+    {#if winTimes.length}
+      <Card>
+        <BarChart
+          title={t('stats.chart.times')}
+          bars={winTimes}
+          labelHeader={t('stats.chart.date')}
+          valueHeader={t('stats.chart.time')}
+          format={formatDuration}
+        />
+      </Card>
+    {/if}
+    <Card>
+      <BarChart
+        title={t('stats.chart.weekly')}
+        bars={weekly}
+        labelHeader={t('stats.chart.week')}
+        valueHeader={t('stats.played')}
+        format={String}
+      />
+    </Card>
   {/if}
 </main>
 
