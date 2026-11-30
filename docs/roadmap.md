@@ -68,6 +68,6 @@ Platform
 - ☑ Achievements.
 - ☑ More techniques (XYZ-Wing, simple colouring) for an "Extreme" level.
 - ☑ Puzzle import (paste 81-char string) and share-a-puzzle link.
-- ☐ Deploy under a sub-path (`/sudoku/`) via build-time base path.
+- ☑ Deploy under a sub-path (`/sudoku/`): relative URLs, so the same image works anywhere (D-016).
 - ☐ Optional self-hosted sync between devices (would require a backend; must stay opt-in — see decision D-004).
 - ☐ More languages (community contributions).

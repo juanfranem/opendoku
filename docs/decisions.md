@@ -101,3 +101,10 @@ Which achievements are unlocked, and the progress towards each, is computed from
 
 - **Why:** no new data to store, migrate or validate in backups; achievements include games played before they existed and can never disagree with the statistics.
 - **Consequences:** there is no unlock date. "Reset statistics" also resets achievements. Changing a requirement later re-evaluates everyone's history, which is acceptable for a single-player app. The results screen finds what a game unlocked by comparing the list before and after adding its record.
+
+## D-016 — Relative URLs instead of a build-time base path
+
+The build uses `base: './'`: every asset, the manifest (`start_url`/`scope` `./`) and the service worker (`./sw.js`, scope `./`) are referenced relative to the page.
+
+- **Why:** a build-time base path would need a different image per path. Relative URLs make the one published image work at a domain root and under any sub-path behind a proxy that strips the prefix.
+- **Consequences:** the page must be loaded with a trailing slash (`/sudoku/`, not `/sudoku`), which the proxy has to redirect; the deployment guide shows how. The router never changes the URL, so there are no deep links that relative paths could break. An end-to-end test serves the build under `/sudoku/` and checks play, offline use and that every file loads.

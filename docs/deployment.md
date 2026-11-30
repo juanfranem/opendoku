@@ -42,7 +42,7 @@ Browsers only allow installing a web app and using it offline in a **secure cont
 | `http://192.168.1.20:8080` (LAN IP) | ✅       | ❌                    |
 | `https://sudoku.example.com`        | ✅       | ✅                    |
 
-Put the container behind a reverse proxy that terminates TLS. Serve it at the **root** of a domain or subdomain (sub-paths are not supported yet).
+Put the container behind a reverse proxy that terminates TLS. Serve it at the root of a domain or subdomain, or under a sub-path (see [below](#serving-under-a-sub-path)).
 
 ### Caddy (automatic certificates)
 
@@ -62,6 +62,49 @@ labels:
   - traefik.http.routers.opendoku.tls.certresolver=letsencrypt
   - traefik.http.services.opendoku.loadbalancer.server.port=8080
 ```
+
+### Serving under a sub-path
+
+The app only uses relative URLs, so the same image also works under a path such as `https://example.com/sudoku/`. The proxy must:
+
+1. **Strip the prefix** before forwarding (the container always serves from `/`).
+2. **Redirect `/sudoku` to `/sudoku/`**: the trailing slash is required, or the browser resolves the app's files against the parent path.
+
+Caddy:
+
+```caddyfile
+example.com {
+    redir /sudoku /sudoku/ 308
+    handle_path /sudoku/* {
+        reverse_proxy opendoku:8080
+    }
+}
+```
+
+nginx (`location` with a trailing slash also answers `/sudoku` with a redirect to `/sudoku/`):
+
+```nginx
+location /sudoku/ {
+    proxy_pass http://opendoku:8080/;
+}
+```
+
+Traefik (labels):
+
+```yaml
+labels:
+  - traefik.enable=true
+  - traefik.http.routers.opendoku.rule=Host(`example.com`) && PathPrefix(`/sudoku`)
+  - traefik.http.routers.opendoku.entrypoints=websecure
+  - traefik.http.routers.opendoku.tls.certresolver=letsencrypt
+  - traefik.http.routers.opendoku.middlewares=opendoku-slash,opendoku-strip
+  - traefik.http.middlewares.opendoku-slash.redirectregex.regex=^(https?://[^/]+/sudoku)$$
+  - traefik.http.middlewares.opendoku-slash.redirectregex.replacement=$${1}/
+  - traefik.http.middlewares.opendoku-strip.stripprefix.prefixes=/sudoku
+  - traefik.http.services.opendoku.loadbalancer.server.port=8080
+```
+
+The installed app, its offline cache and its data belong to that path: each path (and domain) is a separate app with separate data.
 
 ### Home network without a public domain
 

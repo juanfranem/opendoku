@@ -155,7 +155,7 @@ Browsers only install web apps (and enable offline play) over **HTTPS** or on `l
 | `http://192.168.1.20:8080`   |  ✅  |        ❌         |
 | `https://sudoku.example.com` |  ✅  |        ✅         |
 
-Put the container behind a reverse proxy with TLS (Caddy, Traefik, Nginx Proxy Manager, Tailscale Serve…). The [deployment guide](docs/deployment.md) has ready-made examples. Then:
+Put the container behind a reverse proxy with TLS (Caddy, Traefik, Nginx Proxy Manager, Tailscale Serve…), at the root of a domain or under a sub-path such as `/sudoku/`. The [deployment guide](docs/deployment.md) has ready-made examples. Then:
 
 - **Android / desktop (Chrome, Edge):** _Install app_ from the menu or the address bar.
 - **iPhone / iPad (Safari):** _Share_ → _Add to Home Screen_.

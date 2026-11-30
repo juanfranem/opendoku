@@ -8,6 +8,8 @@ const { version } = JSON.parse(
 ) as { version: string };
 
 export default defineConfig({
+  // Relative URLs: the same build works at the root of a domain or under any sub-path.
+  base: './',
   plugins: [
     svelte(),
     VitePWA({
