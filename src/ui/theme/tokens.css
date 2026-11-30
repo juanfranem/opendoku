@@ -46,6 +46,8 @@
   --text-secondary: 0.75rem;
   --text-board: 1.5rem;
   --text-pad: 1.375rem;
+  /* Number size setting: multiplier on board values, notes and number-pad digits. */
+  --number-scale: 1;
 
   /* Shape */
   --radius-card: 1.25rem;
@@ -132,6 +134,40 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/* Accessibility settings. */
+:root[data-number-size='large'] {
+  --number-scale: 1.15;
+}
+
+:root[data-larger-targets] {
+  --target-min: 56px;
+}
+
+/* Stronger text, borders and state colours: secondary text >= 7:1, states >= 4.5:1 (board numbers, large text, >= 4:1). */
+:root[data-contrast='high'] {
+  --color-text-secondary: light-dark(#4b4658, #d9d5e6);
+  --color-border: light-dark(#a39cb4, #77738c);
+  --color-border-strong: light-dark(#000000, #ffffff);
+  --color-text-primary: light-dark(#0f0b1c, #ffffff);
+  --color-error: light-dark(#b3202f, #ff9ba5);
+  --color-hint: light-dark(#1f52b8, #a9c4fa);
+  --color-success: light-dark(#1d6b40, #8fe0ae);
+  --color-value-user: var(--color-primary-dark);
+}
+
+:root[data-reduce-motion] {
+  --duration-micro: 0ms;
+  --duration-transition: 0ms;
+  --duration-dialog: 0ms;
+}
+
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -20,6 +20,7 @@ import {
   HINT_LIMITS,
   LOCALE_PREFERENCES,
   MISTAKE_LIMITS,
+  NUMBER_SIZES,
   THEMES,
   type GameRecord,
   type Settings,
@@ -115,6 +116,10 @@ function readSettings(v: unknown): Settings {
     soundSuccess: bool(s.soundSuccess),
     vibrateTap: bool(s.vibrateTap),
     vibrateError: bool(s.vibrateError),
+    numberSize: oneOf(s.numberSize, NUMBER_SIZES),
+    highContrast: bool(s.highContrast),
+    reduceMotion: bool(s.reduceMotion),
+    largerTargets: bool(s.largerTargets),
   };
 }
 

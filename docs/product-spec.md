@@ -334,9 +334,15 @@ Master sound (off by default) · sound on input · error sound · success sound 
 - "Input" is any move that changes the board (numbers, notes, erase, undo/redo); "error" is a counted mistake; "success" is solving the puzzle. Vibrate on tap also covers solving.
 - Sounds are short synthesised tones; no audio files (decision D-011).
 
-### 11.5 Accessibility [P3]
+### 11.5 Accessibility [P3, done]
 
-Number size · high contrast · reduce motion (in addition to the system setting, which is always respected) · error icons (always on in MVP) · larger touch targets.
+- **Number size** (Normal · Large): board values, notes and number-pad digits.
+- **High contrast**: darker secondary text and borders, stronger state colours.
+- **Reduce motion**: turns off animations and transitions, in addition to the system setting, which is always respected.
+- **Larger buttons**: minimum touch target 56 px instead of 48 px.
+- Error icons are always on (not a setting).
+
+All off/normal by default; they apply immediately.
 
 ### 11.6 Data [MVP + P2]
 

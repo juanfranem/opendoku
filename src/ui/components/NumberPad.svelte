@@ -55,7 +55,7 @@
     border-radius: var(--radius-key);
     background: var(--color-surface-secondary);
     color: var(--color-primary);
-    font-size: max(var(--text-pad), var(--pad-key-height, 0px) * 0.4);
+    font-size: calc(max(var(--text-pad), var(--pad-key-height, 0px) * 0.4) * var(--number-scale));
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     cursor: pointer;

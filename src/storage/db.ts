@@ -10,6 +10,7 @@ export const THEMES = ['system', 'light', 'dark'] as const;
 export const LOCALE_PREFERENCES = ['system', 'en', 'es'] as const;
 export const ACCENTS = ['violet', 'blue', 'green', 'pink'] as const;
 export const BOARD_SIZES = ['small', 'normal', 'large'] as const;
+export const NUMBER_SIZES = ['normal', 'large'] as const;
 export const MISTAKE_LIMITS = [null, 5, 3, 1] as const;
 export const HINT_LIMITS = [null, 5, 3, 1, 0] as const;
 
@@ -17,6 +18,7 @@ export type ThemePreference = (typeof THEMES)[number];
 export type LocalePreference = (typeof LOCALE_PREFERENCES)[number];
 export type Accent = (typeof ACCENTS)[number];
 export type BoardSize = (typeof BOARD_SIZES)[number];
+export type NumberSize = (typeof NUMBER_SIZES)[number];
 
 export interface Settings {
   theme: ThemePreference;
@@ -40,6 +42,11 @@ export interface Settings {
   soundSuccess: boolean;
   vibrateTap: boolean;
   vibrateError: boolean;
+  numberSize: NumberSize;
+  highContrast: boolean;
+  /** Reduce motion in the app, in addition to the system setting (always respected). */
+  reduceMotion: boolean;
+  largerTargets: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,6 +68,10 @@ export const DEFAULT_SETTINGS: Settings = {
   soundSuccess: true,
   vibrateTap: false,
   vibrateError: true,
+  numberSize: 'normal',
+  highContrast: false,
+  reduceMotion: false,
+  largerTargets: false,
 };
 
 interface OpendokuSchema extends DBSchema {

@@ -170,3 +170,31 @@ test('plays sounds and vibrates when enabled', async ({ page }) => {
   if (await page.evaluate(() => typeof AudioContext !== 'undefined'))
     await expect.poll(async () => (await calls()).tones).toBeGreaterThan(0);
 });
+
+test('applies accessibility settings', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const root = page.locator('html');
+  const targetMin = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--target-min'),
+    );
+  expect((await targetMin()).trim()).toBe('48px');
+
+  await page
+    .getByRole('group', { name: 'Number size' })
+    .getByText('Large', { exact: true })
+    .click();
+  await page.getByRole('switch', { name: 'High contrast' }).click();
+  await page.getByRole('switch', { name: 'Reduce motion' }).click();
+  await page.getByRole('switch', { name: 'Larger buttons' }).click();
+
+  await expect(root).toHaveAttribute('data-number-size', 'large');
+  await expect(root).toHaveAttribute('data-contrast', 'high');
+  await expect(root).toHaveAttribute('data-reduce-motion', '');
+  expect((await targetMin()).trim()).toBe('56px');
+
+  // Settings survive a reload.
+  await page.reload();
+  await expect(root).toHaveAttribute('data-contrast', 'high');
+});

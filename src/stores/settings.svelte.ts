@@ -24,6 +24,15 @@ function apply(): void {
   if (settings.accent === 'violet') delete root.dataset.accent;
   else root.dataset.accent = settings.accent;
   root.dataset.boardSize = settings.boardSize;
+  root.dataset.numberSize = settings.numberSize;
+  toggleAttribute(root, 'contrast', settings.highContrast ? 'high' : null);
+  toggleAttribute(root, 'reduceMotion', settings.reduceMotion ? '' : null);
+  toggleAttribute(root, 'largerTargets', settings.largerTargets ? '' : null);
+}
+
+function toggleAttribute(root: HTMLElement, key: string, value: string | null): void {
+  if (value === null) delete root.dataset[key];
+  else root.dataset[key] = value;
 }
 
 export async function initSettings(): Promise<void> {

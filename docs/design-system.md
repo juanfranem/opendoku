@@ -76,6 +76,8 @@ Precedence when several states apply: **selected > error > same-number > peer > 
 
 Violet (default), Blue (`#2F6BD0` / dark `#78A6F5`), Green (`#1F7F53` / `#5CCB95`), Pink (`#C2417A` / `#F27FB0`). Light-theme values were chosen so white text on them has the same contrast as violet (≈5:1). Each accent redefines `primary`, `primary-light`, `primary-dark`, `cell-selected`, `cell-peer`, `cell-same-number`, `value-user` for both themes, via `<html data-accent="…">` (see `tokens.css`). Board size uses `--board-fill` and `--board-scale` set by `<html data-board-size="…">`.
 
+Accessibility settings use the same approach: `data-number-size="large"` sets `--number-scale` (1.15), `data-contrast="high"` redefines text, border and state colours (secondary text ≥ 7:1, states ≥ 4.5:1, board numbers ≥ 4:1 as large text), `data-reduce-motion` zeroes the motion durations and disables animations and transitions, and `data-larger-targets` raises `--target-min` to 56 px.
+
 ### 1.5 Theming mechanics
 
 - Colour tokens use CSS `light-dark()`. `:root` declares `color-scheme: light dark` (System); a `data-theme="light|dark"` attribute on `<html>` forces one scheme.

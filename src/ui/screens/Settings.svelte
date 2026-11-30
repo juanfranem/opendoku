@@ -232,6 +232,37 @@
   </section>
 
   <section>
+    <h2>{t('settings.accessibility')}</h2>
+    <Card>
+      <ChoiceGroup
+        legend={t('settings.numberSize')}
+        value={settings.numberSize}
+        options={[
+          { value: 'normal', label: t('settings.boardSize.normal') },
+          { value: 'large', label: t('settings.boardSize.large') },
+        ]}
+        onchange={(numberSize) => void updateSettings({ numberSize })}
+      />
+      <Switch
+        label={t('settings.highContrast')}
+        checked={settings.highContrast}
+        onchange={(highContrast) => void updateSettings({ highContrast })}
+      />
+      <Switch
+        label={t('settings.reduceMotion')}
+        description={t('settings.reduceMotion.description')}
+        checked={settings.reduceMotion}
+        onchange={(reduceMotion) => void updateSettings({ reduceMotion })}
+      />
+      <Switch
+        label={t('settings.largerTargets')}
+        checked={settings.largerTargets}
+        onchange={(largerTargets) => void updateSettings({ largerTargets })}
+      />
+    </Card>
+  </section>
+
+  <section>
     <h2>{t('settings.data')}</h2>
     <Card>
       <p class="secondary">{t('settings.data.description')}</p>

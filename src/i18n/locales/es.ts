@@ -111,6 +111,13 @@ export const es: Messages = {
   'settings.soundSuccess': 'Sonido al resolver',
   'settings.vibrateTap': 'Vibrar al tocar',
   'settings.vibrateError': 'Vibrar en los errores',
+  'settings.accessibility': 'Accesibilidad',
+  'settings.numberSize': 'Tamaño de los números',
+  'settings.highContrast': 'Alto contraste',
+  'settings.reduceMotion': 'Reducir movimiento',
+  'settings.reduceMotion.description':
+    'Desactiva las animaciones. El ajuste de tu dispositivo se respeta siempre.',
+  'settings.largerTargets': 'Botones más grandes',
   'confirm.erase.title': '¿Borrar esta casilla?',
   'confirm.erase.action': 'Borrar',
   'confirm.hint.title': '¿Usar una pista?',

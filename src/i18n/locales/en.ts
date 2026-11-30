@@ -219,6 +219,13 @@ export const en = {
   'settings.soundSuccess': 'Sound when solved',
   'settings.vibrateTap': 'Vibrate on tap',
   'settings.vibrateError': 'Vibrate on mistakes',
+  'settings.accessibility': 'Accessibility',
+  'settings.numberSize': 'Number size',
+  'settings.highContrast': 'High contrast',
+  'settings.reduceMotion': 'Reduce motion',
+  'settings.reduceMotion.description':
+    'Turn off animations. Your device setting is always respected.',
+  'settings.largerTargets': 'Larger buttons',
   'settings.resetStats': 'Reset statistics',
   'settings.restoreDefaults': 'Restore default settings',
 

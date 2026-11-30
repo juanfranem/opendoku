@@ -132,7 +132,7 @@
     border-bottom: 1px solid var(--color-border);
     background: var(--color-cell);
     color: var(--color-value-user);
-    font-size: calc(100cqi / 9 * 0.56);
+    font-size: calc(100cqi / 9 * 0.56 * var(--number-scale));
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -229,7 +229,7 @@
     height: 100%;
     padding: 6%;
     color: var(--color-note);
-    font-size: calc(100cqi / 9 * 0.26);
+    font-size: calc(100cqi / 9 * 0.26 * var(--number-scale));
     font-weight: 500;
   }
 
