@@ -64,7 +64,7 @@ Platform
 
 ## Phase 4 — Ideas (not committed)
 
-- ☐ Explanatory hints ("hidden single in row 3").
+- ☑ Explanatory hints ("7 can only go here in this row").
 - ☐ Achievements.
 - ☐ More techniques (chains, coloring) for an "Extreme" level.
 - ☐ Puzzle import (paste 81-char string) and share-a-puzzle link.

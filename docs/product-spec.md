@@ -200,7 +200,12 @@ Confirm-before-erase is an option [P2, done] (off by default); it only asks when
 - Related notes are updated.
 - Hint use is recorded for statistics.
 - Confirm-before-hint is an option [P2, done] (off by default).
-- Explanatory hints ("this is a hidden single in row 3") are a later idea [P4].
+- Explanatory hints [P4, done]: after a hint, a notice explains why the digit goes there, checked against the correct digits on the board (wrong entries are ignored):
+  - "7 can only go here in this box / row / column" (box first, as people usually scan), or
+  - "Only 7 fits here: every other number is already in its row, column or box".
+  - When an advanced technique (locked candidates, pairs, triples, X-Wing, Swordfish, XY-Wing) is needed first to rule out other options, the notice names it.
+  - For a cell the player selected, the explanation is shown only when one of the two simple reasons applies right now; otherwise the plain "Hint placed" announcement is used.
+  - The notice stays 8 seconds and is announced to screen readers.
 
 ---
 

@@ -58,7 +58,7 @@ opendoku/
 │   ├── domain/                # Pure TypeScript. No DOM, no Svelte, no storage.
 │   │   ├── board.ts           # Geometry (units, peers), digit bitmasks, text format
 │   │   ├── game.ts            # Game state + actions (enter, notes, erase, hint, undo/redo)
-│   │   ├── hints.ts           # Picks the easiest next cell for a hint
+│   │   ├── hints.ts           # Picks the hint cell (easiest next) and explains why
 │   │   ├── solver/
 │   │   │   ├── bruteforce.ts  # Bitmask backtracking: solve + count solutions
 │   │   │   ├── candidates.ts  # Values + candidate masks used by the logical solver

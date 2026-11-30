@@ -5,7 +5,7 @@
  */
 import { ALL_DIGITS_MASK, CELL_COUNT, DIGITS, PEERS, digitBit, isDigit, type Digit } from './board';
 import type { Puzzle } from './generator';
-import { nextHintCell } from './hints';
+import { findHint, type HintReason } from './hints';
 
 export type GameStatus = 'playing' | 'won' | 'lost';
 
@@ -293,6 +293,8 @@ export interface HintResult {
   state: GameState;
   /** The cell that received the hint, or null if no hint was given. */
   cell: number | null;
+  /** Why the digit goes there; null when no hint was given. */
+  reason: HintReason | null;
 }
 
 /**
@@ -301,15 +303,15 @@ export interface HintResult {
  */
 export function useHint(state: GameState, selected: number | null, now: string): HintResult {
   const remaining = hintsRemaining(state);
-  if (state.status !== 'playing' || remaining === 0) return { state, cell: null };
+  if (state.status !== 'playing' || remaining === 0) return { state, cell: null, reason: null };
 
-  const target =
+  const useSelected =
     selected !== null &&
     isEditable(state, selected) &&
-    state.values[selected] !== state.puzzle.solution[selected]
-      ? selected
-      : nextHintCell(state.values, state.puzzle.solution);
-  if (target === null) return { state, cell: null };
+    state.values[selected] !== state.puzzle.solution[selected];
+  const found = findHint(state.values, state.puzzle.solution, useSelected ? selected : null);
+  if (!found) return { state, cell: null, reason: null };
+  const target = found.cell;
 
   const { values, notes, move } = writeDigit(state, target, state.puzzle.solution[target]!, 'hint');
   const next = finish(
@@ -324,7 +326,7 @@ export function useHint(state: GameState, selected: number | null, now: string):
     },
     now,
   );
-  return { state: next, cell: target };
+  return { state: next, cell: target, reason: found.reason };
 }
 
 /** Reverts the last move. Mistakes and hints already used are not refunded. */

@@ -79,3 +79,13 @@ test('uses a hint on the selected cell', async ({ page }) => {
   await expect(cell(page, index)).toHaveAccessibleName(/hint/);
   await waitForSavedGame(page);
 });
+
+test('explains why a hint goes where it does', async ({ page }) => {
+  await startGame(page);
+  // No cell selected: the hint picks the easiest next cell and says why.
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.locator('.cell.hint')).toHaveCount(1);
+  await expect(
+    page.getByText(/^(\d can only go here in this (box|row|column)\.|Only \d fits here)/),
+  ).toBeVisible();
+});

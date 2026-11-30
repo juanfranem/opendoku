@@ -24,6 +24,7 @@ import {
   type GameState,
 } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
+import type { HintReason } from '../domain/hints';
 import { t, tCount } from '../i18n/index.svelte';
 import { navigate } from '../router.svelte';
 import type { GameRecord } from '../storage/db';
@@ -300,8 +301,22 @@ export function hint(): void {
   const result = useHint(game, session.selected, now());
   if (result.cell === null) return;
   session.selected = result.cell;
-  session.announcement = t('game.announce.hint');
+  const digit = result.state.values[result.cell]!;
+  const explanation = result.reason && explainHint(digit, result.reason);
   apply(result.state);
+  // The toast is a polite live region, so it replaces the plain announcement.
+  if (explanation) showToast(explanation, 8000);
+  else session.announcement = t('game.announce.hint');
+}
+
+function explainHint(digit: number, reason: HintReason): string | null {
+  const { single, after } = reason;
+  if (!single) return null;
+  const why =
+    single.kind === 'hidden'
+      ? t('hint.hidden', { digit, unit: t(`hint.unit.${single.unit}`) })
+      : t('hint.naked', { digit });
+  return after ? `${why} ${t('hint.after', { technique: t(`technique.${after}`) })}` : why;
 }
 
 export function fillNotes(): void {
