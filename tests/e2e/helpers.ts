@@ -44,3 +44,20 @@ export async function startGame(page: Page, difficulty = 'Novice'): Promise<Stor
 
 export const emptyCells = (game: StoredGame): number[] =>
   game.puzzle.givens.flatMap((v, i) => (v === 0 ? [i] : []));
+
+/** Reads a value from the app's `meta` store (flags such as tips seen). */
+export async function readMeta(page: Page, key: string): Promise<unknown> {
+  return page.evaluate(
+    (metaKey) =>
+      new Promise<unknown>((resolve, reject) => {
+        const open = indexedDB.open('opendoku');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const request = open.result.transaction('meta').objectStore('meta').get(metaKey);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        };
+      }),
+    key,
+  );
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { cell, emptyCells, readSavedGame, startGame, waitForSavedGame } from './helpers';
+import { cell, emptyCells, readMeta, readSavedGame, startGame, waitForSavedGame } from './helpers';
 
 test('plays a full game to the results screen', async ({ page }) => {
   const game = await startGame(page);
@@ -247,4 +247,27 @@ test('shows keyboard shortcuts with ? and from the pause menu', async ({ page })
   await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
   await help.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+});
+
+test('guides the first game with skippable tips, once', async ({ page }) => {
+  await startGame(page);
+  const tip = page.locator('.tip').getByText('Tap a cell, then a number to fill it.');
+  await expect(tip).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('.tip').getByText('Undo takes back any move.')).toBeVisible();
+  await page.getByRole('button', { name: 'Got it' }).click();
+  await expect(page.locator('.tip')).toHaveCount(0);
+
+  // Finished once (saved a moment later): a new game does not show them again.
+  await expect.poll(() => readMeta(page, 'tourDone')).toBe(true);
+  await page.reload();
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await expect(page.getByRole('grid', { name: 'Sudoku board' })).toBeVisible();
+  await expect(page.locator('.tip')).toHaveCount(0);
+});
+
+test('skips the tips', async ({ page }) => {
+  await startGame(page);
+  await page.getByRole('button', { name: 'Skip tips' }).click();
+  await expect(page.locator('.tip')).toHaveCount(0);
 });

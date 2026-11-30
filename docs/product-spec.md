@@ -113,6 +113,18 @@ If starting a new game would discard an unfinished one, ask for confirmation.
 
 The most important screen. The board takes the maximum space possible without making controls uncomfortable.
 
+### 5.0 Guided first game [P5, done]
+
+The first game of a new player shows four short tips, one at a time, in a card between the game info and the board (beside the board in landscape), never over the board or the controls:
+
+1. "Tap a cell, then a number to fill it."
+2. "Notes: turn on Notes to jot down the numbers a cell could hold."
+3. "Stuck? Hint fills a cell for you, and says why."
+4. "Undo takes back any move."
+
+- Each tip has **Next** (**Got it** on the last) and **Skip tips**. Tips are announced to screen readers.
+- Shown only while the player has no finished game and has not finished or skipped the tips before (stored on the device, not in backups). Existing players never see them after updating.
+
 ### 5.1 Header
 
 Back · difficulty name · pause · appearance (theme toggle) · settings.

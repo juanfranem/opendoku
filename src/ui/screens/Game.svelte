@@ -40,6 +40,7 @@
     undoMove,
   } from '../../stores/game.svelte';
   import { settings } from '../../stores/settings.svelte';
+  import { TOUR_STEPS, endTour, nextTip, startTourIfNew, tour } from '../../stores/tour.svelte';
   import { showToast } from '../../stores/toast.svelte';
   import ActionBar from '../components/ActionBar.svelte';
   import Board from '../components/Board.svelte';
@@ -196,6 +197,7 @@
       return;
     }
     if (!session.paused) resume();
+    void startTourIfNew();
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', flushSave);
   });
@@ -210,7 +212,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if game && progress}
-  <main class="game">
+  <main class="game" class:touring={tour.step !== null}>
     <div class="header">
       <ScreenHeader
         title={game.puzzle.variant
@@ -245,6 +247,23 @@
         </span>
       {/if}
     </div>
+
+    <!-- Always present so screen readers announce each tip; empty outside the first game. -->
+    <div class="visually-hidden" role="status">{tour.step ? t(`tour.${tour.step}`) : ''}</div>
+    {#if tour.step}
+      <div class="tip">
+        <!-- Read once, through the status region above. -->
+        <p aria-hidden="true">{t(`tour.${tour.step}`)}</p>
+        <div class="tip-actions">
+          <button type="button" class="skip" onclick={() => void endTour()}>
+            {t('tour.skip')}
+          </button>
+          <button type="button" class="next" onclick={nextTip}>
+            {tour.step === TOUR_STEPS.at(-1) ? t('tour.done') : t('tour.next')}
+          </button>
+        </div>
+      </div>
+    {/if}
 
     <div class="board">
       <Board
@@ -485,6 +504,49 @@
     white-space: nowrap;
   }
 
+  /* The tip row exists only during the guided first game, so other games keep their spacing. */
+  .game.touring {
+    grid-template-areas: 'header' 'info' 'tip' 'board' 'controls';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+
+  .tip p {
+    margin: 0;
+  }
+
+  .tip {
+    grid-area: tip;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-small);
+    background: var(--color-primary-light);
+    color: var(--color-text-primary);
+  }
+
+  .tip-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  .tip button {
+    min-height: var(--target-min);
+    padding: 0 var(--space-4);
+    border: none;
+    border-radius: var(--radius-key);
+    background: transparent;
+    color: var(--color-primary-dark);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tip .next {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
   .target {
     font-size: var(--text-secondary);
     font-variant-numeric: tabular-nums;
@@ -516,6 +578,11 @@
       width: auto;
       max-width: 100%;
       justify-content: center;
+    }
+
+    .game.touring {
+      grid-template-areas: 'header header' 'board info' 'board tip' 'board controls';
+      grid-template-rows: auto auto auto 1fr;
     }
 
     .board {
