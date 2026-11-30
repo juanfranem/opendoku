@@ -23,6 +23,7 @@ import {
   type GameSource,
   type GameState,
 } from '../domain/game';
+import { newlyUnlocked, type AchievementId } from '../domain/achievements';
 import type { Puzzle } from '../domain/generator';
 import type { HintReason } from '../domain/hints';
 import { t, tCount } from '../i18n/index.svelte';
@@ -31,9 +32,9 @@ import type { GameRecord } from '../storage/db';
 import { requestPersistentStorageOnce } from '../storage/persistence';
 import {
   addRecord,
+  allRecords,
   deleteCurrentGame,
   loadCurrentGame,
-  recordsFor,
   saveCurrentGame,
 } from '../storage/repositories';
 import { generateInWorker } from '../workers/generator-client';
@@ -47,6 +48,8 @@ const SAVE_DELAY_MS = 400;
 export interface GameResult {
   record: GameRecord;
   personalBest: boolean;
+  /** Achievements this game unlocked. */
+  achievements: AchievementId[];
 }
 
 interface Session {
@@ -229,15 +232,18 @@ async function finish(game: GameState): Promise<void> {
     source: $state.snapshot(game.source),
     finishedAt: game.updatedAt,
   };
-  const previous = await recordsFor(record.difficulty);
+  const previous = await allRecords();
   const bestBefore = Math.min(
-    ...previous.filter((r) => r.result === 'won').map((r) => r.elapsedMs),
+    ...previous
+      .filter((r) => r.result === 'won' && r.difficulty === record.difficulty)
+      .map((r) => r.elapsedMs),
   );
   await addRecord(record);
   await deleteCurrentGame();
   session.lastResult = {
     record,
     personalBest: record.result === 'won' && record.elapsedMs < bestBefore,
+    achievements: newlyUnlocked(previous, record),
   };
   session.game = null;
   session.paused = false;

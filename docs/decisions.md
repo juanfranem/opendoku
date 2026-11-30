@@ -94,3 +94,10 @@ A shared puzzle is a link ending in `#puzzle=<81 digits>`; the app reads it on l
 
 - **Why:** there is no backend (D-004). The hash is never sent to the server, so the static image and any proxy need no changes and see nothing, and the link works offline once the app is installed.
 - **Consequences:** links only carry the givens; the solution and difficulty are recomputed on the device, and a link that is malformed or has no unique solution is rejected. Digits only (`0` for empty), because some apps cut trailing dots off links.
+
+## D-015 — Achievements are derived from game records, not stored
+
+Which achievements are unlocked, and the progress towards each, is computed from the finished-game records every time it is shown.
+
+- **Why:** no new data to store, migrate or validate in backups; achievements include games played before they existed and can never disagree with the statistics.
+- **Consequences:** there is no unlock date. "Reset statistics" also resets achievements. Changing a requirement later re-evaluates everyone's history, which is acceptable for a single-player app. The results screen finds what a game unlocked by comparing the list before and after adding its record.

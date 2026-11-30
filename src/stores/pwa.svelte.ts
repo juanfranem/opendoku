@@ -3,7 +3,7 @@
  */
 import { registerSW } from 'virtual:pwa-register';
 import { t } from '../i18n/index.svelte';
-import { showToast } from './toast.svelte';
+import { showToastIfIdle } from './toast.svelte';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -27,7 +27,7 @@ export function initPwa(): void {
     updateSW = registerSW({
       onNeedRefresh: () => (pwa.needRefresh = true),
       // Informational only: a self-dismissing toast that never blocks the board.
-      onOfflineReady: () => showToast(t('pwa.offlineReady')),
+      onOfflineReady: () => showToastIfIdle(t('pwa.offlineReady')),
     });
   }
 

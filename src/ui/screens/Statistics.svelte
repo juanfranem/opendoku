@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { achievements } from '../../domain/achievements';
   import { DIFFICULTIES, type Difficulty } from '../../domain/difficulty';
   import type { GameRecord } from '../../domain/records';
   import { computeStats, gamesPerWeek, recentWinTimes } from '../../domain/statistics';
   import { getLocale, t, tCount } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
+  import Achievement from '../components/Achievement.svelte';
   import BarChart from '../components/BarChart.svelte';
   import Card from '../components/Card.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
@@ -22,6 +24,9 @@
   });
 
   const difficulty = $derived(filter === 'all' ? undefined : filter);
+  // Achievements cover every game, whatever the difficulty filter.
+  const badges = $derived(achievements(records));
+  const unlockedCount = $derived(badges.filter((a) => a.unlocked).length);
   const stats = $derived(computeStats(records, difficulty));
   const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }));
   const time = (ms: number | null) => (ms === null ? '—' : formatDuration(ms));
@@ -113,9 +118,51 @@
       />
     </Card>
   {/if}
+
+  {#if loaded}
+    <section class="achievements" aria-labelledby="achievements-title">
+      <h2 id="achievements-title">
+        {t('achievements.title')}
+        <span class="count">
+          {t('achievements.count', { unlocked: unlockedCount, total: badges.length })}
+        </span>
+      </h2>
+      <Card>
+        <ul>
+          {#each badges as badge (badge.id)}
+            <li><Achievement achievement={badge} /></li>
+          {/each}
+        </ul>
+      </Card>
+    </section>
+  {/if}
 </main>
 
 <style>
+  .achievements h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+    font-size: var(--text-section);
+  }
+
+  .achievements .count {
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .achievements ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .screen {
     display: flex;
     flex-direction: column;

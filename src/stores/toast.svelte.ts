@@ -9,3 +9,8 @@ export function showToast(message: string, durationMs = 3500): void {
   toast.id++;
   timer = setTimeout(() => (toast.message = ''), durationMs);
 }
+
+/** For low-priority information: never replaces a message the player may still be reading. */
+export function showToastIfIdle(message: string): void {
+  if (!toast.message) showToast(message);
+}

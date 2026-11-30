@@ -60,6 +60,7 @@ opendoku/
 │   │   ├── game.ts            # Game state + actions (enter, notes, erase, hint, undo/redo)
 │   │   ├── hints.ts           # Picks the hint cell (easiest next) and explains why
 │   │   ├── custom.ts          # Entered / shared puzzles: parse, validate, grade, share link
+│   │   ├── achievements.ts    # Achievements derived from game records
 │   │   ├── solver/
 │   │   │   ├── bruteforce.ts  # Bitmask backtracking: solve + count solutions
 │   │   │   ├── candidates.ts  # Values + candidate masks used by the logical solver

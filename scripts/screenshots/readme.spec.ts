@@ -127,6 +127,12 @@ test('phone screens', async ({ browser }) => {
     });
   await page.locator('.chart .slot').nth(14).hover();
   await shot(page, 'statistics');
+  await page.mouse.move(0, 0);
+  await page.locator('#achievements-title').evaluate((title) => {
+    title.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -24);
+  });
+  await shot(page, 'achievements');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
 
   await playSome(page);

@@ -9,6 +9,10 @@ test('plays a full game to the results screen', async ({ page }) => {
   }
   await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
   await expect(page.getByText('Novice')).toBeVisible();
+  // A clean first win unlocks two achievements.
+  await expect(page.getByRole('heading', { name: 'Achievement unlocked' })).toBeVisible();
+  await expect(page.getByText('First win')).toBeVisible();
+  await expect(page.getByText('Flawless')).toBeVisible();
   expect(await readSavedGame(page)).toBeNull();
 });
 

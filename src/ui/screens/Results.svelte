@@ -6,6 +6,7 @@
   import { renderResultCard, shareResult } from '../../share/share';
   import { session } from '../../stores/game.svelte';
   import { showToast } from '../../stores/toast.svelte';
+  import Achievement from '../components/Achievement.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import { formatDuration } from '../format';
@@ -33,7 +34,7 @@
 </script>
 
 {#if result}
-  {@const { record, personalBest } = result}
+  {@const { record, personalBest, achievements } = result}
   <main class="results">
     <header>
       {#if record.result === 'won'}
@@ -66,6 +67,19 @@
         </div>
       </dl>
     </Card>
+
+    {#if achievements.length}
+      <Card>
+        <section class="unlocked" aria-labelledby="unlocked-title">
+          <h2 id="unlocked-title">{t('achievements.unlocked')}</h2>
+          <ul>
+            {#each achievements as id (id)}
+              <li><Achievement achievement={{ id }} /></li>
+            {/each}
+          </ul>
+        </section>
+      </Card>
+    {/if}
 
     <nav class="actions">
       <Button variant="primary" onclick={() => navigate('difficulty', { replace: true })}>
@@ -147,6 +161,22 @@
     font-size: var(--text-subtitle);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+  }
+
+  .unlocked h2 {
+    margin-bottom: var(--space-3);
+    color: var(--color-primary-dark);
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+
+  .unlocked ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .actions {

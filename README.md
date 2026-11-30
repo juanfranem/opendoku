@@ -33,6 +33,7 @@ Opendoku is a Sudoku for people who just want to play: no sign-up, no ads, no tr
 | ✏️ **Play your way**           | Notes, undo/redo, mistake limit, check-as-you-go or check-at-the-end, auto-remove notes, fill in all notes. |
 | 🔗 **Enter and share puzzles** | Paste any puzzle as 81 digits, or share the one you are playing as a link.                                  |
 | 📊 **Statistics**              | Win rate, times, streaks and charts, per difficulty.                                                        |
+| 🏆 **Achievements**            | 14 achievements, from a first win to a 30-day daily streak, with progress towards each.                     |
 | 📱 **Installable, offline**    | A PWA for phones, tablets and desktop; works with no connection once installed.                             |
 | 🎨 **Make it yours**           | Light/dark themes, four accent colours, Classic or Soft board, board and number sizes.                      |
 | ♿ **Accessible**              | Keyboard play, screen-reader board, high contrast, reduce motion, larger buttons.                           |
@@ -50,9 +51,11 @@ Opendoku is a Sudoku for people who just want to play: no sign-up, no ads, no tr
   <tr>
     <td align="center"><img src="docs/images/daily.png" width="200" alt="Daily challenge with streak and calendar" /><br /><sub>Daily challenge</sub></td>
     <td align="center"><img src="docs/images/statistics.png" width="200" alt="Statistics with charts" /><br /><sub>Statistics</sub></td>
-    <td align="center" valign="middle"><sub>…and on a bigger screen ↓</sub></td>
+    <td align="center"><img src="docs/images/achievements.png" width="200" alt="Achievements with progress" /><br /><sub>Achievements</sub></td>
   </tr>
 </table>
+
+<p align="center"><sub>…and on a bigger screen:</sub></p>
 
 <p align="center">
   <img src="docs/images/desktop.png" width="820" alt="Desktop layout: board on the left, controls on the right" />

@@ -65,7 +65,7 @@ Platform
 ## Phase 4 — Ideas (not committed)
 
 - ☑ Explanatory hints ("7 can only go here in this row").
-- ☐ Achievements.
+- ☑ Achievements.
 - ☐ More techniques (chains, coloring) for an "Extreme" level.
 - ☑ Puzzle import (paste 81-char string) and share-a-puzzle link.
 - ☐ Deploy under a sub-path (`/sudoku/`) via build-time base path.

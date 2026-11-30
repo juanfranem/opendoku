@@ -370,6 +370,31 @@ Charts [P3, done], following the same difficulty filter:
 - A win streak is a run of consecutive won games in the order they finished; a loss resets it.
 - Game results are recorded from the MVP onwards, so statistics include games played before the screen shipped.
 
+### 12.1 Achievements [P4, done]
+
+Shown at the end of the Statistics screen ("N of 14"), for all games whatever the difficulty filter. Locked ones show their progress ("41 of 50") when it is a count. The results screen lists the achievements a game just unlocked.
+
+| Achievement   | Requirement                                              |
+| ------------- | -------------------------------------------------------- |
+| First win     | Win a game                                               |
+| Regular       | Win 10 games                                             |
+| Dedicated     | Win 50 games                                             |
+| Centurion     | Win 100 games                                            |
+| On a roll     | Win 5 games in a row                                     |
+| Flawless      | Win a game with no mistakes and no hints                 |
+| Pure logic    | Win a Hard or Expert game with no mistakes and no hints  |
+| Quick thinker | Win a Medium or harder game in under 10 minutes          |
+| Master        | Win an Expert game                                       |
+| All-rounder   | Win a game at every difficulty                           |
+| Daily player  | Complete a daily challenge                               |
+| Weekly habit  | Complete the daily challenge 7 days in a row (best run)  |
+| Monthly habit | Complete the daily challenge 30 days in a row (best run) |
+| Puzzle hunter | Win a puzzle you entered or opened from a link           |
+
+- Achievements are computed from the finished-game records (decision D-015), so they include earlier games, travel with backups, and reset with "Reset statistics".
+- Practice replays of past daily challenges count as wins but not for the daily achievements.
+- With "Check numbers: At the end" mistakes are not counted (D-013), so such wins count as mistake-free.
+
 ---
 
 ## 13. Daily challenge [P2]
