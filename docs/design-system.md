@@ -56,21 +56,25 @@ Token names map to CSS variables, e.g. `--color-primary`.
 
 ### 1.3 Board state tokens
 
-| Token                        | Light             | Dark              |
-| ---------------------------- | ----------------- | ----------------- |
-| `cell`                       | `#FFFFFF`         | `#2B2A3A`         |
-| `cell-selected`              | `#E9DFFF`         | `#493B68`         |
-| `cell-peer` (row/column/box) | `#F2EDFA`         | `#353247`         |
-| `cell-same-number`           | `#EEE7FC`         | `#413956`         |
-| `cell-error-bg`              | soft `error` tint | dark `error` tint |
-| `cell-hint-bg`               | soft `hint` tint  | dark `hint` tint  |
-| `value-given`                | `text-primary`    | `text-primary`    |
-| `value-user`                 | `primary`         | `primary-dark`    |
-| `value-error`                | `error`           | `error`           |
-| `value-hint`                 | `hint`            | `hint`            |
-| `note`                       | `text-secondary`  | `text-secondary`  |
+| Token                        | Light                 | Dark                  |
+| ---------------------------- | --------------------- | --------------------- |
+| `cell`                       | `#FFFFFF`             | `#2B2A3A`             |
+| `cell-selected`              | `#E9DFFF`             | `#493B68`             |
+| `cell-peer` (row/column/box) | `#F2EDFA`             | `#353247`             |
+| `cell-same-number`           | `#EEE7FC`             | `#413956`             |
+| `cell-error-bg`              | soft `error` tint     | dark `error` tint     |
+| `cell-hint-bg`               | soft `hint` tint      | dark `hint` tint      |
+| `value-given`                | `text-primary`        | `text-primary`        |
+| `value-user`                 | `primary`             | `primary-dark`        |
+| `value-error`                | `error`               | `error`               |
+| `value-hint`                 | `hint`                | `hint`                |
+| `note`                       | `text-secondary`      | `text-secondary`      |
+| `mark-a` / `mark-a-strong`   | `#FDEBD3` / `#C46A12` | `#4D3B22` / `#F0A95A` |
+| `mark-b` / `mark-b-strong`   | `#D5F2EE` / `#16796C` | `#21443F` / `#5FCFC0` |
 
-Precedence when several states apply: **selected > error > same-number > peer > normal**.
+Precedence when several states apply: **selected > error > same-number > peer > colour mark > normal**.
+
+Colour marks [P5] (§6.7 of the product spec) tint the cell with `mark-a` or `mark-b` and always add a shape in the top-left corner, drawn in the `-strong` colour: a circle for A, a square for B, so colour is never the only signal.
 
 ### 1.4 Accent colours [P2]
 
@@ -211,17 +215,18 @@ Layout is chosen from available width **and** aspect ratio:
 
 ## 9. Keyboard
 
-| Key                                    | Action                                     |
-| -------------------------------------- | ------------------------------------------ |
-| Arrow keys / WASD                      | Move selection (wraps at edges)            |
-| `1`–`9` (incl. numpad)                 | Enter digit (or toggle note in notes mode) |
-| `Backspace` / `Delete` / `0`           | Erase                                      |
-| `N`                                    | Toggle notes mode                          |
-| `Shift` + digit                        | Toggle note without switching mode         |
-| `H`                                    | Hint                                       |
-| `Ctrl/Cmd + Z`                         | Undo                                       |
-| `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo                                       |
-| `Esc` / `P`                            | Pause / close dialog                       |
+| Key                                    | Action                                      |
+| -------------------------------------- | ------------------------------------------- |
+| Arrow keys / WASD                      | Move selection (wraps at edges)             |
+| `1`–`9` (incl. numpad)                 | Enter digit (or toggle note in notes mode)  |
+| `Backspace` / `Delete` / `0`           | Erase                                       |
+| `N`                                    | Toggle notes mode                           |
+| `Shift` + digit                        | Toggle note without switching mode          |
+| `H`                                    | Hint                                        |
+| `C`                                    | Cycle colour mark (when Cell colours is on) |
+| `Ctrl/Cmd + Z`                         | Undo                                        |
+| `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo                                        |
+| `Esc` / `P`                            | Pause / close dialog                        |
 
 ---
 

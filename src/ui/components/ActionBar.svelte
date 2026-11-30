@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Eraser, Lightbulb, Pencil, Redo2, Undo2 } from '@lucide/svelte';
+  import { Eraser, Lightbulb, Palette, Pencil, Redo2, Undo2 } from '@lucide/svelte';
   import type { Component } from 'svelte';
   import { t } from '../../i18n/index.svelte';
 
@@ -14,10 +14,22 @@
     onnotes: () => void;
     onhint: () => void;
     onerase: () => void;
+    /** Cycles the selected cell's colour mark; the action is shown only when given. */
+    oncolor?: (() => void) | null;
   }
 
-  let { canUndo, canRedo, notesMode, hintsLeft, onundo, onredo, onnotes, onhint, onerase }: Props =
-    $props();
+  let {
+    canUndo,
+    canRedo,
+    notesMode,
+    hintsLeft,
+    onundo,
+    onredo,
+    onnotes,
+    onhint,
+    onerase,
+    oncolor = null,
+  }: Props = $props();
 
   interface Action {
     label: string;
@@ -48,10 +60,11 @@
       title: hintsLeft === null ? undefined : t('game.hintsLeft', { count: hintsLeft }),
     },
     { label: t('game.erase'), icon: Eraser, onclick: onerase },
+    ...(oncolor ? [{ label: t('game.color'), icon: Palette, onclick: oncolor }] : []),
   ]);
 </script>
 
-<div class="actions">
+<div class="actions" style:--action-count={actions.length}>
   {#each actions as action (action.label)}
     <button
       type="button"
@@ -77,7 +90,7 @@
   .actions {
     display: grid;
     /* minmax(0, …): a long label (e.g. German) must not widen its column. */
-    grid-template-columns: repeat(var(--action-columns, 5), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--action-count), minmax(0, 1fr));
     gap: var(--space-1);
   }
 
@@ -110,8 +123,9 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    /* Shrinks with the column in narrow landscape layouts with six actions. */
+    width: min(2.75rem, 100%);
+    aspect-ratio: 1;
     border-radius: var(--radius-small);
     background: var(--color-surface-secondary);
     transition: background-color var(--duration-transition) var(--ease-in-out);

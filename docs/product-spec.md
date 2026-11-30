@@ -231,6 +231,16 @@ Confirm-before-erase is an option [P2, done] (off by default); it only asks when
   - Steps 1 and 2 are announced like the explanation (notice, 8 seconds). The highlight in step 1 is also named in the text, so colour is not the only signal.
   - Any change to the board, or selecting a different cell during step 2, starts the next hint from the beginning.
 
+### 6.7 Cell colours [P5, done]
+
+Two colour marks (A and B) help follow chains of reasoning, as in the simple colouring technique.
+
+- Off by default: the **Cell colours** setting (§11.3) adds a sixth action, **Colour**, to the actions row. The keyboard shortcut `C` works whenever the setting is on.
+- Colour cycles the selected cell: no mark → A → B → no mark. Any cell can be marked, givens included.
+- A mark is a tint plus a corner shape (circle for A, square for B), so colour is never the only signal; screen readers hear "colour A" / "colour B" in the cell description.
+- Marks are saved with the game (also in backups) but are not moves: they are not in the undo history, do not count as input for sounds, and do not end a step-by-step hint.
+- _Clear colours_ in the pause menu (shown when there is any mark) removes them all.
+
 ---
 
 ## 7. Rules and game states
@@ -275,7 +285,7 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Check notes** [P5], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Check notes** [P5], **Clear colours** [P5, only with colour marks], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
 
 ---
 
@@ -355,6 +365,7 @@ Done:
 - **Confirm before erasing** and **confirm before using a hint** (both off by default). Apply immediately.
 - **Input order**: Cell first (default) · Number first (§6.2) [P5, done]. Applies immediately, also to the game in progress.
 - **Hints**: Show the number (default) · Step by step (§6.6) [P5, done]. Applies immediately, also to the game in progress.
+- **Cell colours** (off by default): shows the Colour action (§6.7) [P5, done]. Applies immediately; turning it off hides the action but keeps the marks.
 
 Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 
@@ -467,7 +478,7 @@ All motion is disabled or reduced when `prefers-reduced-motion` is set.
 
 ### 15.1 What is saved
 
-- **Current game:** puzzle, solution, current values, notes, hint cells, history (undo/redo stacks), elapsed time, mistakes, hints used, difficulty, seed, generator version, validation mode at start.
+- **Current game:** puzzle, solution, current values, notes, hint cells, colour marks, history (undo/redo stacks), elapsed time, mistakes, hints used, difficulty, seed, generator version, validation mode at start.
 - **Settings.**
 - **Game records:** one per finished game (won or lost).
 - **Pre-generated puzzles** (one per difficulty, cache only — not exported).

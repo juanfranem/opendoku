@@ -59,6 +59,8 @@ export interface GameState {
   /** Candidate bitmask per cell (bit d = digit d). */
   notes: number[];
   hintCells: number[];
+  /** Colour mark per cell (0 none, 1 A, 2 B). Annotations only: not in the undo history. */
+  colors: number[];
   mistakes: number;
   hintsUsed: number;
   elapsedMs: number;
@@ -99,6 +101,7 @@ export function createGame({
     values: [...puzzle.givens],
     notes: new Array<number>(CELL_COUNT).fill(0),
     hintCells: [],
+    colors: new Array<number>(CELL_COUNT).fill(0),
     mistakes: 0,
     hintsUsed: 0,
     elapsedMs: 0,
@@ -159,6 +162,24 @@ export const isBoardFull = (state: GameState): boolean => state.values.every((v)
 /** Cells whose value differs from the solution. */
 export const wrongCells = (state: GameState): number[] =>
   state.values.flatMap((_, cell) => (isMistake(state, cell) ? [cell] : []));
+
+/** Colour marks: 0 none, then A and B. */
+export const COLOR_MARKS = 2;
+
+/** Cycles a cell's colour mark: none → A → B → none. */
+export function cycleColor(state: GameState, cell: number): GameState {
+  if (state.status !== 'playing' || cell < 0 || cell >= CELL_COUNT) return state;
+  const colors = [...state.colors];
+  colors[cell] = (colors[cell]! + 1) % (COLOR_MARKS + 1);
+  return { ...state, colors };
+}
+
+export const hasColors = (state: GameState): boolean => state.colors.some((c) => c !== 0);
+
+export function clearColors(state: GameState): GameState {
+  if (!hasColors(state)) return state;
+  return { ...state, colors: new Array<number>(CELL_COUNT).fill(0) };
+}
 
 export interface NotesCheck {
   /** Per cell, the notes (bitmask) whose digit is already placed in its row, column or box. */

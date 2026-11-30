@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enterDigit, createGame, toggleNote } from '../../src/domain/game';
+import { enterDigit, createGame, cycleColor, toggleNote } from '../../src/domain/game';
 import {
   BACKUP_SCHEMA_VERSION,
   MAX_BACKUP_BYTES,
@@ -67,6 +67,16 @@ describe('backup', () => {
     expect(result.ok && result.data.settings.mistakeLimit).toBe(3);
     const older = parseBackup(tamper((f) => delete f.data.settings.inputMode));
     expect(older.ok && older.data.settings.inputMode).toBe('cell');
+  });
+
+  it('keeps colour marks, defaults them for older games and rejects bad ones', () => {
+    const data = sampleData();
+    data.currentGame = cycleColor(data.currentGame!, 5);
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+
+    const older = parseBackup(tamper((f) => delete f.data.currentGame.colors));
+    expect(older.ok && older.data.currentGame?.colors.every((c) => c === 0)).toBe(true);
+    expect(parseBackup(tamper((f) => (f.data.currentGame.colors[0] = 7))).ok).toBe(false);
   });
 
   it('rejects an unknown input mode', () => {

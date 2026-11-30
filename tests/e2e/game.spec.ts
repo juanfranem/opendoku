@@ -59,7 +59,10 @@ test('number first: picks a digit on the pad, then fills tapped cells', async ({
 
   const game = await startGame(page);
   const empty = emptyCells(game);
-  const digit = game.puzzle.solution[empty[0]!]!;
+  // A digit with at least three empty cells, so placing two does not complete it
+  // (a completed key is renamed "…, completed").
+  const placesOf = (d: number) => empty.filter((i) => game.puzzle.solution[i] === d).length;
+  const digit = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((d) => placesOf(d) >= 3)!;
   const targets = empty.filter((i) => game.puzzle.solution[i] === digit).slice(0, 2);
   const given = game.puzzle.givens.findIndex((v) => v !== 0);
   const other = empty.find((i) => game.puzzle.solution[i] !== digit)!;
@@ -182,4 +185,30 @@ test('checks notes from the pause menu until the next move', async ({ page }) =>
   // The next move clears the marks.
   await page.keyboard.press(`Shift+${game.puzzle.solution[index]}`);
   await expect(cell(page, index)).not.toHaveAccessibleName(/impossible|missing/);
+});
+
+test('marks cells with colours that survive a reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('switch', { name: 'Cell colours' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+
+  const game = await startGame(page);
+  const index = emptyCells(game)[0]!;
+  await cell(page, index).click();
+  await page.getByRole('button', { name: 'Colour', exact: true }).click();
+  await expect(cell(page, index)).toHaveAccessibleName(/colour A$/);
+  await page.keyboard.press('c');
+  await expect(cell(page, index)).toHaveAccessibleName(/colour B$/);
+
+  await expect
+    .poll(async () => ((await readSavedGame(page)) as { colors?: number[] })?.colors?.[index])
+    .toBe(2);
+  await page.reload();
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await expect(cell(page, index)).toHaveAccessibleName(/colour B$/);
+
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Clear colours' }).click();
+  await expect(cell(page, index)).not.toHaveAccessibleName(/colour/);
 });

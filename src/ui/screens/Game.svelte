@@ -2,7 +2,13 @@
   import { Heart, Pause, Timer } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
   import { isDigit } from '../../domain/board';
-  import { digitProgress, hintsRemaining, isEditable, progressRatio } from '../../domain/game';
+  import {
+    digitProgress,
+    hasColors,
+    hintsRemaining,
+    isEditable,
+    progressRatio,
+  } from '../../domain/game';
   import { getLocale, t } from '../../i18n/index.svelte';
   import { shareLink as puzzleLink } from '../../domain/custom';
   import { navigate } from '../../router.svelte';
@@ -10,6 +16,8 @@
   import {
     activeDigit,
     checkBoard,
+    clearAllColors,
+    colorSelected,
     erase,
     fillNotes,
     flushSave,
@@ -134,6 +142,7 @@
     else if (key in ARROWS) moveSelection(...ARROWS[key]!);
     else if (key === 'n') toggleNotesMode();
     else if (key === 'h') requestHint();
+    else if (key === 'c' && settings.cellColors) colorSelected();
     else if (key === 'Escape' || key === 'p') openPause();
     else handled = false;
     if (handled) event.preventDefault();
@@ -221,6 +230,7 @@
         onnotes={toggleNotesMode}
         onhint={requestHint}
         onerase={requestErase}
+        oncolor={settings.cellColors ? colorSelected : null}
       />
       <NumberPad
         {progress}
@@ -254,6 +264,11 @@
       <Button variant="secondary" onclick={() => fromPause(reviewNotes)}>
         {t('pause.checkNotes')}
       </Button>
+      {#if hasColors(game)}
+        <Button variant="secondary" onclick={() => fromPause(clearAllColors)}>
+          {t('pause.clearColors')}
+        </Button>
+      {/if}
       {#if onCompletion}
         <Button variant="secondary" onclick={() => fromPause(checkBoard)}>
           {t('pause.check')}
@@ -391,7 +406,6 @@
       --pad-columns: 3;
       /* Three rows of keys share the height left under the info row and actions. */
       --pad-key-height: clamp(var(--target-min), (100dvh - 15rem) / 3, 5.5rem);
-      --action-columns: 5;
     }
   }
 </style>

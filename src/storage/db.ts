@@ -46,6 +46,8 @@ export interface Settings {
   confirmHint: boolean;
   inputMode: InputMode;
   hintStyle: HintStyle;
+  /** Shows the Colour action (colour marks for following chains). */
+  cellColors: boolean;
   /** Master sound switch; the three sound options below only apply while it is on. */
   sound: boolean;
   soundInput: boolean;
@@ -76,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   confirmHint: false,
   inputMode: 'cell',
   hintStyle: 'direct',
+  cellColors: false,
   sound: false,
   soundInput: true,
   soundError: true,

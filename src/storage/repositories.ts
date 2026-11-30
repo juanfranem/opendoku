@@ -1,3 +1,4 @@
+import { CELL_COUNT } from '../domain/board';
 import type { Difficulty } from '../domain/difficulty';
 import { DEFAULT_RULES, type GameState } from '../domain/game';
 import { GENERATOR_VERSION, type Puzzle } from '../domain/generator';
@@ -16,8 +17,14 @@ export async function saveSettings(settings: Settings): Promise<void> {
 
 export async function loadCurrentGame(): Promise<GameState | null> {
   const game = await (await getDb()).get('currentGame', 'current');
-  // Rules added in later versions take their defaults (games saved earlier used them).
-  return game ? { ...game, rules: { ...DEFAULT_RULES, ...game.rules } } : null;
+  if (!game) return null;
+  // Rules added in later versions take their defaults (games saved earlier used them);
+  // games saved before colour marks existed have none.
+  return {
+    ...game,
+    rules: { ...DEFAULT_RULES, ...game.rules },
+    colors: game.colors ?? new Array<number>(CELL_COUNT).fill(0),
+  };
 }
 
 export async function saveCurrentGame(game: GameState): Promise<void> {

@@ -10,7 +10,9 @@ import {
   addElapsed,
   autoFillNotes,
   checkNotes,
+  clearColors,
   createGame,
+  cycleColor,
   enterDigit,
   eraseCell,
   isBoardFull,
@@ -440,6 +442,20 @@ export function checkBoard(): void {
   session.revealMistakes = wrong > 0;
   // The toast is a polite live region, so screen readers announce it too.
   showToast(wrong === 0 ? t('game.check.correct') : tCount('game.check.wrong', wrong));
+}
+
+/** Cycles the selected cell's colour mark. Marks are annotations, not moves (no history, no sound). */
+export function colorSelected(): void {
+  const { game, selected } = session;
+  if (!canPlay() || !game || selected === null) return;
+  session.game = cycleColor(game, selected);
+  scheduleSave();
+}
+
+export function clearAllColors(): void {
+  if (!session.game) return;
+  session.game = clearColors(session.game);
+  scheduleSave();
 }
 
 /** Marks impossible notes and cells whose notes leave out the right number. */

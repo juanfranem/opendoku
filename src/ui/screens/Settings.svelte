@@ -193,6 +193,12 @@
         onchange={(hintStyle) => void updateSettings({ hintStyle })}
       />
       <Switch
+        label={t('settings.cellColors')}
+        description={t('settings.cellColors.description')}
+        checked={settings.cellColors}
+        onchange={(cellColors) => void updateSettings({ cellColors })}
+      />
+      <Switch
         label={t('settings.highlightPeers')}
         description={t('settings.highlightPeers.description')}
         checked={settings.highlightPeers}

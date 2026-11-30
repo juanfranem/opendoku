@@ -66,6 +66,9 @@
       else if (game.hintCells.includes(cell)) parts.push(t('game.cell.hint'));
       else if (showMistakes && isMistake(game, cell)) parts.push(t('game.cell.wrong'));
     }
+    const mark = game.colors[cell];
+    if (mark === 1) parts.push(t('game.cell.colorA'));
+    else if (mark === 2) parts.push(t('game.cell.colorB'));
     return parts.join(', ');
   }
 
@@ -94,6 +97,8 @@
           class:wrong={showMistakes && isMistake(game, cell)}
           class:area={area?.includes(cell)}
           class:missing={notesCheck?.missing.includes(cell)}
+          class:mark-a={game.colors[cell] === 1}
+          class:mark-b={game.colors[cell] === 2}
           onclick={() => onselect(cell)}
           onkeydown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -177,7 +182,37 @@
     border-bottom: 2px solid var(--color-border-strong);
   }
 
-  /* Precedence: selected > error > same number > peer > normal. */
+  /* Precedence: selected > error > same number > peer > colour mark > normal. */
+  .cell.mark-a {
+    background: var(--color-mark-a);
+  }
+
+  .cell.mark-b {
+    background: var(--color-mark-b);
+  }
+
+  /* A corner shape on every mark, so colour is not the only signal: circle A, square B. */
+  .cell.mark-a::before,
+  .cell.mark-b::before {
+    content: '';
+    position: absolute;
+    /* Tucked into the corner, clear of the "1" note. */
+    top: 4%;
+    left: 4%;
+    width: 13%;
+    aspect-ratio: 1;
+  }
+
+  .cell.mark-a::before {
+    border-radius: 50%;
+    background: var(--color-mark-a-strong);
+  }
+
+  .cell.mark-b::before {
+    border-radius: 1px;
+    background: var(--color-mark-b-strong);
+  }
+
   .cell.peer {
     background: var(--color-cell-peer);
   }

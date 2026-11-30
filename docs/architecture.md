@@ -136,6 +136,7 @@ interface GameState {
   values: number[]; // current values (incl. givens)
   notes: number[]; // candidate bitmask per cell
   hintCells: number[];
+  colors: number[]; // colour mark per cell: 0 none, 1 A, 2 B (not in the undo history)
   mistakes: number;
   hintsUsed: number;
   elapsedMs: number;

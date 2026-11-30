@@ -81,7 +81,7 @@ Gameplay
 - ☑ Digit-first input mode: pick a digit on the pad, then tap cells to place it (a setting next to the current cell-first mode).
 - ☑ Step-by-step hints: first the technique or area to look at, then the cell, then the digit; builds on the explanatory hints.
 - ☑ Check notes: mark candidates that cannot be right, as an alternative to spending a hint.
-- ☐ Cell colouring: mark cells with 2–3 colours to follow chains (useful for Extreme).
+- ☑ Cell colouring: mark cells with 2–3 colours to follow chains (useful for Extreme).
 - ☐ Learn techniques: a screen that explains each technique with an example generated on the device by the existing solver.
 - ☐ "Beat my time": the share-a-puzzle link can carry the sharer's time, still only in the URL hash (D-014).
 - ☐ Variants: diagonal (X-Sudoku) and 6 × 6 for children. Needs a more general board model and generator.

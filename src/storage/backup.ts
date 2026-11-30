@@ -6,6 +6,7 @@
 import { CELL_COUNT, ALL_DIGITS_MASK } from '../domain/board';
 import { isDifficulty } from '../domain/difficulty';
 import {
+  COLOR_MARKS,
   VALIDATION_MODES,
   type GameRules,
   type GameSource,
@@ -116,6 +117,7 @@ function readSettings(v: unknown): Settings {
     confirmHint: bool(s.confirmHint),
     inputMode: oneOf(s.inputMode, INPUT_MODES),
     hintStyle: oneOf(s.hintStyle, HINT_STYLES),
+    cellColors: bool(s.cellColors),
     sound: bool(s.sound),
     soundInput: bool(s.soundInput),
     soundError: bool(s.soundError),
@@ -212,6 +214,11 @@ function readGame(v: unknown): GameState {
     values: [...values],
     notes: [...grid(g.notes, ALL_DIGITS_MASK)],
     hintCells: [...hintCells],
+    // Games saved before colour marks existed have none.
+    colors:
+      g.colors === undefined
+        ? new Array<number>(CELL_COUNT).fill(0)
+        : [...grid(g.colors, COLOR_MARKS)],
     mistakes: int(g.mistakes, 0, 10_000),
     hintsUsed: int(g.hintsUsed, 0, CELL_COUNT),
     elapsedMs: num(g.elapsedMs, 0),

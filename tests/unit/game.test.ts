@@ -5,10 +5,13 @@ import {
   addElapsed,
   autoFillNotes,
   checkNotes,
+  clearColors,
   createGame,
+  cycleColor,
   digitProgress,
   enterDigit,
   eraseCell,
+  hasColors,
   hintsRemaining,
   isEditable,
   planHint,
@@ -225,6 +228,31 @@ describe('check notes', () => {
     const result = checkNotes(s);
     expect(result.missing).toEqual([]);
     expect(result.impossible[EMPTY]).toBe(0);
+  });
+});
+
+describe('colour marks', () => {
+  it('cycles none, A, B and back to none on any cell', () => {
+    let s = newGame();
+    s = cycleColor(s, 0); // a given
+    expect(s.colors[0]).toBe(1);
+    s = cycleColor(s, 0);
+    expect(s.colors[0]).toBe(2);
+    s = cycleColor(s, 0);
+    expect(s.colors[0]).toBe(0);
+  });
+
+  it('is not a move: no history, kept through undo', () => {
+    let s = enterDigit(newGame(), EMPTY, ANSWER, NOW);
+    s = cycleColor(s, EMPTY);
+    expect(s.undo).toHaveLength(1);
+    expect(undo(s, NOW).colors[EMPTY]).toBe(1);
+  });
+
+  it('clears every mark', () => {
+    const s = cycleColor(cycleColor(newGame(), EMPTY), 3);
+    expect(hasColors(s)).toBe(true);
+    expect(hasColors(clearColors(s))).toBe(false);
   });
 });
 
