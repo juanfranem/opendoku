@@ -9,10 +9,17 @@
     /** Digit in the selected cell, if any. */
     current: number;
     disabled: boolean;
+    /** "Number first" mode: keys pick a digit and act as toggle buttons. */
+    picking?: boolean;
     ondigit: (digit: Digit) => void;
   }
 
-  let { progress, current, disabled, ondigit }: Props = $props();
+  let { progress, current, disabled, picking = false, ondigit }: Props = $props();
+
+  function label(digit: Digit, completed: boolean): string {
+    if (completed) return t('game.pad.completed', { digit });
+    return t(picking ? 'game.pad.pick' : 'game.pad.digit', { digit });
+  }
 </script>
 
 <div class="pad">
@@ -24,7 +31,8 @@
       class:current={digit === current}
       class:completed
       {disabled}
-      aria-label={completed ? t('game.pad.completed', { digit }) : t('game.pad.digit', { digit })}
+      aria-label={label(digit, completed)}
+      aria-pressed={picking ? digit === current : undefined}
       onclick={() => ondigit(digit)}
     >
       <span aria-hidden="true">{digit}</span>

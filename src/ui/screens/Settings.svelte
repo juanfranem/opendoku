@@ -148,6 +148,16 @@
         onchange={(validation) => void updateSettings({ validation })}
       />
       <ChoiceGroup
+        legend={t('settings.inputMode')}
+        description={t('settings.inputMode.description')}
+        value={settings.inputMode}
+        options={[
+          { value: 'cell', label: t('settings.inputMode.cell') },
+          { value: 'digit', label: t('settings.inputMode.digit') },
+        ]}
+        onchange={(inputMode) => void updateSettings({ inputMode })}
+      />
+      <ChoiceGroup
         legend={t('settings.mistakeLimit')}
         description={t('settings.mistakeLimit.description')}
         value={settings.mistakeLimit}

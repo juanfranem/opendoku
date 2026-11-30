@@ -11,6 +11,8 @@
     highlightSame?: boolean;
     /** Mark wrong values (off while playing with on-completion validation). */
     showMistakes?: boolean;
+    /** Digit to highlight instead of the selected cell's value (picked in "number first" mode). */
+    sameDigit?: number | null;
     onselect: (cell: number) => void;
   }
 
@@ -21,11 +23,14 @@
     highlightPeers = true,
     highlightSame = true,
     showMistakes = true,
+    sameDigit = null,
     onselect,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
 
-  const selectedValue = $derived(selected === null || !highlightSame ? 0 : game.values[selected]!);
+  const selectedValue = $derived(
+    !highlightSame ? 0 : (sameDigit ?? (selected === null ? 0 : game.values[selected]!)),
+  );
   const peers = $derived(
     selected === null || !highlightPeers
       ? new Set<number>()

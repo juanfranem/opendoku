@@ -65,6 +65,12 @@ describe('backup', () => {
   it('fills settings added after the backup was made with defaults', () => {
     const result = parseBackup(tamper((f) => delete f.data.settings.mistakeLimit));
     expect(result.ok && result.data.settings.mistakeLimit).toBe(3);
+    const older = parseBackup(tamper((f) => delete f.data.settings.inputMode));
+    expect(older.ok && older.data.settings.inputMode).toBe('cell');
+  });
+
+  it('rejects an unknown input mode', () => {
+    expect(parseBackup(tamper((f) => (f.data.settings.inputMode = 'swipe'))).ok).toBe(false);
   });
 
   it('drops unknown fields', () => {

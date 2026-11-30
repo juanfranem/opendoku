@@ -14,6 +14,8 @@ export const NUMBER_SIZES = ['normal', 'large'] as const;
 export const BOARD_STYLES = ['classic', 'soft'] as const;
 export const MISTAKE_LIMITS = [null, 5, 3, 1] as const;
 export const HINT_LIMITS = [null, 5, 3, 1, 0] as const;
+/** Cell first: select a cell, then a digit. Number first: pick a digit, then tap cells. */
+export const INPUT_MODES = ['cell', 'digit'] as const;
 
 export type ThemePreference = (typeof THEMES)[number];
 export type LocalePreference = (typeof LOCALE_PREFERENCES)[number];
@@ -21,6 +23,7 @@ export type Accent = (typeof ACCENTS)[number];
 export type BoardSize = (typeof BOARD_SIZES)[number];
 export type NumberSize = (typeof NUMBER_SIZES)[number];
 export type BoardStyle = (typeof BOARD_STYLES)[number];
+export type InputMode = (typeof INPUT_MODES)[number];
 
 export interface Settings {
   theme: ThemePreference;
@@ -38,6 +41,7 @@ export interface Settings {
   validation: ValidationMode;
   confirmErase: boolean;
   confirmHint: boolean;
+  inputMode: InputMode;
   /** Master sound switch; the three sound options below only apply while it is on. */
   sound: boolean;
   soundInput: boolean;
@@ -66,6 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   validation: 'immediate',
   confirmErase: false,
   confirmHint: false,
+  inputMode: 'cell',
   sound: false,
   soundInput: true,
   soundError: true,

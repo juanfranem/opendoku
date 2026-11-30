@@ -170,6 +170,17 @@ On entering a number:
 
 Entering the same number already in the cell clears it.
 
+#### Number first [P5, done]
+
+The **Input order** setting (§11.3) offers _Cell first_ (default, described above) and _Number first_:
+
+- Tapping a pad key picks that digit: the key stays marked as selected (pressed for screen readers). Tapping it again, or picking another digit, changes the pick. The pad is usable even with no cell selected.
+- With a digit picked, tapping a cell selects it and enters the digit there as described above (or toggles it as a note in notes mode). Tapping a cell that already holds it clears it. Givens and hint cells are only selected.
+- With no digit picked, tapping a cell only selects it.
+- The identical-number highlight follows the picked digit, so every place where it already is stands out.
+- Erase, hint and the keyboard keep acting on the selected cell (keyboard digits still go into it).
+- The pick is cleared when a game starts or restarts; it stays picked when the digit is completed.
+
 ### 6.3 Notes
 
 - Toggle notes mode with the Notes action (or `N`).
@@ -330,6 +341,7 @@ Done:
 - **Remove notes automatically** (on by default).
 - **Check numbers**: Immediately (default) · At the end (§7.1). It also covers the planned "show mistakes" option, which would have meant the same thing.
 - **Confirm before erasing** and **confirm before using a hint** (both off by default). Apply immediately.
+- **Input order**: Cell first (default) · Number first (§6.2) [P5, done]. Applies immediately, also to the game in progress.
 
 Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 

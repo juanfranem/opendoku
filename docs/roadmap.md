@@ -78,7 +78,7 @@ All items keep the core model: static files, data on the device, works offline, 
 
 Gameplay
 
-- ☐ Digit-first input mode: pick a digit on the pad, then tap cells to place it (a setting next to the current cell-first mode).
+- ☑ Digit-first input mode: pick a digit on the pad, then tap cells to place it (a setting next to the current cell-first mode).
 - ☐ Step-by-step hints: first the technique or area to look at, then the cell, then the digit; builds on the explanatory hints.
 - ☐ Check notes: mark candidates that cannot be right, as an alternative to spending a hint.
 - ☐ Cell colouring: mark cells with 2–3 colours to follow chains (useful for Extreme).

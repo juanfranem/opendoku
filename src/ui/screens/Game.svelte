@@ -8,6 +8,7 @@
   import { navigate } from '../../router.svelte';
   import { shareLink } from '../../share/share';
   import {
+    activeDigit,
     checkBoard,
     erase,
     fillNotes,
@@ -16,14 +17,15 @@
     inputDigit,
     moveSelection,
     pause,
+    pressPadDigit,
     quit,
     redoMove,
     restart,
     resume,
-    select,
     selectedIsEditable,
     session,
     suspend,
+    tapCell,
     toggleNotesMode,
     undoMove,
   } from '../../stores/game.svelte';
@@ -45,7 +47,14 @@
 
   const game = $derived(session.game);
   const progress = $derived(game ? digitProgress(game) : null);
-  const current = $derived(game && session.selected !== null ? game.values[session.selected]! : 0);
+  const numberFirst = $derived(settings.inputMode === 'digit');
+  const current = $derived(
+    numberFirst
+      ? (activeDigit() ?? 0)
+      : game && session.selected !== null
+        ? game.values[session.selected]!
+        : 0,
+  );
   const onCompletion = $derived(game?.rules.validation === 'onCompletion');
   const ratio = $derived(game ? progressRatio(game) : 0);
   const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }).format(ratio));
@@ -190,7 +199,8 @@
         highlightPeers={settings.highlightPeers}
         highlightSame={settings.highlightSameNumber}
         showMistakes={!onCompletion || session.revealMistakes}
-        onselect={select}
+        sameDigit={activeDigit()}
+        onselect={tapCell}
       />
     </div>
 
@@ -209,8 +219,9 @@
       <NumberPad
         {progress}
         {current}
-        disabled={!selectedIsEditable()}
-        ondigit={(digit) => inputDigit(digit)}
+        disabled={!numberFirst && !selectedIsEditable()}
+        picking={numberFirst}
+        ondigit={pressPadDigit}
       />
     </div>
   </main>

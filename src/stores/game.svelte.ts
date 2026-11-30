@@ -56,6 +56,8 @@ interface Session {
   game: GameState | null;
   selected: number | null;
   notesMode: boolean;
+  /** Digit picked on the pad in "number first" input mode. */
+  pickedDigit: Digit | null;
   paused: boolean;
   loading: boolean;
   lastResult: GameResult | null;
@@ -71,6 +73,7 @@ export const session = $state<Session>({
   game: null,
   selected: null,
   notesMode: false,
+  pickedDigit: null,
   paused: false,
   loading: false,
   lastResult: null,
@@ -191,6 +194,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
     });
     session.selected = null;
     session.notesMode = false;
+    session.pickedDigit = null;
     session.paused = false;
     session.revealMistakes = false;
     flushSave();
@@ -205,6 +209,7 @@ export function restart(): void {
   session.game = restartGame(session.game, newId(), now());
   session.selected = null;
   session.notesMode = false;
+  session.pickedDigit = null;
   session.revealMistakes = false;
   flushSave();
   resume();
@@ -298,6 +303,24 @@ export function inputDigit(digit: Digit, asNote = false): void {
   if (!canPlay() || !game || selected === null) return;
   const note = asNote || session.notesMode;
   apply(note ? toggleNote(game, selected, digit, now()) : enterDigit(game, selected, digit, now()));
+}
+
+const numberFirst = (): boolean => settings.inputMode === 'digit';
+
+/** Digit picked on the pad, when "number first" input is on. */
+export const activeDigit = (): Digit | null => (numberFirst() ? session.pickedDigit : null);
+
+/** A number-pad key: enters the digit in the selected cell, or picks it in "number first" mode. */
+export function pressPadDigit(digit: Digit): void {
+  if (numberFirst()) session.pickedDigit = session.pickedDigit === digit ? null : digit;
+  else inputDigit(digit);
+}
+
+/** A tap on a cell: selects it and, in "number first" mode, enters the picked digit there. */
+export function tapCell(cell: number): void {
+  select(cell);
+  const digit = activeDigit();
+  if (digit !== null && session.game && isEditable(session.game, cell)) inputDigit(digit);
 }
 
 export function erase(): void {

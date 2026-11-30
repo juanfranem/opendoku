@@ -51,6 +51,39 @@ test('counts mistakes, supports notes and undo', async ({ page }) => {
   await expect(page.getByText('Mistakes: 1/3')).toBeVisible();
 });
 
+test('number first: picks a digit on the pad, then fills tapped cells', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Number first', { exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+
+  const game = await startGame(page);
+  const empty = emptyCells(game);
+  const digit = game.puzzle.solution[empty[0]!]!;
+  const targets = empty.filter((i) => game.puzzle.solution[i] === digit).slice(0, 2);
+  const given = game.puzzle.givens.findIndex((v) => v !== 0);
+  const other = empty.find((i) => game.puzzle.solution[i] !== digit)!;
+  const key = page.getByRole('button', { name: `Pick ${digit}` });
+
+  // The pad works with no cell selected; the picked key stays pressed.
+  await key.click();
+  await expect(key).toHaveAttribute('aria-pressed', 'true');
+  for (const index of targets) {
+    await cell(page, index).click();
+    await expect(cell(page, index)).toHaveText(String(digit));
+  }
+  // Givens are only selected.
+  await cell(page, given).click();
+  await expect(cell(page, given)).toHaveText(String(game.puzzle.givens[given]));
+
+  // Tapping the key again releases it: cells are only selected.
+  await key.click();
+  await expect(key).toHaveAttribute('aria-pressed', 'false');
+  await cell(page, other).click();
+  await expect(cell(page, other)).toHaveAccessibleName(/empty/);
+  await expect.poll(async () => (await readSavedGame(page))?.values[targets[0]!]).toBe(digit);
+});
+
 test('ends the game at the mistake limit', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Settings' }).click();
