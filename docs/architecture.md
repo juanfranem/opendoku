@@ -130,7 +130,7 @@ interface GameState {
     autoRemoveNotes: boolean;
     validation: 'immediate' | 'onCompletion'; // missing in older saves/backups = 'immediate'
   };
-  source: { kind: 'random' } | { kind: 'daily'; date: string };
+  source: { kind: 'random' } | { kind: 'daily' | 'dailyPractice'; date: string }; // dailyPractice never counts for streaks
   values: number[]; // current values (incl. givens)
   notes: number[]; // candidate bitmask per cell
   hintCells: number[];

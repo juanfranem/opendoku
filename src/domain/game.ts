@@ -27,7 +27,9 @@ export interface GameRules {
   validation: ValidationMode;
 }
 
-export type GameSource = { kind: 'random' } | { kind: 'daily'; date: string };
+/** dailyPractice: a past daily challenge replayed for practice; it never counts for streaks. */
+export type GameSource =
+  { kind: 'random' } | { kind: 'daily'; date: string } | { kind: 'dailyPractice'; date: string };
 
 interface CellSnapshot {
   cell: number;

@@ -24,6 +24,8 @@
   let records: GameRecord[] = $state.raw([]);
   let loaded = $state(false);
   let confirmReplace = $state(false);
+  // Past day picked in the calendar for practice, waiting for confirmation.
+  let practiceDate: Date | null = $state(null);
   // Month shown in the history calendar (first day of month).
   let month = $state(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 
@@ -71,7 +73,14 @@
       ...Array.from({ length: days }, (_, i) => {
         const date = new Date(year, m, i + 1);
         const key = localDateKey(date);
-        return { day: i + 1, key, date, done: completed.has(key), today: key === today };
+        return {
+          day: i + 1,
+          key,
+          date,
+          done: completed.has(key),
+          today: key === today,
+          past: key < today,
+        };
       }),
     ];
   });
@@ -81,6 +90,22 @@
 
   function shiftMonth(delta: number): void {
     month = new Date(month.getFullYear(), month.getMonth() + delta, 1);
+  }
+
+  const unfinished = $derived(session.game?.status === 'playing');
+
+  function practise(date: Date): void {
+    const key = localDateKey(date);
+    const source = session.game?.source;
+    if (unfinished && source?.kind === 'dailyPractice' && source.date === key)
+      navigate('game', { replace: true });
+    else practiceDate = date;
+  }
+
+  function startPractice(): void {
+    if (!practiceDate) return;
+    void startDailyGame(localDateKey(practiceDate), true);
+    practiceDate = null;
   }
 
   function play(): void {
@@ -162,19 +187,35 @@
       {/each}
       {#each cells as cell, i (cell?.key ?? `pad-${i}`)}
         {#if cell}
-          <span class="day" class:done={cell.done} class:today={cell.today}>
+          {#snippet content()}
             <span aria-hidden="true">{cell.day}</span>
             <span class="visually-hidden">
               {cell.done
                 ? t('daily.dayCompleted', { date: longDate.format(cell.date) })
                 : longDate.format(cell.date)}
             </span>
-          </span>
+          {/snippet}
+          {#if cell.past}
+            <button
+              type="button"
+              class="day"
+              class:done={cell.done}
+              disabled={session.loading}
+              onclick={() => practise(cell.date)}
+            >
+              {@render content()}
+            </button>
+          {:else}
+            <span class="day" class:done={cell.done} class:today={cell.today}>
+              {@render content()}
+            </span>
+          {/if}
         {:else}
           <span></span>
         {/if}
       {/each}
     </div>
+    <p class="meta hint">{t('daily.practiceHint')}</p>
   </section>
 </main>
 
@@ -194,6 +235,21 @@
     {t('confirm.newGame.action')}
   </Button>
   <Button variant="secondary" onclick={() => (confirmReplace = false)}>{t('common.cancel')}</Button>
+</Dialog>
+
+<Dialog
+  open={practiceDate !== null}
+  title={t('daily.practice.title', { date: practiceDate ? longDate.format(practiceDate) : '' })}
+  description={[t('daily.practice.body'), unfinished ? t('confirm.newGame.body') : '']
+    .filter(Boolean)
+    .join(' ')}
+  oncancel={() => (practiceDate = null)}
+>
+  <Button variant="primary" onclick={startPractice}>
+    {#snippet icon()}<Play size={20} />{/snippet}
+    {t('daily.practice.action')}
+  </Button>
+  <Button variant="secondary" onclick={() => (practiceDate = null)}>{t('common.cancel')}</Button>
 </Dialog>
 
 <style>
@@ -309,6 +365,23 @@
     aspect-ratio: 1;
     border-radius: 50%;
     font-variant-numeric: tabular-nums;
+  }
+
+  button.day {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button.day:not(.done):hover {
+    background: var(--color-surface-secondary);
+  }
+
+  .hint {
+    margin-top: var(--space-3);
+    font-size: var(--text-secondary);
   }
 
   .day.done {

@@ -60,7 +60,7 @@ Platform
 - ☑ Board style: Soft.
 - ☑ Progress indicator and remaining-count per digit.
 - ☑ Statistics charts.
-- ☐ Replay past daily challenges (practice, no streak).
+- ☑ Replay past daily challenges (practice, no streak).
 
 ## Phase 4 — Ideas (not committed)
 

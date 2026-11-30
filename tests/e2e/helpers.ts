@@ -4,6 +4,7 @@ interface StoredGame {
   values: number[];
   puzzle: { givens: number[]; solution: number[] };
   rules: { validation: string };
+  source: { kind: string; date?: string };
 }
 
 /** Reads the saved game straight from IndexedDB (what the app would restore). */

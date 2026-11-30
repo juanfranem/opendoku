@@ -131,6 +131,7 @@ describe('daily challenge', () => {
       record({ source: { kind: 'daily', date: '2026-11-01' } }),
       record({ source: { kind: 'daily', date: '2026-11-02' }, result: 'lost' }),
       record({ source: { kind: 'random' } }),
+      record({ source: { kind: 'dailyPractice', date: '2026-11-03' } }), // practice never counts
     ];
     expect([...completedDailyDates(records)]).toEqual(['2026-11-01']);
   });

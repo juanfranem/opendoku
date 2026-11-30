@@ -376,7 +376,7 @@ Charts [P3, done], following the same difficulty filter:
 - Starting it while another game is unfinished asks for confirmation.
 - Calendar history (month view, navigable back in time) marks completed days; current and best participation streaks (consecutive completed days). The current streak is kept until a full day is missed.
 - Home shows a "Done today" badge on the Daily challenge button.
-- Replaying past days for practice, without affecting streaks [P3].
+- Replaying past days for practice [P3, done]: any day before today in the calendar can be tapped to play that day's puzzle again, after a confirmation (which also warns when an unfinished game would be lost). Practice games count in statistics like any finished game, but never count for streaks, the calendar or "Done today". Tapping the day of an unfinished practice game resumes it.
 
 ---
 

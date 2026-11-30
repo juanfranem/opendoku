@@ -128,7 +128,8 @@ function readSettings(v: unknown): Settings {
 function readSource(v: unknown): GameSource {
   const s = obj(v);
   if (s.kind === 'random') return { kind: 'random' };
-  if (s.kind === 'daily') return { kind: 'daily', date: str(s.date, 10) };
+  if (s.kind === 'daily' || s.kind === 'dailyPractice')
+    return { kind: s.kind, date: str(s.date, 10) };
   return fail();
 }
 

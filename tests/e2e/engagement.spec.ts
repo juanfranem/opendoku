@@ -23,6 +23,30 @@ test('plays the daily challenge and shows it as completed', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Come back tomorrow' })).toBeDisabled();
 });
 
+test('replays a past daily challenge for practice without counting it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Daily challenge/ }).click();
+  // Last month always has past days, whatever today's date is.
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await page.locator('button.day').first().click();
+  await expect(page.getByRole('heading', { name: /^Practise/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+
+  const game = await waitForSavedGame(page);
+  expect(game.source.kind).toBe('dailyPractice');
+  for (const index of emptyCells(game)) {
+    await cell(page, index).click();
+    await page.keyboard.press(String(game.puzzle.solution[index]));
+  }
+  await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: /^Daily challenge/ }).click();
+  await expect(page.getByText('0 days').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await expect(page.locator('.day.done')).toHaveCount(0);
+});
+
 test('daily puzzle is the same on every device for the same day', async ({ browser }) => {
   const givens: number[][] = [];
   for (let i = 0; i < 2; i++) {

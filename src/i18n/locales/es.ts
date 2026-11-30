@@ -211,6 +211,10 @@ export const es: Messages = {
   'daily.previousMonth': 'Mes anterior',
   'daily.nextMonth': 'Mes siguiente',
   'daily.dayCompleted': '{date}, completado',
+  'daily.practiceHint': 'Toca un día pasado para volver a jugar su sudoku como práctica.',
+  'daily.practice.title': '¿Practicar el {date}?',
+  'daily.practice.body': 'Las partidas de práctica no cuentan para tu racha ni para el calendario.',
+  'daily.practice.action': 'Jugar',
 
   'settings.on': 'Sí',
   'settings.off': 'No',

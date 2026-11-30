@@ -184,6 +184,10 @@ export const en = {
   'daily.previousMonth': 'Previous month',
   'daily.nextMonth': 'Next month',
   'daily.dayCompleted': '{date}, completed',
+  'daily.practiceHint': 'Tap a past day to play its puzzle again for practice.',
+  'daily.practice.title': 'Practise {date}?',
+  'daily.practice.body': 'Practice games do not count for your streak or the calendar.',
+  'daily.practice.action': 'Play',
 
   'settings.on': 'On',
   'settings.off': 'Off',

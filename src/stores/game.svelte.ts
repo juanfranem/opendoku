@@ -154,10 +154,13 @@ export function startNewGame(difficulty: Difficulty): Promise<void> {
   return begin(() => takePuzzle(difficulty), { kind: 'random' });
 }
 
-/** Starts the daily challenge for a date (YYYY-MM-DD). */
-export function startDailyGame(date: string): Promise<void> {
+/** Starts the daily challenge for a date (YYYY-MM-DD); `practice` replays a past day off the record. */
+export function startDailyGame(date: string, practice = false): Promise<void> {
   const { difficulty, seed } = dailyChallenge(date);
-  return begin(() => generateInWorker(difficulty, seed), { kind: 'daily', date });
+  return begin(() => generateInWorker(difficulty, seed), {
+    kind: practice ? 'dailyPractice' : 'daily',
+    date,
+  });
 }
 
 async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Promise<void> {
