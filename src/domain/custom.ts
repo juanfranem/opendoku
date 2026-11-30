@@ -1,0 +1,64 @@
+/**
+ * Puzzles entered by the player or opened from a share link: an 81-digit
+ * string of givens (0 or . for empty). They must have exactly one solution;
+ * difficulty is graded like generated puzzles.
+ */
+import { CELL_COUNT, PEERS } from './board';
+import { DIFFICULTIES, LEVELS, type Difficulty } from './difficulty';
+import { GENERATOR_VERSION, type Puzzle } from './generator';
+import { countSolutions, solve } from './solver/bruteforce';
+import { grade } from './solver/logical';
+
+export type CustomPuzzleError = 'format' | 'conflict' | 'noSolution' | 'multipleSolutions';
+
+export type CustomPuzzleResult =
+  { ok: true; puzzle: Puzzle } | { ok: false; error: CustomPuzzleError };
+
+/** URL hash key used by share links: `#puzzle=<81 digits>`. */
+export const SHARE_KEY = 'puzzle';
+
+/**
+ * Reads givens from pasted text: a bare grid (whitespace and line breaks
+ * allowed) or a share link. Returns null when it is not 81 cells.
+ */
+export function readGivens(text: string): number[] | null {
+  const fromLink = new RegExp(`${SHARE_KEY}=([0-9.]{${CELL_COUNT}})`).exec(text)?.[1];
+  const clean = fromLink ?? text.replace(/\s/g, '');
+  if (!new RegExp(`^[0-9.]{${CELL_COUNT}}$`).test(clean)) return null;
+  return [...clean].map((ch) => (ch === '.' ? 0 : Number(ch)));
+}
+
+/** Validates givens and builds a playable puzzle with its solution and graded difficulty. */
+export function customPuzzle(givens: readonly number[]): CustomPuzzleResult {
+  if (givens.length !== CELL_COUNT || givens.every((v) => v !== 0)) {
+    return { ok: false, error: 'format' };
+  }
+  const clash = givens.some((v, cell) => v !== 0 && PEERS[cell]!.some((p) => givens[p] === v));
+  if (clash) return { ok: false, error: 'conflict' };
+
+  const solutions = countSolutions(givens, 2);
+  if (solutions === 0) return { ok: false, error: 'noSolution' };
+  if (solutions > 1) return { ok: false, error: 'multipleSolutions' };
+
+  const graded = grade(givens);
+  // Puzzles beyond the implemented techniques count as the hardest level.
+  const difficulty: Difficulty = graded.solved
+    ? (DIFFICULTIES.find((d) => LEVELS[d].tier >= graded.maxTier) ?? 'expert')
+    : 'expert';
+  return {
+    ok: true,
+    puzzle: {
+      givens: [...givens],
+      solution: solve(givens)!,
+      difficulty,
+      seed: `custom:${givens.join('')}`,
+      generatorVersion: GENERATOR_VERSION,
+      steps: graded.steps,
+    },
+  };
+}
+
+/** Share link for a puzzle's givens (digits only: trailing dots get cut by some linkifiers). */
+export function shareLink(givens: readonly number[], base: string): string {
+  return `${base}#${SHARE_KEY}=${givens.join('')}`;
+}

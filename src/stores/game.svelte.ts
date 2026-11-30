@@ -164,6 +164,11 @@ export function startDailyGame(date: string, practice = false): Promise<void> {
   });
 }
 
+/** Starts a validated custom puzzle (entered or opened from a share link). */
+export function startCustomGame(puzzle: Puzzle): Promise<void> {
+  return begin(() => Promise.resolve(puzzle), { kind: 'custom' });
+}
+
 async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Promise<void> {
   session.loading = true;
   try {

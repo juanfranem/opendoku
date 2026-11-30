@@ -67,7 +67,7 @@ Platform
 - ☑ Explanatory hints ("7 can only go here in this row").
 - ☐ Achievements.
 - ☐ More techniques (chains, coloring) for an "Extreme" level.
-- ☐ Puzzle import (paste 81-char string) and share-a-puzzle link.
+- ☑ Puzzle import (paste 81-char string) and share-a-puzzle link.
 - ☐ Deploy under a sub-path (`/sudoku/`) via build-time base path.
 - ☐ Optional self-hosted sync between devices (would require a backend; must stay opt-in — see decision D-004).
 - ☐ More languages (community contributions).

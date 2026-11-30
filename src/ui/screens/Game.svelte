@@ -4,7 +4,9 @@
   import { isDigit } from '../../domain/board';
   import { digitProgress, hintsRemaining, isEditable, progressRatio } from '../../domain/game';
   import { getLocale, t } from '../../i18n/index.svelte';
+  import { shareLink as puzzleLink } from '../../domain/custom';
   import { navigate } from '../../router.svelte';
+  import { shareLink } from '../../share/share';
   import {
     checkBoard,
     erase,
@@ -26,6 +28,7 @@
     undoMove,
   } from '../../stores/game.svelte';
   import { settings } from '../../stores/settings.svelte';
+  import { showToast } from '../../stores/toast.svelte';
   import ActionBar from '../components/ActionBar.svelte';
   import Board from '../components/Board.svelte';
   import Button from '../components/Button.svelte';
@@ -73,6 +76,14 @@
   function fromPause(action: () => void): void {
     resume();
     action();
+  }
+
+  async function sharePuzzle(): Promise<void> {
+    if (!game) return;
+    const url = puzzleLink(game.puzzle.givens, location.origin + location.pathname);
+    const outcome = await shareLink(url, t('share.puzzleText'));
+    if (outcome === 'copied') showToast(t('share.linkCopied'));
+    else if (outcome === 'failed') showToast(t('share.failed'));
   }
 
   function onVisibilityChange(): void {
@@ -228,6 +239,9 @@
           {t('pause.check')}
         </Button>
       {/if}
+      <Button variant="secondary" onclick={() => void sharePuzzle()}>
+        {t('pause.share')}
+      </Button>
       <Button variant="secondary" onclick={() => navigate('settings')}>
         {t('pause.settings')}
       </Button>

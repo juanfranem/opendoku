@@ -27,9 +27,15 @@ export interface GameRules {
   validation: ValidationMode;
 }
 
-/** dailyPractice: a past daily challenge replayed for practice; it never counts for streaks. */
+/**
+ * dailyPractice: a past daily challenge replayed for practice; it never counts for streaks.
+ * custom: a puzzle entered by the player or opened from a share link.
+ */
 export type GameSource =
-  { kind: 'random' } | { kind: 'daily'; date: string } | { kind: 'dailyPractice'; date: string };
+  | { kind: 'random' }
+  | { kind: 'custom' }
+  | { kind: 'daily'; date: string }
+  | { kind: 'dailyPractice'; date: string };
 
 interface CellSnapshot {
   cell: number;

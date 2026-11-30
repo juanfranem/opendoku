@@ -1,7 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SHARE_KEY, customPuzzle, readGivens } from './domain/custom';
+  import type { Puzzle } from './domain/generator';
+  import { t } from './i18n/index.svelte';
   import { router } from './router.svelte';
-  import { initGameSession, session } from './stores/game.svelte';
+  import { initGameSession, session, startCustomGame } from './stores/game.svelte';
+  import { showToast } from './stores/toast.svelte';
+  import Button from './ui/components/Button.svelte';
+  import Dialog from './ui/components/Dialog.svelte';
   import { prefillAll } from './stores/puzzles';
   import { initPwa } from './stores/pwa.svelte';
   import { initSettings } from './stores/settings.svelte';
@@ -15,11 +21,31 @@
   import Statistics from './ui/screens/Statistics.svelte';
 
   let ready = $state(false);
+  /** Puzzle from a share link, waiting for the player to accept it. */
+  let shared: Puzzle | null = $state(null);
+
+  /** Opens `#puzzle=<81 digits>` links, then removes the hash so a reload does not reopen it. */
+  function openSharedLink(): void {
+    if (!location.hash.startsWith(`#${SHARE_KEY}=`)) return;
+    const givens = readGivens(location.hash);
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const result = givens ? customPuzzle(givens) : null;
+    if (result?.ok) shared = result.puzzle;
+    else showToast(t('shared.invalid'));
+  }
+
+  function playShared(): void {
+    const puzzle = shared;
+    shared = null;
+    if (puzzle) void startCustomGame(puzzle);
+  }
 
   onMount(async () => {
     initPwa();
     await Promise.all([initSettings(), initGameSession()]);
     ready = true;
+    openSharedLink();
+    window.addEventListener('hashchange', openSharedLink);
     // Pre-generate puzzles once the first screen is on display.
     setTimeout(() => void prefillAll(), 1000);
   });
@@ -41,6 +67,25 @@
   {:else if router.screen === 'daily'}
     <Daily />
   {/if}
+{/if}
+
+{#if shared}
+  <Dialog
+    open
+    title={t('shared.title')}
+    description={[
+      t('shared.body', { difficulty: t(`difficulty.${shared.difficulty}`) }),
+      session.game?.status === 'playing' ? t('confirm.newGame.body') : '',
+    ]
+      .filter(Boolean)
+      .join(' ')}
+    oncancel={() => (shared = null)}
+  >
+    <Button variant="primary" disabled={session.loading} onclick={playShared}>
+      {t('custom.play')}
+    </Button>
+    <Button variant="secondary" onclick={() => (shared = null)}>{t('common.cancel')}</Button>
+  </Dialog>
 {/if}
 
 <Notices />

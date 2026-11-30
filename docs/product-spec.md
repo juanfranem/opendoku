@@ -383,6 +383,14 @@ Charts [P3, done], following the same difficulty filter:
 - Home shows a "Done today" badge on the Daily challenge button.
 - Replaying past days for practice [P3, done]: any day before today in the calendar can be tapped to play that day's puzzle again, after a confirmation (which also warns when an unfinished game would be lost). Practice games count in statistics like any finished game, but never count for streaks, the calendar or "Done today". Tapping the day of an unfinished practice game resumes it.
 
+### 13.1 Entering and sharing puzzles [P4, done]
+
+- **Enter a puzzle** (difficulty screen): paste 81 digits row by row, with `0` or `.` for empty cells; spaces and line breaks are ignored, and a share link is accepted too.
+- The puzzle must have at least one empty cell, no repeated number in a row, column or box, and **exactly one solution**; otherwise a clear message says which rule fails.
+- Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Expert. It is played and recorded like any game, with source "custom".
+- **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
+- Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished game would be lost). The link part is removed from the address afterwards; invalid links show a message.
+
 ---
 
 ## 14. Feedback and animation

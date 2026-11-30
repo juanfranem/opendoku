@@ -59,6 +59,7 @@ opendoku/
 │   │   ├── board.ts           # Geometry (units, peers), digit bitmasks, text format
 │   │   ├── game.ts            # Game state + actions (enter, notes, erase, hint, undo/redo)
 │   │   ├── hints.ts           # Picks the hint cell (easiest next) and explains why
+│   │   ├── custom.ts          # Entered / shared puzzles: parse, validate, grade, share link
 │   │   ├── solver/
 │   │   │   ├── bruteforce.ts  # Bitmask backtracking: solve + count solutions
 │   │   │   ├── candidates.ts  # Values + candidate masks used by the logical solver
@@ -130,7 +131,7 @@ interface GameState {
     autoRemoveNotes: boolean;
     validation: 'immediate' | 'onCompletion'; // missing in older saves/backups = 'immediate'
   };
-  source: { kind: 'random' } | { kind: 'daily' | 'dailyPractice'; date: string }; // dailyPractice never counts for streaks
+  source: { kind: 'random' | 'custom' } | { kind: 'daily' | 'dailyPractice'; date: string }; // dailyPractice never counts for streaks
   values: number[]; // current values (incl. givens)
   notes: number[]; // candidate bitmask per cell
   hintCells: number[];

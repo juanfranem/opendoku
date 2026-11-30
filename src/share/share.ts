@@ -135,6 +135,20 @@ async function copy(text: string): Promise<ShareOutcome> {
   }
 }
 
+/** Shares a link with the system share sheet, or copies it. */
+export async function shareLink(url: string, text: string): Promise<ShareOutcome> {
+  try {
+    if (navigator.share) {
+      await navigator.share({ url, text });
+      return 'shared';
+    }
+    return copy(url);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
+    return copy(url);
+  }
+}
+
 /**
  * Shares the result. Pass a pre-rendered `card` so the share call happens
  * immediately inside the user's tap (some browsers require that).

@@ -1,14 +1,36 @@
 <script lang="ts">
-  import { ChevronRight } from '@lucide/svelte';
+  import { ChevronRight, CircleAlert, ClipboardPaste } from '@lucide/svelte';
+  import { customPuzzle, readGivens, type CustomPuzzleError } from '../../domain/custom';
   import { DIFFICULTIES, LEVELS, type Difficulty } from '../../domain/difficulty';
   import { t } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
-  import { session, startNewGame } from '../../stores/game.svelte';
+  import { session, startCustomGame, startNewGame } from '../../stores/game.svelte';
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
 
   let pending: Difficulty | null = $state(null);
+  let entering = $state(false);
+  let text = $state('');
+  let error: CustomPuzzleError | null = $state(null);
+
+  function openEntry(): void {
+    text = '';
+    error = null;
+    entering = true;
+  }
+
+  function playEntered(event: SubmitEvent): void {
+    event.preventDefault();
+    const givens = readGivens(text);
+    const result = givens ? customPuzzle(givens) : ({ ok: false, error: 'format' } as const);
+    if (!result.ok) {
+      error = result.error;
+      return;
+    }
+    entering = false;
+    void startCustomGame(result.puzzle);
+  }
 
   function choose(difficulty: Difficulty): void {
     if (session.loading) return;
@@ -50,6 +72,11 @@
     {/each}
   </ul>
 
+  <Button variant="secondary" disabled={session.loading} onclick={openEntry}>
+    {#snippet icon()}<ClipboardPaste size={20} />{/snippet}
+    {t('custom.title')}
+  </Button>
+
   {#if session.loading}
     <p class="status" role="status">{t('difficulty.preparing')}</p>
   {/if}
@@ -65,7 +92,77 @@
   <Button variant="secondary" onclick={() => (pending = null)}>{t('common.cancel')}</Button>
 </Dialog>
 
+<Dialog
+  open={entering}
+  title={t('custom.title')}
+  description={session.game?.status === 'playing' ? t('confirm.newGame.body') : undefined}
+  oncancel={() => (entering = false)}
+>
+  <form class="entry" onsubmit={playEntered}>
+    <label for="custom-grid">{t('custom.help')}</label>
+    <textarea
+      id="custom-grid"
+      rows="4"
+      spellcheck="false"
+      autocomplete="off"
+      bind:value={text}
+      aria-invalid={error !== null}
+      aria-describedby={error ? 'custom-error' : undefined}></textarea>
+    {#if error}
+      <p id="custom-error" class="error" role="alert">
+        <CircleAlert size={18} aria-hidden="true" />{t(`custom.error.${error}`)}
+      </p>
+    {/if}
+    <Button variant="primary" type="submit" disabled={text.trim() === ''}>
+      {t('custom.play')}
+    </Button>
+    <Button variant="secondary" onclick={() => (entering = false)}>{t('common.cancel')}</Button>
+  </form>
+</Dialog>
+
 <style>
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .entry label {
+    color: var(--color-text-secondary);
+  }
+
+  textarea {
+    width: 100%;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    resize: vertical;
+    word-break: break-all;
+  }
+
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Dark text for contrast; the icon carries the error colour. */
+  .error {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .error :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.15em;
+    color: var(--color-error);
+  }
+
   .screen {
     display: flex;
     flex-direction: column;

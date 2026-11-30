@@ -87,3 +87,10 @@ The planned "show mistakes" switch and the "on completion" validation mode descr
 - **Why:** two settings for one behaviour would confuse players and allow contradictory combinations.
 - **How it works:** with "At the end" no mistakes are counted, so the mistake limit does not apply. Counting them only when the player checks would penalise checking. The number pad counts every placed digit so it does not reveal mistakes.
 - **Consequences:** games played this way record 0 mistakes in statistics. The rule is stored with the game (`rules.validation`); games and backups saved before it existed use "immediate".
+
+## D-014 — Shared puzzles travel in the URL hash
+
+A shared puzzle is a link ending in `#puzzle=<81 digits>`; the app reads it on load and removes it from the address.
+
+- **Why:** there is no backend (D-004). The hash is never sent to the server, so the static image and any proxy need no changes and see nothing, and the link works offline once the app is installed.
+- **Consequences:** links only carry the givens; the solution and difficulty are recomputed on the device, and a link that is malformed or has no unique solution is rejected. Digits only (`0` for empty), because some apps cut trailing dots off links.
