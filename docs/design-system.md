@@ -228,6 +228,7 @@ Layout is chosen from available width **and** aspect ratio:
 | `Ctrl/Cmd + Z`                         | Undo                                        |
 | `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo                                        |
 | `Esc` / `P`                            | Pause / close dialog                        |
+| `?`                                    | Keyboard shortcuts help                     |
 
 ---
 

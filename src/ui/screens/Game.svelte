@@ -50,8 +50,25 @@
   import ScreenHeader from '../components/ScreenHeader.svelte';
   import { formatDuration } from '../format';
 
-  type PauseView = 'menu' | 'restart' | 'quit';
+  type PauseView = 'menu' | 'restart' | 'quit' | 'shortcuts';
   let pauseView: PauseView = $state('menu');
+  /** Shortcuts opened with `?` close straight back to the game; from the menu, back to it. */
+  let shortcutsFromKey = $state(false);
+
+  /** Key caps stay as printed on most keyboards; only the actions are translated. */
+  const shortcuts = $derived([
+    { keys: ['↑ ↓ ← →', 'W A S D'], action: t('shortcuts.move') },
+    { keys: ['1–9'], action: t('shortcuts.digit') },
+    { keys: ['Shift + 1–9'], action: t('shortcuts.note') },
+    { keys: ['N'], action: t('shortcuts.notesMode') },
+    { keys: ['Backspace', 'Delete', '0'], action: t('shortcuts.erase') },
+    { keys: ['H'], action: t('shortcuts.hint') },
+    ...(settings.cellColors ? [{ keys: ['C'], action: t('shortcuts.color') }] : []),
+    { keys: ['Ctrl/⌘ + Z'], action: t('shortcuts.undo') },
+    { keys: ['Ctrl/⌘ + Shift + Z', 'Ctrl/⌘ + Y'], action: t('shortcuts.redo') },
+    { keys: ['Esc', 'P'], action: t('shortcuts.pause') },
+    { keys: ['?'], action: t('shortcuts.help') },
+  ]);
   /** Erase or hint waiting for confirmation (optional settings). */
   let confirming: 'erase' | 'hint' | null = $state(null);
 
@@ -139,7 +156,9 @@
     // Digits by physical key so Shift+digit (note) works on every keyboard layout.
     const digit = Number(/^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1] ?? NaN);
     let handled = true;
-    if (mod && key === 'z') {
+    // By character: `?` sits on a different key in every layout.
+    if (!mod && event.key === '?') openShortcuts();
+    else if (mod && key === 'z') {
       if (event.shiftKey) redoMove();
       else undoMove();
     } else if (mod && key === 'y') redoMove();
@@ -158,6 +177,17 @@
   function openPause(): void {
     pauseView = 'menu';
     pause();
+  }
+
+  function openShortcuts(): void {
+    shortcutsFromKey = true;
+    pauseView = 'shortcuts';
+    pause();
+  }
+
+  function closeShortcuts(): void {
+    if (shortcutsFromKey) resume();
+    else pauseView = 'menu';
   }
 
   onMount(() => {
@@ -258,15 +288,22 @@
     open={session.paused}
     title={pauseView === 'menu'
       ? t('pause.title')
-      : pauseView === 'restart'
-        ? t('confirm.restart.title')
-        : t('confirm.quit.title')}
+      : pauseView === 'shortcuts'
+        ? t('shortcuts.title')
+        : pauseView === 'restart'
+          ? t('confirm.restart.title')
+          : t('confirm.quit.title')}
     description={pauseView === 'restart'
       ? t('confirm.restart.body')
       : pauseView === 'quit'
         ? t('confirm.quit.body')
         : undefined}
-    oncancel={() => (pauseView === 'menu' ? resume() : (pauseView = 'menu'))}
+    oncancel={() =>
+      pauseView === 'menu'
+        ? resume()
+        : pauseView === 'shortcuts'
+          ? closeShortcuts()
+          : (pauseView = 'menu')}
   >
     {#if pauseView === 'menu'}
       <Button variant="primary" onclick={resume}>{t('pause.resume')}</Button>
@@ -289,6 +326,15 @@
       <Button variant="secondary" onclick={() => void sharePuzzle()}>
         {t('pause.share')}
       </Button>
+      <Button
+        variant="secondary"
+        onclick={() => {
+          shortcutsFromKey = false;
+          pauseView = 'shortcuts';
+        }}
+      >
+        {t('pause.shortcuts')}
+      </Button>
       <Button variant="secondary" onclick={() => navigate('settings')}>
         {t('pause.settings')}
       </Button>
@@ -296,6 +342,22 @@
         {t('pause.restart')}
       </Button>
       <Button variant="secondary" onclick={() => (pauseView = 'quit')}>{t('pause.quit')}</Button>
+    {:else if pauseView === 'shortcuts'}
+      <dl class="shortcuts">
+        {#each shortcuts as shortcut (shortcut.action)}
+          <div>
+            <dt>
+              {#each shortcut.keys as keys, i (keys)}
+                {#if i > 0}<span class="or">·</span>{/if}<kbd>{keys}</kbd>
+              {/each}
+            </dt>
+            <dd>{shortcut.action}</dd>
+          </div>
+        {/each}
+      </dl>
+      <Button variant="primary" onclick={closeShortcuts}>
+        {shortcutsFromKey ? t('pause.resume') : t('common.back')}
+      </Button>
     {:else if pauseView === 'restart'}
       <Button variant="primary" onclick={restart}>{t('confirm.restart.action')}</Button>
       <Button variant="secondary" onclick={() => (pauseView = 'menu')}>{t('common.cancel')}</Button>
@@ -379,6 +441,48 @@
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
     font-weight: 500;
+  }
+
+  .shortcuts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .shortcuts div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .shortcuts dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+
+  .shortcuts dd {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .or {
+    color: var(--color-text-secondary);
+  }
+
+  kbd {
+    padding: 0 var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-bar);
+    background: var(--color-surface-secondary);
+    font-family: inherit;
+    font-size: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   .target {

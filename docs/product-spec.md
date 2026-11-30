@@ -168,6 +168,8 @@ Highlight toggles are configurable in P2 (§15.2).
 
 Inputs: on-screen number pad, physical keyboard, and keyboard shortcuts (see [design-system.md](design-system.md#keyboard)).
 
+Shortcuts help [P5, done]: pressing `?` on the game screen, or _Keyboard shortcuts_ in the pause menu, opens a dialog listing every shortcut (the `C` row only while Cell colours is on). The game pauses while it is open, like any dialog over the board; closing it resumes.
+
 On entering a number:
 
 1. Check the cell is editable (not a given, not a hint).
@@ -294,7 +296,7 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Check notes** [P5], **Clear colours** [P5, only with colour marks], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Keyboard shortcuts** [P5], **Check notes** [P5], **Clear colours** [P5, only with colour marks], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
 
 ---
 

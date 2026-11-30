@@ -232,3 +232,19 @@ test('plays a diagonal puzzle', async ({ page }) => {
   await expect(cell(page, 0)).toHaveAccessibleName(/on a diagonal/);
   await expect(cell(page, 1)).not.toHaveAccessibleName(/on a diagonal/);
 });
+
+test('shows keyboard shortcuts with ? and from the pause menu', async ({ page }) => {
+  await startGame(page);
+  await page.keyboard.press('?');
+  const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(help).toBeVisible();
+  await expect(help.getByText('Move the selection')).toBeVisible();
+  await expect(help.getByText('Colour the cell')).toHaveCount(0);
+  await help.getByRole('button', { name: 'Resume' }).click();
+  await expect(help).toBeHidden();
+
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+  await help.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+});
