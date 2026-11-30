@@ -1,6 +1,11 @@
 <script lang="ts">
   import { ChevronRight, CircleAlert, ClipboardPaste } from '@lucide/svelte';
-  import { customPuzzle, readGivens, type CustomPuzzleError } from '../../domain/custom';
+  import {
+    customPuzzle,
+    readGivens,
+    readTargetTime,
+    type CustomPuzzleError,
+  } from '../../domain/custom';
   import { DIFFICULTIES, LEVELS, type Difficulty } from '../../domain/difficulty';
   import { t } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
@@ -29,7 +34,8 @@
       return;
     }
     entering = false;
-    void startCustomGame(result.puzzle);
+    // A pasted "Beat my time" link keeps its time to beat.
+    void startCustomGame(result.puzzle, readTargetTime(text));
   }
 
   function choose(difficulty: Difficulty): void {

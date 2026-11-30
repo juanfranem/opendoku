@@ -29,11 +29,12 @@ export interface GameRules {
 
 /**
  * dailyPractice: a past daily challenge replayed for practice; it never counts for streaks.
- * custom: a puzzle entered by the player or opened from a share link.
+ * custom: a puzzle entered by the player or opened from a share link; `target`
+ * is the time to beat (ms) from a "Beat my time" link.
  */
 export type GameSource =
   | { kind: 'random' }
-  | { kind: 'custom' }
+  | { kind: 'custom'; target?: number }
   | { kind: 'daily'; date: string }
   | { kind: 'dailyPractice'; date: string };
 

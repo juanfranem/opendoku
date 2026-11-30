@@ -83,7 +83,7 @@ Gameplay
 - ☑ Check notes: mark candidates that cannot be right, as an alternative to spending a hint.
 - ☑ Cell colouring: mark cells with 2–3 colours to follow chains (useful for Extreme).
 - ☑ Learn techniques: a screen that explains each technique with an example generated on the device by the existing solver.
-- ☐ "Beat my time": the share-a-puzzle link can carry the sharer's time, still only in the URL hash (D-014).
+- ☑ "Beat my time": the share-a-puzzle link can carry the sharer's time, still only in the URL hash (D-014).
 - ☐ Variants: diagonal (X-Sudoku) and 6 × 6 for children. Needs a more general board model and generator.
 
 Usability

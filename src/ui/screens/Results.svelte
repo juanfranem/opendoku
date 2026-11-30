@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { House, Plus, Share2, Trophy } from '@lucide/svelte';
+  import { House, Plus, Share2, Swords, Trophy } from '@lucide/svelte';
   import { onMount } from 'svelte';
+  import { shareLink as puzzleLink } from '../../domain/custom';
   import { t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
-  import { renderResultCard, shareResult } from '../../share/share';
+  import { renderResultCard, shareLink, shareResult } from '../../share/share';
   import { session } from '../../stores/game.svelte';
   import { showToast } from '../../stores/toast.svelte';
   import Achievement from '../components/Achievement.svelte';
@@ -25,6 +26,31 @@
       .catch(() => (card = null));
   });
 
+  /** Against a "Beat my time" link, in whole seconds (the link's precision). */
+  const challenge = $derived.by(() => {
+    const record = result?.record;
+    if (!record || record.result !== 'won' || record.source.kind !== 'custom') return null;
+    const target = record.source.target;
+    if (target === undefined) return null;
+    const diff = Math.round(record.elapsedMs / 1000) - Math.round(target / 1000);
+    const time = formatDuration(Math.abs(diff) * 1000);
+    if (diff < 0) return t('results.beat', { time });
+    return diff === 0 ? t('results.matched') : t('results.missed', { time });
+  });
+
+  async function challengeFriend(): Promise<void> {
+    if (!result) return;
+    const url = puzzleLink(
+      result.givens,
+      location.origin + location.pathname,
+      result.record.elapsedMs,
+    );
+    const text = t('share.challengeText', { time: formatDuration(result.record.elapsedMs) });
+    const outcome = await shareLink(url, text);
+    if (outcome === 'copied') showToast(t('share.linkCopied'));
+    else if (outcome === 'failed') showToast(t('share.failed'));
+  }
+
   async function share(): Promise<void> {
     if (!result) return;
     const outcome = await shareResult(result.record, card);
@@ -45,6 +71,7 @@
         <p>{t('results.lostBody')}</p>
       {/if}
       {#if personalBest}<p class="best">{t('results.personalBest')}</p>{/if}
+      {#if challenge}<p class="best">{challenge}</p>{/if}
     </header>
 
     <Card elevated>
@@ -90,6 +117,12 @@
         {#snippet icon()}<House size={20} />{/snippet}
         {t('results.home')}
       </Button>
+      {#if record.result === 'won'}
+        <Button variant="text" onclick={() => void challengeFriend()}>
+          {#snippet icon()}<Swords size={18} />{/snippet}
+          {t('results.challenge')}
+        </Button>
+      {/if}
       <Button variant="text" onclick={() => void share()}>
         {#snippet icon()}<Share2 size={18} />{/snippet}
         {t('results.share')}

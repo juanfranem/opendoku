@@ -115,3 +115,11 @@ The roadmap idea of an optional self-hosted sync service is dropped.
 
 - **Why:** it needs a backend with accounts or keys, storage and conflict handling, which contradicts the "static files, data on the device" model (D-001, D-004) for a small gain.
 - **Consequences:** moving data between devices stays manual: Settings → Data → Export / Import backup.
+
+## D-018 — A challenge time travels in the share link, unverified
+
+"Beat my time" adds the winner's time to the shared puzzle link: `#puzzle=<81 digits>&time=<seconds>` (extends D-014).
+
+- **Why:** like the puzzle itself, the time stays in the hash, so it never reaches the server and needs no backend. It is a friendly challenge between people who share links, not a ranking.
+- **Alternatives:** signed or checked times (impossible without a server, and editable on the device anyway); a leaderboard (needs a backend, contradicts D-001).
+- **Consequences:** anyone can edit the time in the link; this is accepted. Links without `time`, and links with a malformed one, still open the puzzle. The time to beat is stored in the game's source (`custom.target`), so it survives restarts, backups and records.

@@ -451,11 +451,16 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 
 ### 13.1 Entering and sharing puzzles [P4, done]
 
-- **Enter a puzzle** (difficulty screen): paste 81 digits row by row, with `0` or `.` for empty cells; spaces and line breaks are ignored, and a share link is accepted too.
+- **Enter a puzzle** (difficulty screen): paste 81 digits row by row, with `0` or `.` for empty cells; spaces and line breaks are ignored, and a share link is accepted too (keeping its time to beat, if any).
 - The puzzle must have at least one empty cell, no repeated number in a row, column or box, and **exactly one solution**; otherwise a clear message says which rule fails.
 - Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Extreme. It is played and recorded like any game, with source "custom".
 - **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
 - Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished game would be lost). The link part is removed from the address afterwards; invalid links show a message.
+- **Beat my time** [P5, done]: after winning any game, the results screen offers **Challenge a friend**, which shares the puzzle link with the winning time added (`…/#puzzle=<81 digits>&time=<seconds>`) and the text "Can you beat my time of 12:34?".
+  - Opening such a link shows "Time to beat: 12:34" in the dialog and, while playing, next to the timer.
+  - The results screen then says by how much the time was beaten, or how far off it was. A lost game says nothing about it.
+  - The time to beat stays with the game (restart keeps it) and its record. It is not checked in any way: there are no leaderboards (D-018).
+  - A malformed or out-of-range time is ignored; the puzzle still opens.
 
 ### 13.2 Learn techniques [P5, done]
 

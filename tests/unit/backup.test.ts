@@ -79,6 +79,16 @@ describe('backup', () => {
     expect(parseBackup(tamper((f) => (f.data.currentGame.colors[0] = 7))).ok).toBe(false);
   });
 
+  it('keeps a time to beat on custom games and rejects a bad one', () => {
+    const data = sampleData();
+    data.currentGame = { ...data.currentGame!, source: { kind: 'custom', target: 754_000 } };
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+    const bad = (target: unknown) =>
+      tamper((f) => (f.data.currentGame.source = { kind: 'custom', target }));
+    expect(parseBackup(bad(-1)).ok).toBe(false);
+    expect(parseBackup(bad('fast')).ok).toBe(false);
+  });
+
   it('rejects an unknown input mode', () => {
     expect(parseBackup(tamper((f) => (f.data.settings.inputMode = 'swipe'))).ok).toBe(false);
   });

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { SHARE_KEY, customPuzzle, readGivens } from './domain/custom';
+  import { SHARE_KEY, customPuzzle, readGivens, readTargetTime } from './domain/custom';
+  import { formatDuration } from './ui/format';
   import type { Puzzle } from './domain/generator';
   import { t } from './i18n/index.svelte';
   import { router } from './router.svelte';
@@ -24,11 +25,17 @@
   let ready = $state(false);
   /** Puzzle from a share link, waiting for the player to accept it. */
   let shared: Puzzle | null = $state(null);
+  /** Time to beat from a "Beat my time" link (ms). */
+  let sharedTarget: number | null = $state(null);
 
-  /** Opens `#puzzle=<81 digits>` links, then removes the hash so a reload does not reopen it. */
+  /**
+   * Opens `#puzzle=<81 digits>[&time=<seconds>]` links, then removes the hash so
+   * a reload does not reopen it.
+   */
   function openSharedLink(): void {
     if (!location.hash.startsWith(`#${SHARE_KEY}=`)) return;
     const givens = readGivens(location.hash);
+    sharedTarget = readTargetTime(location.hash);
     history.replaceState(history.state, '', location.pathname + location.search);
     const result = givens ? customPuzzle(givens) : null;
     if (result?.ok) shared = result.puzzle;
@@ -38,7 +45,7 @@
   function playShared(): void {
     const puzzle = shared;
     shared = null;
-    if (puzzle) void startCustomGame(puzzle);
+    if (puzzle) void startCustomGame(puzzle, sharedTarget);
   }
 
   onMount(async () => {
@@ -78,6 +85,7 @@
     title={t('shared.title')}
     description={[
       t('shared.body', { difficulty: t(`difficulty.${shared.difficulty}`) }),
+      sharedTarget === null ? '' : t('shared.target', { time: formatDuration(sharedTarget) }),
       session.game?.status === 'playing' ? t('confirm.newGame.body') : '',
     ]
       .filter(Boolean)

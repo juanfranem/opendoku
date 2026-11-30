@@ -67,6 +67,8 @@
   );
   const onCompletion = $derived(game?.rules.validation === 'onCompletion');
   const ratio = $derived(game ? progressRatio(game) : 0);
+  /** Time to beat from a "Beat my time" link. */
+  const target = $derived(game?.source.kind === 'custom' ? (game.source.target ?? null) : null);
   const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }).format(ratio));
 
   function requestErase(): void {
@@ -190,6 +192,9 @@
         <Timer size={18} aria-hidden="true" />
         <span class="visually-hidden">{t('game.time')}</span>
         <span class="time">{formatDuration(game.elapsedMs)}</span>
+        {#if target !== null}
+          <span class="target">{t('game.target', { time: formatDuration(target) })}</span>
+        {/if}
       </span>
       <span class="stat progress">
         <progress max="1" value={ratio} aria-label={t('game.progress')}></progress>
@@ -367,6 +372,11 @@
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
     font-weight: 500;
+  }
+
+  .target {
+    font-size: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
   }
 
   .board {

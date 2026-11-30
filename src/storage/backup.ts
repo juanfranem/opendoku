@@ -133,7 +133,12 @@ function readSettings(v: unknown): Settings {
 
 function readSource(v: unknown): GameSource {
   const s = obj(v);
-  if (s.kind === 'random' || s.kind === 'custom') return { kind: s.kind };
+  if (s.kind === 'random') return { kind: s.kind };
+  if (s.kind === 'custom') {
+    return s.target === undefined
+      ? { kind: s.kind }
+      : { kind: s.kind, target: int(s.target, 1000, 359_999_000) };
+  }
   if (s.kind === 'daily' || s.kind === 'dailyPractice')
     return { kind: s.kind, date: str(s.date, 10) };
   return fail();

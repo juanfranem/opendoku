@@ -58,7 +58,25 @@ export function customPuzzle(givens: readonly number[]): CustomPuzzleResult {
   };
 }
 
-/** Share link for a puzzle's givens (digits only: trailing dots get cut by some linkifiers). */
-export function shareLink(givens: readonly number[], base: string): string {
-  return `${base}#${SHARE_KEY}=${givens.join('')}`;
+/** URL hash key for the time to beat, in whole seconds: `&time=<seconds>` (D-018). */
+export const TIME_KEY = 'time';
+/** Longest time to beat accepted from a link: 99:59:59. */
+const MAX_TIME_SECONDS = 359_999;
+
+/**
+ * Share link for a puzzle's givens (digits only: trailing dots get cut by some
+ * linkifiers), optionally with a time to beat in milliseconds.
+ */
+export function shareLink(givens: readonly number[], base: string, timeMs?: number): string {
+  const link = `${base}#${SHARE_KEY}=${givens.join('')}`;
+  if (timeMs === undefined) return link;
+  const seconds = Math.min(Math.max(1, Math.round(timeMs / 1000)), MAX_TIME_SECONDS);
+  return `${link}&${TIME_KEY}=${seconds}`;
+}
+
+/** The time to beat in a share link, in milliseconds; null when absent or invalid. */
+export function readTargetTime(text: string): number | null {
+  const match = new RegExp(`[#&]${TIME_KEY}=(\\d{1,6})(?:&|$)`).exec(text)?.[1];
+  const seconds = match === undefined ? NaN : Number(match);
+  return seconds >= 1 && seconds <= MAX_TIME_SECONDS ? seconds * 1000 : null;
 }

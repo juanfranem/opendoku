@@ -1,10 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { customPuzzle, readGivens, shareLink } from '../../src/domain/custom';
+import { customPuzzle, readGivens, readTargetTime, shareLink } from '../../src/domain/custom';
 import { generate } from '../../src/domain/generator';
 import { CLASSIC } from './fixtures';
 
 const CLASSIC_TEXT =
   '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79';
+
+describe('beat my time links', () => {
+  const BASE = 'https://example.org/';
+
+  it('adds the time in whole seconds and reads it back', () => {
+    const link = shareLink(CLASSIC.givens, BASE, 754_400);
+    expect(link).toBe(`${BASE}#puzzle=${CLASSIC.givens.join('')}&time=754`);
+    expect(readGivens(link)).toEqual(CLASSIC.givens);
+    expect(readTargetTime(link)).toBe(754_000);
+  });
+
+  it('has no time unless one is given', () => {
+    expect(shareLink(CLASSIC.givens, BASE)).not.toContain('time=');
+    expect(readTargetTime(shareLink(CLASSIC.givens, BASE))).toBeNull();
+  });
+
+  it('ignores malformed or out-of-range times', () => {
+    const puzzle = `#puzzle=${CLASSIC.givens.join('')}`;
+    expect(readTargetTime(`${puzzle}&time=0`)).toBeNull();
+    expect(readTargetTime(`${puzzle}&time=360000`)).toBeNull();
+    expect(readTargetTime(`${puzzle}&time=12x`)).toBeNull();
+    expect(readTargetTime(`${puzzle}&time=-5`)).toBeNull();
+    expect(readTargetTime(`${puzzle}&time=359999`)).toBe(359_999_000);
+  });
+});
 
 describe('custom puzzles', () => {
   it('reads grids with dots, zeros, spaces and line breaks, or from a share link', () => {

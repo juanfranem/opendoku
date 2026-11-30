@@ -56,6 +56,8 @@ export interface GameResult {
   personalBest: boolean;
   /** Achievements this game unlocked. */
   achievements: AchievementId[];
+  /** The puzzle, for "Challenge a friend". */
+  givens: number[];
 }
 
 interface Session {
@@ -182,9 +184,12 @@ export function startDailyGame(date: string, practice = false): Promise<void> {
   });
 }
 
-/** Starts a validated custom puzzle (entered or opened from a share link). */
-export function startCustomGame(puzzle: Puzzle): Promise<void> {
-  return begin(() => Promise.resolve(puzzle), { kind: 'custom' });
+/** Starts a validated custom puzzle (entered or opened from a share link, maybe with a time to beat). */
+export function startCustomGame(puzzle: Puzzle, target: number | null = null): Promise<void> {
+  return begin(
+    () => Promise.resolve(puzzle),
+    target === null ? { kind: 'custom' } : { kind: 'custom', target },
+  );
 }
 
 async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Promise<void> {
@@ -265,6 +270,7 @@ async function finish(game: GameState): Promise<void> {
     record,
     personalBest: record.result === 'won' && record.elapsedMs < bestBefore,
     achievements: newlyUnlocked(previous, record),
+    givens: [...game.puzzle.givens],
   };
   session.game = null;
   session.paused = false;
