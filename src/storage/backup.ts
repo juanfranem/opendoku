@@ -16,6 +16,7 @@ import type { Puzzle } from '../domain/generator';
 import {
   ACCENTS,
   BOARD_SIZES,
+  BOARD_STYLES,
   DEFAULT_SETTINGS,
   HINT_LIMITS,
   LOCALE_PREFERENCES,
@@ -102,6 +103,7 @@ function readSettings(v: unknown): Settings {
     locale: oneOf(s.locale, LOCALE_PREFERENCES),
     accent: oneOf(s.accent, ACCENTS),
     boardSize: oneOf(s.boardSize, BOARD_SIZES),
+    boardStyle: oneOf(s.boardStyle, BOARD_STYLES),
     mistakeLimit: oneOf(s.mistakeLimit, MISTAKE_LIMITS),
     hintLimit: oneOf(s.hintLimit, HINT_LIMITS),
     highlightPeers: bool(s.highlightPeers),

@@ -189,7 +189,10 @@ test('applies accessibility settings', async ({ page }) => {
   await page.getByRole('switch', { name: 'Reduce motion' }).click();
   await page.getByRole('switch', { name: 'Larger buttons' }).click();
 
+  await page.getByText('Soft', { exact: true }).click();
+
   await expect(root).toHaveAttribute('data-number-size', 'large');
+  await expect(root).toHaveAttribute('data-board-style', 'soft');
   await expect(root).toHaveAttribute('data-contrast', 'high');
   await expect(root).toHaveAttribute('data-reduce-motion', '');
   expect((await targetMin()).trim()).toBe('56px');

@@ -155,7 +155,7 @@ Focus: always visible focus ring (`2px` `primary` outline + `2px` offset) for ke
 - Errors: `value-error` colour **plus** a small error marker (corner dot or underline) **plus** a short shake on entry.
 - Hints: `value-hint` colour **plus** a small lightbulb marker.
 - Notes: 3 × 3 mini-grid, digit _n_ always in the same position; the note matching the selected number is highlighted.
-- Board styles [P2]: **Classic** (crisp lines) and **Soft** (rounded boxes with small gaps).
+- Board styles: **Classic** (crisp lines, default) and **Soft** (rounded cells separated by small gaps, wider gaps between 3 × 3 boxes; `radius-cell`). Set with `<html data-board-style>`.
 
 ---
 

@@ -313,7 +313,7 @@ Each option has a label and a short description. Changes apply immediately.
 
 - **Accent colour** (Violet · Blue · Green · Pink) [P2, done]. Applies immediately.
 - **Board size** (Small · Normal · Large) [P2, done]. Small uses less of the available space; Large raises the maximum board size. On phones in portrait the board already fills the width, so Large is mostly noticeable on tablets and desktops.
-- **Board style** (Classic · Soft) [P3].
+- **Board style** (Classic · Soft) [P3, done]. Classic draws lines; Soft shows rounded cells with small gaps. Applies immediately.
 
 ### 11.3 Game [P2]
 

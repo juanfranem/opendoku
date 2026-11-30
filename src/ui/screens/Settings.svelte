@@ -118,6 +118,15 @@
         ]}
         onchange={(boardSize) => void updateSettings({ boardSize })}
       />
+      <ChoiceGroup
+        legend={t('settings.boardStyle')}
+        value={settings.boardStyle}
+        options={[
+          { value: 'classic', label: t('settings.boardStyle.classic') },
+          { value: 'soft', label: t('settings.boardStyle.soft') },
+        ]}
+        onchange={(boardStyle) => void updateSettings({ boardStyle })}
+      />
     </Card>
   </section>
 

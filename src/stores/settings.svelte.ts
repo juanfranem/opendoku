@@ -24,6 +24,7 @@ function apply(): void {
   if (settings.accent === 'violet') delete root.dataset.accent;
   else root.dataset.accent = settings.accent;
   root.dataset.boardSize = settings.boardSize;
+  root.dataset.boardStyle = settings.boardStyle;
   root.dataset.numberSize = settings.numberSize;
   toggleAttribute(root, 'contrast', settings.highContrast ? 'high' : null);
   toggleAttribute(root, 'reduceMotion', settings.reduceMotion ? '' : null);

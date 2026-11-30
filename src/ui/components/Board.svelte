@@ -222,6 +222,50 @@
     animation: shake 240ms var(--ease-out);
   }
 
+  /*
+   * Soft style: rounded cells separated by small gaps instead of lines, with a
+   * wider gap between 3 × 3 boxes (empty 4th and 8th grid tracks). The gap
+   * colour is the thin-line colour, so it follows theme and high contrast.
+   * Column flow on the board so rows 5–6 and 8–9 follow rows 4 and 7 in order
+   * (with row flow, row-placed items would be placed first and the rest
+   * would fill the gap tracks).
+   */
+  :global(:root[data-board-style='soft']) .board {
+    grid-auto-flow: column;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, 1fr) 3px repeat(3, 1fr) 3px repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border: none;
+    background: var(--color-border);
+  }
+
+  :global(:root[data-board-style='soft']) .row {
+    grid-template-columns: repeat(3, 1fr) 3px repeat(3, 1fr) 3px repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  :global(:root[data-board-style='soft']) .row:nth-child(4) {
+    grid-row: 5;
+  }
+
+  :global(:root[data-board-style='soft']) .row:nth-child(7) {
+    grid-row: 9;
+  }
+
+  :global(:root[data-board-style='soft']) .cell:nth-child(4) {
+    grid-column: 5;
+  }
+
+  :global(:root[data-board-style='soft']) .cell:nth-child(7) {
+    grid-column: 9;
+  }
+
+  :global(:root[data-board-style='soft']) .cell {
+    border: none;
+    border-radius: var(--radius-cell);
+  }
+
   .notes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

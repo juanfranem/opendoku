@@ -11,6 +11,7 @@ export const LOCALE_PREFERENCES = ['system', 'en', 'es'] as const;
 export const ACCENTS = ['violet', 'blue', 'green', 'pink'] as const;
 export const BOARD_SIZES = ['small', 'normal', 'large'] as const;
 export const NUMBER_SIZES = ['normal', 'large'] as const;
+export const BOARD_STYLES = ['classic', 'soft'] as const;
 export const MISTAKE_LIMITS = [null, 5, 3, 1] as const;
 export const HINT_LIMITS = [null, 5, 3, 1, 0] as const;
 
@@ -19,12 +20,14 @@ export type LocalePreference = (typeof LOCALE_PREFERENCES)[number];
 export type Accent = (typeof ACCENTS)[number];
 export type BoardSize = (typeof BOARD_SIZES)[number];
 export type NumberSize = (typeof NUMBER_SIZES)[number];
+export type BoardStyle = (typeof BOARD_STYLES)[number];
 
 export interface Settings {
   theme: ThemePreference;
   locale: LocalePreference;
   accent: Accent;
   boardSize: BoardSize;
+  boardStyle: BoardStyle;
   /** Mistakes that end a game; null = unlimited, 1 = no mistakes allowed. */
   mistakeLimit: (typeof MISTAKE_LIMITS)[number];
   /** Hints per game; null = unlimited. */
@@ -54,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   locale: 'system',
   accent: 'violet',
   boardSize: 'normal',
+  boardStyle: 'classic',
   mistakeLimit: 3,
   hintLimit: 3,
   highlightPeers: true,
