@@ -15,6 +15,8 @@ Images are available for `linux/amd64` and `linux/arm64` (e.g. Raspberry Pi 4/5)
 
 ### Docker Compose
 
+The repository root has a ready-to-use [`compose.yaml`](../compose.yaml) (`docker compose up -d`; set `OPENDOKU_PORT` to change the port). Equivalent service definition:
+
 ```yaml
 services:
   opendoku:
@@ -25,6 +27,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 ```
 

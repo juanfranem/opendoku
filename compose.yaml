@@ -1,0 +1,14 @@
+# Opendoku — `docker compose up -d`, then open http://localhost:8080
+# Change the published port with OPENDOKU_PORT=3000 docker compose up -d
+services:
+  opendoku:
+    image: ghcr.io/juanfranem/opendoku:latest
+    container_name: opendoku
+    ports:
+      - '${OPENDOKU_PORT:-8080}:8080'
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
