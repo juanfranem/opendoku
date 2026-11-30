@@ -43,8 +43,8 @@ export function customPuzzle(givens: readonly number[]): CustomPuzzleResult {
   const graded = grade(givens);
   // Puzzles beyond the implemented techniques count as the hardest level.
   const difficulty: Difficulty = graded.solved
-    ? (DIFFICULTIES.find((d) => LEVELS[d].tier >= graded.maxTier) ?? 'expert')
-    : 'expert';
+    ? (DIFFICULTIES.find((d) => LEVELS[d].tier >= graded.maxTier) ?? 'extreme')
+    : 'extreme';
   return {
     ok: true,
     puzzle: {

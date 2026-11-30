@@ -117,7 +117,7 @@ Grids are plain `number[]` of 81 cells (row-major, `0` = empty) so state seriali
 interface Puzzle {
   givens: number[]; // original numbers
   solution: number[]; // unique solution
-  difficulty: Difficulty; // 'novice'|'easy'|'medium'|'hard'|'expert'
+  difficulty: Difficulty; // 'novice'|'easy'|'medium'|'hard'|'expert'|'extreme'
   seed: string;
   generatorVersion: number;
   steps: number; // logical steps needed; longer = harder within a level
@@ -159,21 +159,22 @@ Runs in `generator.worker.ts` so the UI never blocks.
 4. **Grade:** the solver always applies the easiest technique available; the hardest one used is the puzzle's tier.
 5. **Accept or retry:** accept when the tier equals the level's tier; otherwise retry (max 200 attempts, then return the hardest candidate found).
 
-| Level  | Tier | Hardest techniques allowed                        | Min givens | Typical givens |
-| ------ | ---- | ------------------------------------------------- | ---------- | -------------- |
-| Novice | 1    | Naked single                                      | 40         | 40–41          |
-| Easy   | 2    | Hidden single                                     | 34         | 34–35          |
-| Medium | 3    | Locked candidates (pointing/claiming), naked pair | 28         | 28–30          |
-| Hard   | 4    | Hidden pair/triple, naked triple, X-Wing          | 22         | 23–28          |
-| Expert | 5    | Swordfish, XY-Wing                                | 17         | 23–30          |
+| Level   | Tier | Hardest techniques allowed                        | Min givens | Typical givens |
+| ------- | ---- | ------------------------------------------------- | ---------- | -------------- |
+| Novice  | 1    | Naked single                                      | 40         | 40–41          |
+| Easy    | 2    | Hidden single                                     | 34         | 34–35          |
+| Medium  | 3    | Locked candidates (pointing/claiming), naked pair | 28         | 28–30          |
+| Hard    | 4    | Hidden pair/triple, naked triple, X-Wing          | 22         | 23–28          |
+| Expert  | 5    | Swordfish, XY-Wing                                | 17         | 23–30          |
+| Extreme | 6    | XYZ-Wing, simple colouring (single-digit chains)  | 17         | 23–30          |
 
 Puzzles that need guessing (beyond the implemented techniques) are never produced. Tests check on generated puzzles that no technique ever removes or places a wrong digit.
 
 **Pre-generation:** after starting a game, the worker generates the next puzzle for that difficulty and stores it in `puzzleCache`, so "New game" is instant.
 
-**Versioning:** `GENERATOR_VERSION` is bumped whenever the output for a given seed changes. Daily puzzles are identical across players running the same generator version.
+**Versioning:** `GENERATOR_VERSION` is bumped whenever the output for a given seed changes. New techniques are appended after the existing ones, so they only run when every easier technique is stuck; adding the tier-6 techniques therefore left the puzzles of tiers 1–5 (and every daily puzzle) unchanged, which was checked by comparing generated puzzles before and after. Daily puzzles are identical across players running the same generator version.
 
-**Performance (desktop, 15 seeds per level):** median 5 ms (Novice), 7 ms (Easy), 50 ms (Medium), 430 ms (Hard), 240 ms (Expert); worst case 1.3 s (Hard). Phones are several times slower, which is why generation runs in a worker and the next puzzle is pre-generated.
+**Performance (desktop, 15 seeds per level):** median 5 ms (Novice), 7 ms (Easy), 50 ms (Medium), 430 ms (Hard), 240 ms (Expert), about 300 ms (Extreme); worst case 1.3 s (Hard). Phones are several times slower, which is why generation runs in a worker and the next puzzle is pre-generated.
 
 ## 6. Persistence
 

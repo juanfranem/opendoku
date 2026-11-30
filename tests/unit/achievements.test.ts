@@ -46,6 +46,8 @@ describe('achievements', () => {
     expect(unlocked([record({ difficulty: 'medium', elapsedMs: 9 * 60_000 })])).toContain('quick');
     expect(unlocked([record({ difficulty: 'easy', elapsedMs: 60_000 })])).not.toContain('quick');
     expect(unlocked([record({ difficulty: 'expert' })])).toContain('master');
+    expect(unlocked([record({ difficulty: 'extreme' })])).toContain('legend');
+    expect(unlocked([record({ difficulty: 'extreme', mistakes: 0 })])).toContain('pureLogic');
     expect(unlocked([record({ source: { kind: 'custom' } })])).toContain('custom');
     expect(unlocked([record({ result: 'lost', difficulty: 'expert' })])).toEqual([]);
   });

@@ -58,7 +58,7 @@
           onclick={() => choose(difficulty)}
         >
           <span class="bars" aria-hidden="true">
-            {#each [1, 2, 3, 4, 5] as bar (bar)}
+            {#each DIFFICULTIES.map((d) => LEVELS[d].tier) as bar (bar)}
               <span class:on={bar <= LEVELS[difficulty].tier}></span>
             {/each}
           </span>
@@ -227,18 +227,21 @@
   }
 
   .bars span:nth-child(1) {
-    height: 30%;
+    height: 25%;
   }
   .bars span:nth-child(2) {
-    height: 45%;
+    height: 40%;
   }
   .bars span:nth-child(3) {
-    height: 60%;
+    height: 55%;
   }
   .bars span:nth-child(4) {
-    height: 80%;
+    height: 70%;
   }
   .bars span:nth-child(5) {
+    height: 85%;
+  }
+  .bars span:nth-child(6) {
     height: 100%;
   }
 

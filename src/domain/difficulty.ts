@@ -1,4 +1,4 @@
-export const DIFFICULTIES = ['novice', 'easy', 'medium', 'hard', 'expert'] as const;
+export const DIFFICULTIES = ['novice', 'easy', 'medium', 'hard', 'expert', 'extreme'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 export interface DifficultyLevel {
@@ -14,6 +14,7 @@ export const LEVELS: Readonly<Record<Difficulty, DifficultyLevel>> = {
   medium: { tier: 3, minGivens: 28 },
   hard: { tier: 4, minGivens: 22 },
   expert: { tier: 5, minGivens: 17 },
+  extreme: { tier: 6, minGivens: 17 },
 };
 
 export const isDifficulty = (value: unknown): value is Difficulty =>

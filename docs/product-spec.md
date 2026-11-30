@@ -85,13 +85,14 @@ Daily challenge [P2]: opens today's challenge and shows whether it has been comp
 
 One card per level, each with icon, name, short description and selected state. Selecting a card starts a new game immediately.
 
-| Level  | Description             | Techniques required (upper bound)             |
-| ------ | ----------------------- | --------------------------------------------- |
-| Novice | Perfect to start        | Naked singles, many givens                    |
-| Easy   | Relaxing                | Naked + hidden singles                        |
-| Medium | A balanced challenge    | + pointing/claiming, naked pairs              |
-| Hard   | For experienced players | + hidden pairs/triples, naked triples, X-Wing |
-| Expert | For the most skilled    | + Swordfish, XY-Wing and harder               |
+| Level              | Description               | Techniques required (upper bound)             |
+| ------------------ | ------------------------- | --------------------------------------------- |
+| Novice             | Perfect to start          | Naked singles, many givens                    |
+| Easy               | Relaxing                  | Naked + hidden singles                        |
+| Medium             | A balanced challenge      | + pointing/claiming, naked pairs              |
+| Hard               | For experienced players   | + hidden pairs/triples, naked triples, X-Wing |
+| Expert             | For the most skilled      | + Swordfish, XY-Wing                          |
+| Extreme [P4, done] | Needs chains of reasoning | + XYZ-Wing, simple colouring                  |
 
 Difficulty is defined by the techniques needed to solve the puzzle without guessing, not only by the number of empty cells. Exact grading rules are in [architecture.md](architecture.md#puzzle-generation).
 
@@ -382,10 +383,11 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 | Centurion     | Win 100 games                                            |
 | On a roll     | Win 5 games in a row                                     |
 | Flawless      | Win a game with no mistakes and no hints                 |
-| Pure logic    | Win a Hard or Expert game with no mistakes and no hints  |
+| Pure logic    | Win a Hard or harder game with no mistakes and no hints  |
 | Quick thinker | Win a Medium or harder game in under 10 minutes          |
 | Master        | Win an Expert game                                       |
-| All-rounder   | Win a game at every difficulty                           |
+| Legend        | Win an Extreme game                                      |
+| All-rounder   | Win a game at every difficulty from Novice to Expert     |
 | Daily player  | Complete a daily challenge                               |
 | Weekly habit  | Complete the daily challenge 7 days in a row (best run)  |
 | Monthly habit | Complete the daily challenge 30 days in a row (best run) |
@@ -393,6 +395,7 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 
 - Achievements are computed from the finished-game records (decision D-015), so they include earlier games, travel with backups, and reset with "Reset statistics".
 - Practice replays of past daily challenges count as wins but not for the daily achievements.
+- All-rounder stops at Expert so that adding the Extreme level did not take it away from players who already had it.
 - With "Check numbers: At the end" mistakes are not counted (D-013), so such wins count as mistake-free.
 
 ---
@@ -412,7 +415,7 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 
 - **Enter a puzzle** (difficulty screen): paste 81 digits row by row, with `0` or `.` for empty cells; spaces and line breaks are ignored, and a share link is accepted too.
 - The puzzle must have at least one empty cell, no repeated number in a row, column or box, and **exactly one solution**; otherwise a clear message says which rule fails.
-- Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Expert. It is played and recorded like any game, with source "custom".
+- Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Extreme. It is played and recorded like any game, with source "custom".
 - **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
 - Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished game would be lost). The link part is removed from the address afterwards; invalid links show a message.
 

@@ -83,7 +83,7 @@ test('shows statistics after a finished game', async ({ page }) => {
   const weekly = page.getByRole('table', { name: 'Games per week' });
   await expect(weekly.getByRole('row')).toHaveCount(9); // header + 8 weeks
   await expect(weekly.getByRole('cell', { name: '1 game' })).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: /Achievements/ })).toContainText('2 of 14');
+  await expect(page.getByRole('heading', { name: /Achievements/ })).toContainText('2 of 15');
   await page.getByText('Expert', { exact: true }).click();
   await expect(page.getByText('No finished games yet.', { exact: false })).toBeVisible();
 });

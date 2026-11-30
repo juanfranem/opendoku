@@ -27,13 +27,13 @@ Opendoku is a Sudoku for people who just want to play: no sign-up, no ads, no tr
 
 |                                |                                                                                                             |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 🧩 **Unlimited puzzles**       | Generated on the device, unique solution, five levels from Novice to Expert graded by technique.            |
+| 🧩 **Unlimited puzzles**       | Generated on the device, unique solution, six levels from Novice to Extreme graded by technique.            |
 | 📅 **Daily challenge**         | The same puzzle for everyone each day, streaks, a history calendar, and past days to replay for practice.   |
 | 💡 **Hints that teach**        | Each hint explains itself: _"7 can only go here in this row"_, naming advanced techniques when needed.      |
 | ✏️ **Play your way**           | Notes, undo/redo, mistake limit, check-as-you-go or check-at-the-end, auto-remove notes, fill in all notes. |
 | 🔗 **Enter and share puzzles** | Paste any puzzle as 81 digits, or share the one you are playing as a link.                                  |
 | 📊 **Statistics**              | Win rate, times, streaks and charts, per difficulty.                                                        |
-| 🏆 **Achievements**            | 14 achievements, from a first win to a 30-day daily streak, with progress towards each.                     |
+| 🏆 **Achievements**            | 15 achievements, from a first win to a 30-day daily streak, with progress towards each.                     |
 | 📱 **Installable, offline**    | A PWA for phones, tablets and desktop; works with no connection once installed.                             |
 | 🎨 **Make it yours**           | Light/dark themes, four accent colours, Classic or Soft board, board and number sizes.                      |
 | ♿ **Accessible**              | Keyboard play, screen-reader board, high contrast, reduce motion, larger buttons.                           |

@@ -39,7 +39,7 @@ describe('logical solver', () => {
 
   it('never eliminates or places a wrong digit, and uses every technique', () => {
     const used = new Set<Technique>();
-    for (const difficulty of ['hard', 'expert'] as const) {
+    for (const difficulty of ['hard', 'expert', 'extreme'] as const) {
       for (let i = 0; i < 12; i++) {
         const puzzle = generate(difficulty, `soundness-${i}`);
         const g = createCandidateGrid(puzzle.givens);
@@ -56,10 +56,9 @@ describe('logical solver', () => {
         expect(Array.from(g.values)).toEqual(puzzle.solution);
       }
     }
-    // xyWing and swordfish are rare; the rest must show up in a dozen hard/expert puzzles.
-    const common = TECHNIQUES.map(([name]) => name).filter(
-      (n) => n !== 'xyWing' && n !== 'swordfish',
-    );
+    // xyWing, swordfish and xyzWing are rare; the rest must show up in a dozen puzzles of each level.
+    const rare: Technique[] = ['xyWing', 'swordfish', 'xyzWing'];
+    const common = TECHNIQUES.map(([name]) => name).filter((n) => !rare.includes(n));
     for (const name of common) expect(used, name).toContain(name);
     expect(used.has('xyWing') || used.has('swordfish')).toBe(true);
   }, 60_000);

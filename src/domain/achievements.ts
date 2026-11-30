@@ -3,7 +3,7 @@
  * no migration, survive backups, and include games played before they existed.
  */
 import { completedDailyDates, dailyStreak } from './daily';
-import { DIFFICULTIES } from './difficulty';
+import { DIFFICULTIES, type Difficulty } from './difficulty';
 import type { GameRecord } from './records';
 import { computeStats } from './statistics';
 
@@ -17,6 +17,7 @@ export const ACHIEVEMENTS = [
   'pureLogic',
   'quick',
   'master',
+  'legend',
   'allLevels',
   'daily1',
   'daily7',
@@ -34,6 +35,9 @@ export interface AchievementStatus {
 }
 
 const QUICK_MS = 10 * 60_000;
+const HARDEST: readonly Difficulty[] = ['hard', 'expert', 'extreme'];
+/** All-rounder covers Novice to Expert, so adding Extreme did not take it away from anyone. */
+const CORE_LEVELS = DIFFICULTIES.filter((d) => d !== 'extreme');
 
 /** Facts computed once per evaluation and shared by every achievement. */
 function facts(records: readonly GameRecord[]) {
@@ -44,11 +48,12 @@ function facts(records: readonly GameRecord[]) {
     wins: wins.length,
     bestWinStreak: computeStats(records).bestStreak,
     flawless: clean.length,
-    pureLogic: clean.filter((r) => r.difficulty === 'hard' || r.difficulty === 'expert').length,
+    pureLogic: clean.filter((r) => HARDEST.includes(r.difficulty)).length,
     quick: wins.filter((r) => !['novice', 'easy'].includes(r.difficulty) && r.elapsedMs < QUICK_MS)
       .length,
     master: wins.filter((r) => r.difficulty === 'expert').length,
-    levels: DIFFICULTIES.filter((d) => wins.some((r) => r.difficulty === d)).length,
+    legend: wins.filter((r) => r.difficulty === 'extreme').length,
+    levels: CORE_LEVELS.filter((d) => wins.some((r) => r.difficulty === d)).length,
     daily: daily.size,
     // The best run does not depend on "today".
     bestDailyStreak: dailyStreak(daily, '1970-01-01').best,
@@ -68,7 +73,8 @@ const RULES: Readonly<Record<AchievementId, { target: number; value: (f: Facts) 
   pureLogic: { target: 1, value: (f) => f.pureLogic },
   quick: { target: 1, value: (f) => f.quick },
   master: { target: 1, value: (f) => f.master },
-  allLevels: { target: DIFFICULTIES.length, value: (f) => f.levels },
+  legend: { target: 1, value: (f) => f.legend },
+  allLevels: { target: CORE_LEVELS.length, value: (f) => f.levels },
   daily1: { target: 1, value: (f) => f.daily },
   daily7: { target: 7, value: (f) => f.bestDailyStreak },
   daily30: { target: 30, value: (f) => f.bestDailyStreak },

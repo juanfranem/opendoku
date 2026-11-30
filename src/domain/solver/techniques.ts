@@ -31,7 +31,9 @@ export type Technique =
   | 'hiddenTriple'
   | 'xWing'
   | 'swordfish'
-  | 'xyWing';
+  | 'xyWing'
+  | 'xyzWing'
+  | 'simpleColoring';
 
 export interface CellDigit {
   cell: number;
@@ -58,6 +60,8 @@ export const TECHNIQUE_TIER: Readonly<Record<Technique, number>> = {
   xWing: 4,
   swordfish: 5,
   xyWing: 5,
+  xyzWing: 6,
+  simpleColoring: 6,
 };
 
 function* combinations<T>(items: readonly T[], k: number, start = 0): Generator<T[]> {
@@ -244,6 +248,95 @@ const xyWing: Finder = (g) => {
   return null;
 };
 
+/**
+ * XYZ-Wing: a pivot with candidates {x,y,z} sees two bivalue wings {x,z} and
+ * {y,z}. Whichever digit the pivot takes, one of the three cells is z, so z
+ * goes from every cell that sees all three.
+ */
+const xyzWing: Finder = (g) => {
+  for (let pivot = 0; pivot < CELL_COUNT; pivot++) {
+    const pivotMask = g.cands[pivot]!;
+    if (!isEmpty(g, pivot) || bitCount(pivotMask) !== 3) continue;
+    const wings = PEERS[pivot]!.filter((cell) => {
+      const mask = g.cands[cell]!;
+      return isEmpty(g, cell) && bitCount(mask) === 2 && (mask & ~pivotMask) === 0;
+    });
+    for (const [a, b] of combinations(wings, 2) as Iterable<[number, number]>) {
+      const shared = g.cands[a]! & g.cands[b]!;
+      if (g.cands[a] === g.cands[b] || bitCount(shared) !== 1) continue;
+      const z = digitsOf(shared)[0]!;
+      const eliminations = PEERS[pivot]!.filter(
+        (cell) =>
+          cell !== a &&
+          cell !== b &&
+          PEERS[a]!.includes(cell) &&
+          PEERS[b]!.includes(cell) &&
+          isEmpty(g, cell) &&
+          hasDigit(g.cands[cell]!, z),
+      ).map((cell) => ({ cell, digit: z }));
+      const found = step('xyzWing', [], eliminations);
+      if (found) return found;
+    }
+  }
+  return null;
+};
+
+/**
+ * Simple colouring: for one digit, cells linked by "only two places in a unit"
+ * alternate between true and false. Two cells of the same colour in one unit
+ * make that colour false (wrap); a cell seeing both colours cannot hold the
+ * digit (trap).
+ */
+const simpleColoring: Finder = (g) => {
+  for (const digit of DIGITS) {
+    const links = new Map<number, number[]>();
+    for (const unit of UNITS) {
+      const cells = cellsWith(g, unit, digit);
+      if (cells.length !== 2) continue;
+      const [a, b] = cells as [number, number];
+      links.set(a, [...(links.get(a) ?? []), b]);
+      links.set(b, [...(links.get(b) ?? []), a]);
+    }
+    const colour = new Map<number, 0 | 1>();
+    for (const start of links.keys()) {
+      if (colour.has(start)) continue;
+      // Colour one chain with a breadth-first walk.
+      const chain: number[] = [start];
+      colour.set(start, 0);
+      for (let i = 0; i < chain.length; i++) {
+        const cell = chain[i]!;
+        for (const next of links.get(cell)!) {
+          if (colour.has(next)) continue;
+          colour.set(next, colour.get(cell) === 0 ? 1 : 0);
+          chain.push(next);
+        }
+      }
+      const groups = [0, 1].map((c) => chain.filter((cell) => colour.get(cell) === c));
+
+      for (const group of groups) {
+        const clash = group.some((a) => group.some((b) => a !== b && PEERS[a]!.includes(b)));
+        const found =
+          clash &&
+          step(
+            'simpleColoring',
+            [],
+            group.map((cell) => ({ cell, digit })),
+          );
+        if (found) return found;
+      }
+      const eliminations = [];
+      for (let cell = 0; cell < CELL_COUNT; cell++) {
+        if (!isEmpty(g, cell) || !hasDigit(g.cands[cell]!, digit) || colour.has(cell)) continue;
+        const sees = (group: number[]) => group.some((c) => PEERS[cell]!.includes(c));
+        if (sees(groups[0]!) && sees(groups[1]!)) eliminations.push({ cell, digit });
+      }
+      const found = step('simpleColoring', [], eliminations);
+      if (found) return found;
+    }
+  }
+  return null;
+};
+
 /** Ordered from easiest to hardest; the solver always applies the first that makes progress. */
 export const TECHNIQUES: readonly [Technique, Finder][] = [
   ['nakedSingle', nakedSingle],
@@ -256,4 +349,6 @@ export const TECHNIQUES: readonly [Technique, Finder][] = [
   ['xWing', fish(2, 'xWing')],
   ['swordfish', fish(3, 'swordfish')],
   ['xyWing', xyWing],
+  ['xyzWing', xyzWing],
+  ['simpleColoring', simpleColoring],
 ];
