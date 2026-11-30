@@ -36,6 +36,45 @@ export const PEERS: readonly (readonly number[])[] = Array.from(
   },
 );
 
+/** Classic Sudoku, or diagonal (X-Sudoku): both main diagonals also hold 1–9 once (D-019). */
+export const VARIANTS = ['classic', 'diagonal'] as const;
+export type Variant = (typeof VARIANTS)[number];
+
+/** Main diagonal (top-left to bottom-right), then the anti-diagonal. */
+export const DIAGONALS: readonly (readonly number[])[] = [
+  range9.map((i) => i * 9 + i),
+  range9.map((i) => i * 9 + (8 - i)),
+];
+
+/** Which cells must differ: the units of a variant and the peers of each cell. */
+export interface Geometry {
+  variant: Variant;
+  units: readonly (readonly number[])[];
+  peers: readonly (readonly number[])[];
+}
+
+const diagonalUnits = [...UNITS, ...DIAGONALS];
+
+export const GEOMETRY: Readonly<Record<Variant, Geometry>> = {
+  // Exactly the classic constants, so classic puzzles never change.
+  classic: { variant: 'classic', units: UNITS, peers: PEERS },
+  diagonal: {
+    variant: 'diagonal',
+    units: diagonalUnits,
+    peers: Array.from({ length: CELL_COUNT }, (_, cell) => {
+      const extra = DIAGONALS.filter((d) => d.includes(cell)).flat();
+      return [...new Set([...PEERS[cell]!, ...extra])].filter((c) => c !== cell);
+    }),
+  },
+};
+
+export const isVariant = (value: unknown): value is Variant =>
+  typeof value === 'string' && (VARIANTS as readonly string[]).includes(value);
+
+/** The geometry of a puzzle (no variant means classic). */
+export const geometryOf = (puzzle: { variant?: Variant }): Geometry =>
+  GEOMETRY[puzzle.variant ?? 'classic'];
+
 export const isDigit = (n: number): n is Digit => Number.isInteger(n) && n >= 1 && n <= 9;
 
 export const digitBit = (d: number): number => 1 << d;

@@ -3,7 +3,7 @@
  * string of givens (0 or . for empty). They must have exactly one solution;
  * difficulty is graded like generated puzzles.
  */
-import { CELL_COUNT, PEERS } from './board';
+import { CELL_COUNT, GEOMETRY, isVariant, type Variant } from './board';
 import { DIFFICULTIES, LEVELS, type Difficulty } from './difficulty';
 import { GENERATOR_VERSION, type Puzzle } from './generator';
 import { countSolutions, solve } from './solver/bruteforce';
@@ -29,18 +29,24 @@ export function readGivens(text: string): number[] | null {
 }
 
 /** Validates givens and builds a playable puzzle with its solution and graded difficulty. */
-export function customPuzzle(givens: readonly number[]): CustomPuzzleResult {
+export function customPuzzle(
+  givens: readonly number[],
+  variant: Variant = 'classic',
+): CustomPuzzleResult {
   if (givens.length !== CELL_COUNT || givens.every((v) => v !== 0)) {
     return { ok: false, error: 'format' };
   }
-  const clash = givens.some((v, cell) => v !== 0 && PEERS[cell]!.some((p) => givens[p] === v));
+  const geometry = GEOMETRY[variant];
+  const clash = givens.some(
+    (v, cell) => v !== 0 && geometry.peers[cell]!.some((p) => givens[p] === v),
+  );
   if (clash) return { ok: false, error: 'conflict' };
 
-  const solutions = countSolutions(givens, 2);
+  const solutions = countSolutions(givens, 2, variant);
   if (solutions === 0) return { ok: false, error: 'noSolution' };
   if (solutions > 1) return { ok: false, error: 'multipleSolutions' };
 
-  const graded = grade(givens);
+  const graded = grade(givens, geometry);
   // Puzzles beyond the implemented techniques count as the hardest level.
   const difficulty: Difficulty = graded.solved
     ? (DIFFICULTIES.find((d) => LEVELS[d].tier >= graded.maxTier) ?? 'extreme')
@@ -49,11 +55,12 @@ export function customPuzzle(givens: readonly number[]): CustomPuzzleResult {
     ok: true,
     puzzle: {
       givens: [...givens],
-      solution: solve(givens)!,
+      solution: solve(givens, undefined, variant)!,
       difficulty,
       seed: `custom:${givens.join('')}`,
       generatorVersion: GENERATOR_VERSION,
       steps: graded.steps,
+      ...(variant === 'classic' ? {} : { variant }),
     },
   };
 }
@@ -67,11 +74,26 @@ const MAX_TIME_SECONDS = 359_999;
  * Share link for a puzzle's givens (digits only: trailing dots get cut by some
  * linkifiers), optionally with a time to beat in milliseconds.
  */
-export function shareLink(givens: readonly number[], base: string, timeMs?: number): string {
-  const link = `${base}#${SHARE_KEY}=${givens.join('')}`;
+export function shareLink(
+  givens: readonly number[],
+  base: string,
+  timeMs?: number,
+  variant: Variant = 'classic',
+): string {
+  const puzzle = `${base}#${SHARE_KEY}=${givens.join('')}`;
+  const link = variant === 'classic' ? puzzle : `${puzzle}&${VARIANT_KEY}=${variant}`;
   if (timeMs === undefined) return link;
   const seconds = Math.min(Math.max(1, Math.round(timeMs / 1000)), MAX_TIME_SECONDS);
   return `${link}&${TIME_KEY}=${seconds}`;
+}
+
+/** URL hash key for a non-classic variant: `&variant=diagonal` (D-019). */
+export const VARIANT_KEY = 'variant';
+
+/** The variant in a share link or pasted text; classic when absent or unknown. */
+export function readVariant(text: string): Variant {
+  const value = new RegExp(`[#&]${VARIANT_KEY}=([a-z]+)`).exec(text)?.[1];
+  return isVariant(value) ? value : 'classic';
 }
 
 /** The time to beat in a share link, in milliseconds; null when absent or invalid. */

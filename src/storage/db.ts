@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { Variant } from '../domain/board';
 import type { Difficulty } from '../domain/difficulty';
 import type { GameState, ValidationMode } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
@@ -48,6 +49,8 @@ export interface Settings {
   hintStyle: HintStyle;
   /** Shows the Colour action (colour marks for following chains). */
   cellColors: boolean;
+  /** Variant of new games and entered puzzles (D-019). */
+  variant: Variant;
   /** Master sound switch; the three sound options below only apply while it is on. */
   sound: boolean;
   soundInput: boolean;
@@ -79,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   inputMode: 'cell',
   hintStyle: 'direct',
   cellColors: false,
+  variant: 'classic',
   sound: false,
   soundInput: true,
   soundError: true,

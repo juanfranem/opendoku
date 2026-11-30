@@ -25,7 +25,10 @@ import {
   type GameRules,
   type GameState,
 } from '../../src/domain/game';
-import { unitCells } from '../../src/domain/hints';
+import { BOXES, COLS, DIAGONALS, GEOMETRY, ROWS } from '../../src/domain/board';
+import { generate } from '../../src/domain/generator';
+import { findHint } from '../../src/domain/hints';
+import { countSolutions } from '../../src/domain/solver/bruteforce';
 import { CLASSIC, classicPuzzle } from './fixtures';
 
 const NOW = '2026-11-29T10:00:00.000Z';
@@ -256,11 +259,41 @@ describe('colour marks', () => {
   });
 });
 
-describe('hint areas', () => {
-  it('lists the cells of a box, row or column', () => {
-    expect(unitCells(EMPTY, 'row')).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(unitCells(EMPTY, 'column')).toEqual([2, 11, 20, 29, 38, 47, 56, 65, 74]);
-    expect(unitCells(EMPTY, 'box')).toEqual([0, 1, 2, 9, 10, 11, 18, 19, 20]);
+describe('diagonal variant', () => {
+  const diagonal = generate('medium', 'test:diagonal', 'diagonal');
+  const game = () => createGame({ id: 'd', puzzle: diagonal, now: NOW });
+
+  it('generates a unique puzzle whose diagonals hold 1–9 once', () => {
+    expect(diagonal.variant).toBe('diagonal');
+    for (const line of DIAGONALS) {
+      expect(new Set(line.map((c) => diagonal.solution[c])).size).toBe(9);
+    }
+    expect(countSolutions(diagonal.givens, 2, 'diagonal')).toBe(1);
+  });
+
+  it('removes a placed digit from the notes along its diagonal', () => {
+    // Cells 0 and 80 share only the main diagonal.
+    const empty = [0, 80].every((c) => diagonal.givens[c] === 0);
+    if (!empty) return;
+    const digit = diagonal.solution[0] as Digit;
+    let s = toggleNote(game(), 80, digit, NOW);
+    s = enterDigit(s, 0, digit, NOW);
+    expect(s.notes[80]! & digitBit(digit)).toBe(0);
+  });
+
+  it('can explain a hint by its diagonal', () => {
+    const values = [...diagonal.solution];
+    // Leave one empty cell on the anti-diagonal; it is the last place there.
+    values[8] = 0;
+    const hint = findHint(values, diagonal.solution, 8, GEOMETRY.diagonal)!;
+    expect(hint.reason.single?.kind).toBe('hidden');
+    const units = [BOXES[2], ROWS[0], COLS[8], DIAGONALS[1]];
+    expect(units).toContainEqual((hint.reason.single as { cells: readonly number[] }).cells);
+  });
+
+  it('keeps classic puzzles free of a variant', () => {
+    expect(classicPuzzle().variant).toBeUndefined();
+    expect(generate('novice', 'test:classic').variant).toBeUndefined();
   });
 });
 

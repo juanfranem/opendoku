@@ -103,7 +103,12 @@
 
   async function sharePuzzle(): Promise<void> {
     if (!game) return;
-    const url = puzzleLink(game.puzzle.givens, location.origin + location.pathname);
+    const url = puzzleLink(
+      game.puzzle.givens,
+      location.origin + location.pathname,
+      undefined,
+      game.puzzle.variant,
+    );
     const outcome = await shareLink(url, t('share.puzzleText'));
     if (outcome === 'copied') showToast(t('share.linkCopied'));
     else if (outcome === 'failed') showToast(t('share.failed'));
@@ -178,7 +183,9 @@
   <main class="game">
     <div class="header">
       <ScreenHeader
-        title={t(`difficulty.${game.puzzle.difficulty}`)}
+        title={game.puzzle.variant
+          ? `${t(`difficulty.${game.puzzle.difficulty}`)} · ${t(`variant.${game.puzzle.variant}`)}`
+          : t(`difficulty.${game.puzzle.difficulty}`)}
         onback={() => navigate('home', { replace: true })}
       >
         {#snippet actions()}

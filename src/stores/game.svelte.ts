@@ -3,7 +3,7 @@
  * The domain decides what a move does; this module decides when to save,
  * when time runs and what happens when a game ends.
  */
-import { bitCount, colOf, rowOf, type Digit } from '../domain/board';
+import { bitCount, colOf, rowOf, type Digit, type Variant } from '../domain/board';
 import { dailyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
@@ -31,7 +31,7 @@ import {
 } from '../domain/game';
 import { newlyUnlocked, type AchievementId } from '../domain/achievements';
 import type { Puzzle } from '../domain/generator';
-import { unitCells, type HintReason } from '../domain/hints';
+import type { HintReason } from '../domain/hints';
 import { t, tCount } from '../i18n/index.svelte';
 import { navigate } from '../router.svelte';
 import type { GameRecord } from '../storage/db';
@@ -58,6 +58,7 @@ export interface GameResult {
   achievements: AchievementId[];
   /** The puzzle, for "Challenge a friend". */
   givens: number[];
+  variant: Variant;
 }
 
 interface Session {
@@ -172,7 +173,7 @@ export function suspend(): void {
 
 /** Starts a random game of the given difficulty. */
 export function startNewGame(difficulty: Difficulty): Promise<void> {
-  return begin(() => takePuzzle(difficulty), { kind: 'random' });
+  return begin(() => takePuzzle(difficulty, settings.variant), { kind: 'random' });
 }
 
 /** Starts the daily challenge for a date (YYYY-MM-DD); `practice` replays a past day off the record. */
@@ -271,6 +272,7 @@ async function finish(game: GameState): Promise<void> {
     personalBest: record.result === 'won' && record.elapsedMs < bestBefore,
     achievements: newlyUnlocked(previous, record),
     givens: [...game.puzzle.givens],
+    variant: game.puzzle.variant ?? 'classic',
   };
   session.game = null;
   session.paused = false;
@@ -393,8 +395,7 @@ export function hint(): void {
     showToast(hintStepText(progress.plan, step), 8000);
     if (step === 'area') {
       const { single } = progress.plan.reason;
-      session.hintArea =
-        single?.kind === 'hidden' ? unitCells(progress.plan.cell, single.unit) : null;
+      session.hintArea = single?.kind === 'hidden' ? single.cells : null;
     } else {
       session.hintArea = null;
       session.selected = progress.plan.cell;

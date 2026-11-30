@@ -6,9 +6,7 @@ import {
   BOXES,
   CELL_COUNT,
   COLS,
-  PEERS,
   ROWS,
-  UNITS,
   bitCount,
   boxOf,
   colOf,
@@ -106,7 +104,7 @@ const nakedSingle: Finder = (g) => {
 };
 
 const hiddenSingle: Finder = (g) => {
-  for (const unit of UNITS) {
+  for (const unit of g.geometry.units) {
     for (const digit of DIGITS) {
       const cells = cellsWith(g, unit, digit);
       if (cells.length === 1)
@@ -153,7 +151,7 @@ const lockedCandidates: Finder = (g) => {
 
 function nakedSubset(size: number, technique: Technique): Finder {
   return (g) => {
-    for (const unit of UNITS) {
+    for (const unit of g.geometry.units) {
       const pool = unit.filter((cell) => {
         const n = bitCount(g.cands[cell]!);
         return isEmpty(g, cell) && n >= 2 && n <= size;
@@ -174,7 +172,7 @@ function nakedSubset(size: number, technique: Technique): Finder {
 
 function hiddenSubset(size: number, technique: Technique): Finder {
   return (g) => {
-    for (const unit of UNITS) {
+    for (const unit of g.geometry.units) {
       const pool = DIGITS.filter((d) => {
         const n = cellsWith(g, unit, d).length;
         return n >= 2 && n <= size;
@@ -228,7 +226,7 @@ const xyWing: Finder = (g) => {
   for (let pivot = 0; pivot < CELL_COUNT; pivot++) {
     if (!bivalue(pivot)) continue;
     const pivotMask = g.cands[pivot]!;
-    const wings = PEERS[pivot]!.filter(
+    const wings = g.geometry.peers[pivot]!.filter(
       (cell) => bivalue(cell) && bitCount(g.cands[cell]! & pivotMask) === 1,
     );
     for (const [a, b] of combinations(wings, 2) as Iterable<[number, number]>) {
@@ -239,11 +237,11 @@ const xyWing: Finder = (g) => {
       // Wings must use different pivot digits and share the same third digit z.
       if (zA !== zB || (maskA & pivotMask) === (maskB & pivotMask)) continue;
       const z = digitsOf(zA)[0]!;
-      const eliminations = PEERS[a]!.filter(
+      const eliminations = g.geometry.peers[a]!.filter(
         (cell) =>
           cell !== pivot &&
           cell !== b &&
-          PEERS[b]!.includes(cell) &&
+          g.geometry.peers[b]!.includes(cell) &&
           isEmpty(g, cell) &&
           hasDigit(g.cands[cell]!, z),
       ).map((cell) => ({ cell, digit: z }));
@@ -263,7 +261,7 @@ const xyzWing: Finder = (g) => {
   for (let pivot = 0; pivot < CELL_COUNT; pivot++) {
     const pivotMask = g.cands[pivot]!;
     if (!isEmpty(g, pivot) || bitCount(pivotMask) !== 3) continue;
-    const wings = PEERS[pivot]!.filter((cell) => {
+    const wings = g.geometry.peers[pivot]!.filter((cell) => {
       const mask = g.cands[cell]!;
       return isEmpty(g, cell) && bitCount(mask) === 2 && (mask & ~pivotMask) === 0;
     });
@@ -271,12 +269,12 @@ const xyzWing: Finder = (g) => {
       const shared = g.cands[a]! & g.cands[b]!;
       if (g.cands[a] === g.cands[b] || bitCount(shared) !== 1) continue;
       const z = digitsOf(shared)[0]!;
-      const eliminations = PEERS[pivot]!.filter(
+      const eliminations = g.geometry.peers[pivot]!.filter(
         (cell) =>
           cell !== a &&
           cell !== b &&
-          PEERS[a]!.includes(cell) &&
-          PEERS[b]!.includes(cell) &&
+          g.geometry.peers[a]!.includes(cell) &&
+          g.geometry.peers[b]!.includes(cell) &&
           isEmpty(g, cell) &&
           hasDigit(g.cands[cell]!, z),
       ).map((cell) => ({ cell, digit: z }));
@@ -296,7 +294,7 @@ const xyzWing: Finder = (g) => {
 const simpleColoring: Finder = (g) => {
   for (const digit of DIGITS) {
     const links = new Map<number, number[]>();
-    for (const unit of UNITS) {
+    for (const unit of g.geometry.units) {
       const cells = cellsWith(g, unit, digit);
       if (cells.length !== 2) continue;
       const [a, b] = cells as [number, number];
@@ -320,7 +318,9 @@ const simpleColoring: Finder = (g) => {
       const groups = [0, 1].map((c) => chain.filter((cell) => colour.get(cell) === c));
 
       for (const group of groups) {
-        const clash = group.some((a) => group.some((b) => a !== b && PEERS[a]!.includes(b)));
+        const clash = group.some((a) =>
+          group.some((b) => a !== b && g.geometry.peers[a]!.includes(b)),
+        );
         const found =
           clash &&
           step(
@@ -334,7 +334,7 @@ const simpleColoring: Finder = (g) => {
       const eliminations = [];
       for (let cell = 0; cell < CELL_COUNT; cell++) {
         if (!isEmpty(g, cell) || !hasDigit(g.cands[cell]!, digit) || colour.has(cell)) continue;
-        const sees = (group: number[]) => group.some((c) => PEERS[cell]!.includes(c));
+        const sees = (group: number[]) => group.some((c) => g.geometry.peers[cell]!.includes(c));
         if (sees(groups[0]!) && sees(groups[1]!)) eliminations.push({ cell, digit });
       }
       const found = step('simpleColoring', [], eliminations, chain);

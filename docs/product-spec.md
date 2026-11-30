@@ -96,6 +96,13 @@ One card per level, each with icon, name, short description and selected state. 
 | Expert             | For the most skilled      | + Swordfish, XY-Wing                          |
 | Extreme [P4, done] | Needs chains of reasoning | + XYZ-Wing, simple colouring                  |
 
+**Variant** [P5, done]: above the cards, a choice between **Classic** (default) and **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
+
+- Diagonal games show the diagonal cells with a light tint and the header says "Expert · Diagonal". Highlights, notes removal, auto-fill, check notes and hints all treat each diagonal as one more unit (hints can say "only place in this diagonal").
+- Diagonal puzzles are graded with the same techniques and levels; they are not pre-generated, so starting one may take a moment on slow devices.
+- Share links carry `&variant=diagonal`. Daily challenges and the Learn techniques examples stay classic. Statistics and achievements count every variant together.
+- 6 × 6 for children needs a different board size throughout the app and is planned separately (roadmap).
+
 Difficulty is defined by the techniques needed to solve the puzzle without guessing, not only by the number of empty cells. Exact grading rules are in [architecture.md](architecture.md#puzzle-generation).
 
 If starting a new game would discard an unfinished one, ask for confirmation.

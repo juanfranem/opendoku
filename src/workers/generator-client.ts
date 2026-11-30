@@ -1,3 +1,4 @@
+import type { Variant } from '../domain/board';
 import type { Difficulty } from '../domain/difficulty';
 import type { Puzzle } from '../domain/generator';
 import type { GenerateRequest, GenerateResponse } from './protocol';
@@ -32,11 +33,15 @@ function getWorker(): Worker {
 }
 
 /** Generates a puzzle off the main thread. Requests are processed in order. */
-export function generateInWorker(difficulty: Difficulty, seed: string): Promise<Puzzle> {
+export function generateInWorker(
+  difficulty: Difficulty,
+  seed: string,
+  variant: Variant = 'classic',
+): Promise<Puzzle> {
   return new Promise((resolve, reject) => {
     const id = nextId++;
     pending.set(id, { resolve, reject });
-    const request: GenerateRequest = { id, difficulty, seed };
+    const request: GenerateRequest = { id, difficulty, seed, variant };
     getWorker().postMessage(request);
   });
 }

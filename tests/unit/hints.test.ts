@@ -14,10 +14,11 @@ function fits(values: readonly number[], cell: number, digit: number): boolean {
 function expectTrue(values: readonly number[], cell: number, digit: number, reason: HintReason) {
   const { single } = reason;
   if (single?.kind === 'hidden') {
-    const unit = { box: BOXES[boxOf(cell)], row: ROWS[rowOf(cell)], column: COLS[colOf(cell)] }[
-      single.unit
-    ]!;
-    expect(unit.filter((c) => fits(values, c, digit))).toEqual([cell]);
+    // Classic puzzles only here: the unit must be the cell's own box, row or column.
+    const own = { box: BOXES[boxOf(cell)], row: ROWS[rowOf(cell)], column: COLS[colOf(cell)] };
+    expect(single.unit).not.toBe('diagonal');
+    expect(single.cells).toEqual(own[single.unit as keyof typeof own]);
+    expect(single.cells.filter((c) => fits(values, c, digit))).toEqual([cell]);
   } else if (single?.kind === 'naked') {
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => fits(values, cell, d))).toEqual([digit]);
   }
@@ -65,7 +66,7 @@ describe('explained hints', () => {
     const values = [...CLASSIC.solution];
     values[40] = 0;
     expect(findHint(values, CLASSIC.solution, 40)!.reason).toEqual({
-      single: { kind: 'hidden', unit: 'box' },
+      single: { kind: 'hidden', unit: 'box', cells: BOXES[4] },
       after: null,
     });
     // Any reason given for a chosen cell must hold on the current board.

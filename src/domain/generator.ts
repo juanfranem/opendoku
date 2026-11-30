@@ -1,4 +1,4 @@
-import { CELL_COUNT } from './board';
+import { CELL_COUNT, GEOMETRY, type Geometry, type Variant } from './board';
 import { LEVELS, type Difficulty } from './difficulty';
 import { createRng, type Rng } from './random';
 import { solve } from './solver/bruteforce';
@@ -20,6 +20,8 @@ export interface Puzzle {
   generatorVersion: number;
   /** Logical steps needed to solve; higher is longer within the same level. */
   steps: number;
+  /** Absent for classic puzzles (D-019). */
+  variant?: Variant;
 }
 
 interface Candidate {
@@ -34,16 +36,22 @@ interface Candidate {
  * in symmetric pairs first for a pleasant look; if that does not reach the
  * target tier, single clues are removed too.
  */
-function dig(solution: number[], maxTier: number, minGivens: number, rng: Rng): Candidate {
+function dig(
+  solution: number[],
+  maxTier: number,
+  minGivens: number,
+  rng: Rng,
+  geometry: Geometry,
+): Candidate {
   const givens = [...solution];
   let count = CELL_COUNT;
-  let current = grade(givens);
+  let current = grade(givens, geometry);
 
   const tryRemove = (cells: readonly number[]): void => {
     if (count - cells.length < minGivens || cells.some((c) => givens[c] === 0)) return;
     const saved = cells.map((c) => givens[c]!);
     for (const c of cells) givens[c] = 0;
-    const result = grade(givens);
+    const result = grade(givens, geometry);
     if (result.solved && result.maxTier <= maxTier) {
       count -= cells.length;
       current = result;
@@ -66,16 +74,24 @@ function dig(solution: number[], maxTier: number, minGivens: number, rng: Rng): 
  * Generates a puzzle whose hardest required technique matches the difficulty.
  * Deterministic: the same seed and difficulty always give the same puzzle.
  */
-export function generate(difficulty: Difficulty, seed: string): Puzzle {
+export function generate(
+  difficulty: Difficulty,
+  seed: string,
+  variant: Variant = 'classic',
+): Puzzle {
   const { tier, minGivens } = LEVELS[difficulty];
+  const geometry = GEOMETRY[variant];
+  // Classic puzzles carry no variant, so they stay exactly as before.
+  const extra = variant === 'classic' ? {} : { variant };
   let closest: (Candidate & { solution: number[] }) | null = null;
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const rng = createRng(`${seed}#${attempt}`);
-    const solution = solve(new Array<number>(CELL_COUNT).fill(0), rng)!;
-    const candidate = dig(solution, tier, minGivens, rng);
+    const solution = solve(new Array<number>(CELL_COUNT).fill(0), rng, variant)!;
+    const candidate = dig(solution, tier, minGivens, rng, geometry);
     if (candidate.maxTier === tier) {
-      return { ...candidate, solution, difficulty, seed, generatorVersion: GENERATOR_VERSION };
+      const generatorVersion = GENERATOR_VERSION;
+      return { ...candidate, solution, difficulty, seed, generatorVersion, ...extra };
     }
     if (!closest || candidate.maxTier > closest.maxTier) closest = { ...candidate, solution };
   }
@@ -88,5 +104,6 @@ export function generate(difficulty: Difficulty, seed: string): Puzzle {
     difficulty,
     seed,
     generatorVersion: GENERATOR_VERSION,
+    ...extra,
   };
 }

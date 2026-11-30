@@ -1,3 +1,4 @@
+import type { Variant } from '../domain/board';
 import { DIFFICULTIES, type Difficulty } from '../domain/difficulty';
 import type { Puzzle } from '../domain/generator';
 import { cachePuzzle, hasCachedPuzzle, takeCachedPuzzle } from '../storage/repositories';
@@ -21,8 +22,15 @@ async function refill(difficulty: Difficulty): Promise<void> {
   }
 }
 
-/** Returns a puzzle instantly when one was pre-generated, otherwise generates it now. */
-export async function takePuzzle(difficulty: Difficulty): Promise<Puzzle> {
+/**
+ * Returns a puzzle instantly when one was pre-generated, otherwise generates it
+ * now. Only classic puzzles are pre-generated.
+ */
+export async function takePuzzle(
+  difficulty: Difficulty,
+  variant: Variant = 'classic',
+): Promise<Puzzle> {
+  if (variant !== 'classic') return generateInWorker(difficulty, randomSeed(), variant);
   const cached = await takeCachedPuzzle(difficulty);
   const puzzle = cached ?? (await generateInWorker(difficulty, randomSeed()));
   void refill(difficulty);

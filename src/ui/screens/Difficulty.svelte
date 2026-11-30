@@ -1,16 +1,21 @@
 <script lang="ts">
   import { ChevronRight, CircleAlert, ClipboardPaste } from '@lucide/svelte';
+  import { VARIANTS } from '../../domain/board';
   import {
+    VARIANT_KEY,
     customPuzzle,
     readGivens,
     readTargetTime,
+    readVariant,
     type CustomPuzzleError,
   } from '../../domain/custom';
   import { DIFFICULTIES, LEVELS, type Difficulty } from '../../domain/difficulty';
   import { t } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import { session, startCustomGame, startNewGame } from '../../stores/game.svelte';
+  import { settings, updateSettings } from '../../stores/settings.svelte';
   import Button from '../components/Button.svelte';
+  import ChoiceGroup from '../components/ChoiceGroup.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
 
@@ -28,7 +33,11 @@
   function playEntered(event: SubmitEvent): void {
     event.preventDefault();
     const givens = readGivens(text);
-    const result = givens ? customPuzzle(givens) : ({ ok: false, error: 'format' } as const);
+    // A pasted link says its own variant; plain digits follow the chosen one.
+    const variant = text.includes(`${VARIANT_KEY}=`) ? readVariant(text) : settings.variant;
+    const result = givens
+      ? customPuzzle(givens, variant)
+      : ({ ok: false, error: 'format' } as const);
     if (!result.ok) {
       error = result.error;
       return;
@@ -53,6 +62,14 @@
 
 <main class="screen">
   <ScreenHeader title={t('difficulty.title')} onback={() => goBack()} />
+
+  <ChoiceGroup
+    legend={t('variant.title')}
+    description={t(`variant.${settings.variant}.description`)}
+    value={settings.variant}
+    options={VARIANTS.map((v) => ({ value: v, label: t(`variant.${v}`) }))}
+    onchange={(variant) => void updateSettings({ variant })}
+  />
 
   <ul class="levels" aria-busy={session.loading}>
     {#each DIFFICULTIES as difficulty (difficulty)}

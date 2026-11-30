@@ -1,6 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { SHARE_KEY, customPuzzle, readGivens, readTargetTime } from './domain/custom';
+  import {
+    SHARE_KEY,
+    customPuzzle,
+    readGivens,
+    readTargetTime,
+    readVariant,
+  } from './domain/custom';
   import { formatDuration } from './ui/format';
   import type { Puzzle } from './domain/generator';
   import { t } from './i18n/index.svelte';
@@ -37,7 +43,7 @@
     const givens = readGivens(location.hash);
     sharedTarget = readTargetTime(location.hash);
     history.replaceState(history.state, '', location.pathname + location.search);
-    const result = givens ? customPuzzle(givens) : null;
+    const result = givens ? customPuzzle(givens, readVariant(location.hash)) : null;
     if (result?.ok) shared = result.puzzle;
     else showToast(t('shared.invalid'));
   }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { customPuzzle, readGivens, readTargetTime, shareLink } from '../../src/domain/custom';
+import {
+  customPuzzle,
+  readGivens,
+  readTargetTime,
+  readVariant,
+  shareLink,
+} from '../../src/domain/custom';
 import { generate } from '../../src/domain/generator';
 import { CLASSIC } from './fixtures';
 
@@ -28,6 +34,28 @@ describe('beat my time links', () => {
     expect(readTargetTime(`${puzzle}&time=12x`)).toBeNull();
     expect(readTargetTime(`${puzzle}&time=-5`)).toBeNull();
     expect(readTargetTime(`${puzzle}&time=359999`)).toBe(359_999_000);
+  });
+});
+
+describe('diagonal links and puzzles', () => {
+  it('carries a non-classic variant in the link, before the time', () => {
+    const link = shareLink(CLASSIC.givens, 'https://example.org/', 60_000, 'diagonal');
+    expect(link).toMatch(/&variant=diagonal&time=60$/);
+    expect(readVariant(link)).toBe('diagonal');
+    expect(readTargetTime(link)).toBe(60_000);
+    expect(readGivens(link)).toEqual(CLASSIC.givens);
+    expect(readVariant(shareLink(CLASSIC.givens, 'https://example.org/'))).toBe('classic');
+    expect(readVariant('#puzzle=1&variant=hexagon')).toBe('classic');
+  });
+
+  it('validates entered puzzles with the diagonal rules', () => {
+    // A classic grid whose solution breaks the diagonals is not a diagonal puzzle.
+    const result = customPuzzle(CLASSIC.givens, 'diagonal');
+    expect(result.ok).toBe(false);
+    const diagonal = generate('easy', 'test:diagonal-entry', 'diagonal');
+    const entered = customPuzzle(diagonal.givens, 'diagonal');
+    expect(entered.ok && entered.puzzle.variant).toBe('diagonal');
+    expect(entered.ok && entered.puzzle.solution).toEqual(diagonal.solution);
   });
 });
 

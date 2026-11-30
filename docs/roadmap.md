@@ -84,7 +84,8 @@ Gameplay
 - ☑ Cell colouring: mark cells with 2–3 colours to follow chains (useful for Extreme).
 - ☑ Learn techniques: a screen that explains each technique with an example generated on the device by the existing solver.
 - ☑ "Beat my time": the share-a-puzzle link can carry the sharer's time, still only in the URL hash (D-014).
-- ☐ Variants: diagonal (X-Sudoku) and 6 × 6 for children. Needs a more general board model and generator.
+- ☑ Variant: diagonal (X-Sudoku) (D-019).
+- ☐ Variant: 6 × 6 for children. Needs a different board size throughout the app (board, pad, layout, generator, backups).
 
 Usability
 

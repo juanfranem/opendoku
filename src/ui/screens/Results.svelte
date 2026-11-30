@@ -44,6 +44,7 @@
       result.givens,
       location.origin + location.pathname,
       result.record.elapsedMs,
+      result.variant,
     );
     const text = t('share.challengeText', { time: formatDuration(result.record.elapsedMs) });
     const outcome = await shareLink(url, text);

@@ -1,4 +1,4 @@
-import { CELL_COUNT } from '../board';
+import { CELL_COUNT, GEOMETRY, type Geometry } from '../board';
 import { createCandidateGrid, eliminateDigit, placeDigit, type CandidateGrid } from './candidates';
 import { TECHNIQUES, TECHNIQUE_TIER, type Step, type Technique } from './techniques';
 
@@ -27,8 +27,8 @@ export interface Grade {
 }
 
 /** Solves like a human, always using the easiest technique available, and reports what was needed. */
-export function grade(values: ArrayLike<number>): Grade {
-  const g = createCandidateGrid(values);
+export function grade(values: ArrayLike<number>, geometry: Geometry = GEOMETRY.classic): Grade {
+  const g = createCandidateGrid(values, geometry);
   const techniques: Partial<Record<Technique, number>> = {};
   let maxTier = 0;
   let steps = 0;

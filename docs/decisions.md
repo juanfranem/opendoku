@@ -123,3 +123,11 @@ The roadmap idea of an optional self-hosted sync service is dropped.
 - **Why:** like the puzzle itself, the time stays in the hash, so it never reaches the server and needs no backend. It is a friendly challenge between people who share links, not a ranking.
 - **Alternatives:** signed or checked times (impossible without a server, and editable on the device anyway); a leaderboard (needs a backend, contradicts D-001).
 - **Consequences:** anyone can edit the time in the link; this is accepted. Links without `time`, and links with a malformed one, still open the puzzle. The time to beat is stored in the game's source (`custom.target`), so it survives restarts, backups and records.
+
+## D-019 — Variants are a property of the puzzle; the rules come from one geometry
+
+A puzzle may carry `variant: 'diagonal'` (absent means classic). The solvers, the generator, the game rules and the board all take their units and peers from one geometry per variant instead of fixed constants.
+
+- **Why:** a diagonal Sudoku is the classic grid plus two units, so one shared description of "which cells see each other" keeps every rule (validation, notes removal, hints, techniques, uniqueness) consistent without a second code path.
+- **Alternatives:** a separate diagonal solver (duplicated logic that drifts); storing the variant in settings only (old games and shared links would lose it).
+- **Consequences:** classic geometry is exactly the previous constants, so classic puzzles and daily challenges are unchanged (checked by the puzzle snapshot test, GENERATOR_VERSION stays 1). Saved games, backups and share links without a variant are classic. 6 × 6 is a different board size, not just more units, and is left for a separate change.

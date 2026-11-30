@@ -3,7 +3,15 @@
  * (or the same object when the action does not apply), which keeps undo/redo,
  * persistence and tests simple.
  */
-import { ALL_DIGITS_MASK, CELL_COUNT, DIGITS, PEERS, digitBit, isDigit, type Digit } from './board';
+import {
+  ALL_DIGITS_MASK,
+  CELL_COUNT,
+  DIGITS,
+  digitBit,
+  geometryOf,
+  isDigit,
+  type Digit,
+} from './board';
 import type { Puzzle } from './generator';
 import { findHint, type Hint, type HintReason } from './hints';
 
@@ -199,7 +207,7 @@ export function checkNotes(state: GameState): NotesCheck {
   state.notes.forEach((notes, cell) => {
     if (notes === 0 || state.values[cell] !== 0) return;
     let used = 0;
-    for (const peer of PEERS[cell]!) used |= digitBit(state.values[peer]!);
+    for (const peer of geometryOf(state.puzzle).peers[cell]!) used |= digitBit(state.values[peer]!);
     impossible[cell] = notes & used;
     if ((notes & digitBit(state.puzzle.solution[cell]!)) === 0) missing.push(cell);
   });
@@ -234,7 +242,8 @@ function writeDigit(state: GameState, cell: number, digit: number, kind: Move['k
   const notes = [...state.notes];
   const touched = new Set([cell]);
   if (digit !== 0 && state.rules.autoRemoveNotes) {
-    for (const peer of PEERS[cell]!) if (notes[peer]! & digitBit(digit)) touched.add(peer);
+    for (const peer of geometryOf(state.puzzle).peers[cell]!)
+      if (notes[peer]! & digitBit(digit)) touched.add(peer);
   }
   const before = [...touched].map((c) => snapshot(values, notes, c));
   values[cell] = digit;
@@ -324,7 +333,7 @@ export function autoFillNotes(state: GameState, now: string): GameState {
   for (let cell = 0; cell < CELL_COUNT; cell++) {
     if (state.values[cell] !== 0) continue;
     let used = 0;
-    for (const peer of PEERS[cell]!) used |= digitBit(state.values[peer]!);
+    for (const peer of geometryOf(state.puzzle).peers[cell]!) used |= digitBit(state.values[peer]!);
     const candidates = ALL_DIGITS_MASK & ~used;
     if (candidates === notes[cell]) continue;
     before.push(snapshot(state.values, notes, cell));
@@ -370,7 +379,12 @@ export function planHint(state: GameState, selected: number | null): HintPlan | 
     selected !== null &&
     isEditable(state, selected) &&
     state.values[selected] !== state.puzzle.solution[selected];
-  const found = findHint(state.values, state.puzzle.solution, useSelected ? selected : null);
+  const found = findHint(
+    state.values,
+    state.puzzle.solution,
+    useSelected ? selected : null,
+    geometryOf(state.puzzle),
+  );
   if (!found) return null;
   // A selected cell already says where to look, and with no simple reason there is nothing to add.
   const { single } = found.reason;

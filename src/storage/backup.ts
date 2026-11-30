@@ -3,7 +3,7 @@
  * Imported files are untrusted: everything is validated and rebuilt field by
  * field before it can reach storage.
  */
-import { CELL_COUNT, ALL_DIGITS_MASK } from '../domain/board';
+import { CELL_COUNT, ALL_DIGITS_MASK, VARIANTS } from '../domain/board';
 import { isDifficulty } from '../domain/difficulty';
 import {
   COLOR_MARKS,
@@ -118,6 +118,7 @@ function readSettings(v: unknown): Settings {
     inputMode: oneOf(s.inputMode, INPUT_MODES),
     hintStyle: oneOf(s.hintStyle, HINT_STYLES),
     cellColors: bool(s.cellColors),
+    variant: oneOf(s.variant, VARIANTS),
     sound: bool(s.sound),
     soundInput: bool(s.soundInput),
     soundError: bool(s.soundError),
@@ -170,6 +171,10 @@ function readPuzzle(v: unknown): Puzzle {
     seed: str(p.seed),
     generatorVersion: int(p.generatorVersion, 1, 10_000),
     steps: int(p.steps, 0, 10_000),
+    // Puzzles without a variant are classic (D-019).
+    ...(p.variant === undefined || p.variant === 'classic'
+      ? {}
+      : { variant: oneOf(p.variant, VARIANTS) }),
   };
 }
 

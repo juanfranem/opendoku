@@ -25,6 +25,25 @@ test('changes theme and language from settings and remembers them', async ({ pag
   await page.getByText('Español').click();
   await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
 
+  // The screen updates at once; saving finishes a moment later. Reload only after it.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<unknown>((resolve) => {
+            const open = indexedDB.open('opendoku');
+            open.onsuccess = () => {
+              const get = open.result
+                .transaction('settings')
+                .objectStore('settings')
+                .get('settings');
+              get.onsuccess = () =>
+                resolve((get.result as { locale?: string } | undefined)?.locale);
+            };
+          }),
+      ),
+    )
+    .toBe('es');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Jugar' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

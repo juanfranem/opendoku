@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { BOXES, COLS, ROWS, boxOf, colOf, digitsOf, hasDigit, rowOf } from '../../domain/board';
+  import {
+    DIAGONALS,
+    ROWS,
+    colOf,
+    digitsOf,
+    geometryOf,
+    hasDigit,
+    rowOf,
+  } from '../../domain/board';
   import { isMistake, type GameState, type NotesCheck } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
 
@@ -43,7 +51,11 @@
   const peers = $derived(
     selected === null || !highlightPeers
       ? new Set<number>()
-      : new Set([...ROWS[rowOf(selected)]!, ...COLS[colOf(selected)]!, ...BOXES[boxOf(selected)]!]),
+      : new Set(geometryOf(game.puzzle).peers[selected]),
+  );
+  /** Diagonal cells of a diagonal puzzle, tinted so the extra rule is visible. */
+  const diagonalCells = $derived(
+    game.puzzle.variant === 'diagonal' ? new Set(DIAGONALS.flat()) : new Set<number>(),
   );
 
   // Keep keyboard focus on the selected cell while the board has focus.
@@ -69,6 +81,7 @@
       else if (game.hintCells.includes(cell)) parts.push(t('game.cell.hint'));
       else if (showMistakes && isMistake(game, cell)) parts.push(t('game.cell.wrong'));
     }
+    if (diagonalCells.has(cell)) parts.push(t('game.cell.diagonal'));
     const mark = game.colors[cell];
     if (mark === 1) parts.push(t('game.cell.colorA'));
     else if (mark === 2) parts.push(t('game.cell.colorB'));
@@ -100,6 +113,7 @@
           class:wrong={showMistakes && isMistake(game, cell)}
           class:area={area?.includes(cell)}
           class:missing={notesCheck?.missing.includes(cell)}
+          class:diagonal={diagonalCells.has(cell)}
           class:mark-a={game.colors[cell] === 1}
           class:mark-b={game.colors[cell] === 2}
           onclick={() => onselect(cell)}
@@ -185,7 +199,11 @@
     border-bottom: 2px solid var(--color-border-strong);
   }
 
-  /* Precedence: selected > error > same number > peer > colour mark > normal. */
+  /* Precedence: selected > error > same number > peer > colour mark > diagonal > normal. */
+  .cell.diagonal {
+    background: var(--color-cell-diagonal);
+  }
+
   .cell.mark-a {
     background: var(--color-mark-a);
   }

@@ -182,7 +182,8 @@ test('checks notes from the pause menu until the next move', async ({ page }) =>
     new RegExp(`impossible notes ${repeated}, right number missing`),
   );
 
-  // The next move clears the marks.
+  // The next move clears the marks (tap the cell first: the pause menu may still be closing).
+  await cell(page, index).click();
   await page.keyboard.press(`Shift+${game.puzzle.solution[index]}`);
   await expect(cell(page, index)).not.toHaveAccessibleName(/impossible|missing/);
 });
@@ -211,4 +212,23 @@ test('marks cells with colours that survive a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Pause' }).click();
   await page.getByRole('button', { name: 'Clear colours' }).click();
   await expect(cell(page, index)).not.toHaveAccessibleName(/colour/);
+});
+
+test('plays a diagonal puzzle', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^(Play|New game)$/ }).click();
+  await page.getByText('Diagonal', { exact: true }).click();
+  await expect(page.getByText('The two main diagonals also hold 1–9 once each.')).toBeVisible();
+  await page.getByRole('button', { name: /^Novice/ }).click();
+  await expect(page.getByRole('heading', { name: 'Novice · Diagonal' })).toBeVisible({
+    timeout: 15_000,
+  });
+  const game = (await waitForSavedGame(page)) as Awaited<ReturnType<typeof waitForSavedGame>> & {
+    puzzle: { variant?: string };
+  };
+  expect(game.puzzle.variant).toBe('diagonal');
+  // 17 cells lie on a diagonal (the centre is on both).
+  await expect(page.locator('.cell.diagonal')).toHaveCount(17);
+  await expect(cell(page, 0)).toHaveAccessibleName(/on a diagonal/);
+  await expect(cell(page, 1)).not.toHaveAccessibleName(/on a diagonal/);
 });

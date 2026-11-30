@@ -89,6 +89,18 @@ describe('backup', () => {
     expect(parseBackup(bad('fast')).ok).toBe(false);
   });
 
+  it('keeps the variant of a diagonal game and of the settings', () => {
+    const data = sampleData();
+    data.settings = { ...data.settings, variant: 'diagonal' };
+    data.currentGame = {
+      ...data.currentGame!,
+      puzzle: { ...data.currentGame!.puzzle, variant: 'diagonal' },
+    };
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+    const bad = tamper((f) => (f.data.currentGame.puzzle.variant = 'hexagon'));
+    expect(parseBackup(bad).ok).toBe(false);
+  });
+
   it('rejects an unknown input mode', () => {
     expect(parseBackup(tamper((f) => (f.data.settings.inputMode = 'swipe'))).ok).toBe(false);
   });
