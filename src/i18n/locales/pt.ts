@@ -404,6 +404,9 @@ export const pt: Messages = {
   'settings.cellColors': 'Cores nas casas',
   'settings.cellColors.description':
     'Adiciona um botão Cor (e a tecla C) para marcar casas com duas cores e seguir cadeias.',
+  'settings.showTimer': 'Mostrar o cronómetro',
+  'settings.showTimer.description':
+    'Desative-o para jogar sem olhar para o relógio. O tempo continua a ser guardado nas suas estatísticas.',
   'settings.confirmErase': 'Confirmar antes de apagar',
   'settings.confirmHint': 'Confirmar antes de usar uma dica',
   'confirm.erase.title': 'Apagar esta casa?',

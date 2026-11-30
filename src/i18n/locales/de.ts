@@ -409,6 +409,9 @@ export const de: Messages = {
   'settings.cellColors': 'Feldfarben',
   'settings.cellColors.description':
     'Fügt eine Schaltfläche Farbe (und die Taste C) hinzu, um Felder mit zwei Farben zu markieren und Ketten zu folgen.',
+  'settings.showTimer': 'Stoppuhr anzeigen',
+  'settings.showTimer.description':
+    'Ausschalten, um ohne Blick auf die Uhr zu spielen. Die Zeit wird trotzdem in der Statistik gespeichert.',
   'settings.confirmErase': 'Vor dem Löschen fragen',
   'settings.confirmHint': 'Vor einem Tipp fragen',
   'confirm.erase.title': 'Dieses Feld löschen?',

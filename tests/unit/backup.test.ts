@@ -67,6 +67,8 @@ describe('backup', () => {
     expect(result.ok && result.data.settings.mistakeLimit).toBe(3);
     const older = parseBackup(tamper((f) => delete f.data.settings.inputMode));
     expect(older.ok && older.data.settings.inputMode).toBe('cell');
+    const noTimer = parseBackup(tamper((f) => delete f.data.settings.showTimer));
+    expect(noTimer.ok && noTimer.data.settings.showTimer).toBe(true);
   });
 
   it('keeps colour marks, defaults them for older games and rejects bad ones', () => {

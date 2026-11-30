@@ -118,6 +118,7 @@ function readSettings(v: unknown): Settings {
     inputMode: oneOf(s.inputMode, INPUT_MODES),
     hintStyle: oneOf(s.hintStyle, HINT_STYLES),
     cellColors: bool(s.cellColors),
+    showTimer: bool(s.showTimer),
     variant: oneOf(s.variant, VARIANTS),
     sound: bool(s.sound),
     soundInput: bool(s.soundInput),

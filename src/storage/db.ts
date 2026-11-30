@@ -49,6 +49,8 @@ export interface Settings {
   hintStyle: HintStyle;
   /** Shows the Colour action (colour marks for following chains). */
   cellColors: boolean;
+  /** Shows the elapsed time while playing; it is always measured and recorded. */
+  showTimer: boolean;
   /** Variant of new games and entered puzzles (D-019). */
   variant: Variant;
   /** Master sound switch; the three sound options below only apply while it is on. */
@@ -82,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   inputMode: 'cell',
   hintStyle: 'direct',
   cellColors: false,
+  showTimer: true,
   variant: 'classic',
   sound: false,
   soundInput: true,

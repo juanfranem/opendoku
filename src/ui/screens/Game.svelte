@@ -227,14 +227,16 @@
     </div>
 
     <div class="info">
-      <span class="stat">
-        <Timer size={18} aria-hidden="true" />
-        <span class="visually-hidden">{t('game.time')}</span>
-        <span class="time">{formatDuration(game.elapsedMs)}</span>
-        {#if target !== null}
-          <span class="target">{t('game.target', { time: formatDuration(target) })}</span>
-        {/if}
-      </span>
+      {#if settings.showTimer}
+        <span class="stat">
+          <Timer size={18} aria-hidden="true" />
+          <span class="visually-hidden">{t('game.time')}</span>
+          <span class="time">{formatDuration(game.elapsedMs)}</span>
+          {#if target !== null}
+            <span class="target">{t('game.target', { time: formatDuration(target) })}</span>
+          {/if}
+        </span>
+      {/if}
       <span class="stat progress">
         <progress max="1" value={ratio} aria-label={t('game.progress')}></progress>
         <span aria-hidden="true">{percent}</span>

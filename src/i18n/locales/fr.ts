@@ -407,6 +407,9 @@ export const fr: Messages = {
   'settings.cellColors': 'Couleurs des cases',
   'settings.cellColors.description':
     'Ajoute un bouton Couleur (et la touche C) pour marquer des cases de deux couleurs et suivre des chaînes.',
+  'settings.showTimer': 'Afficher le chronomètre',
+  'settings.showTimer.description':
+    'Désactivez-le pour jouer sans regarder l’horloge. Le temps reste enregistré dans vos statistiques.',
   'settings.confirmErase': 'Confirmer avant d’effacer',
   'settings.confirmHint': 'Confirmer avant d’utiliser un indice',
   'confirm.erase.title': 'Effacer cette case ?',

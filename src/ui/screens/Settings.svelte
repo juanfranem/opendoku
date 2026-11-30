@@ -199,6 +199,12 @@
         onchange={(cellColors) => void updateSettings({ cellColors })}
       />
       <Switch
+        label={t('settings.showTimer')}
+        description={t('settings.showTimer.description')}
+        checked={settings.showTimer}
+        onchange={(showTimer) => void updateSettings({ showTimer })}
+      />
+      <Switch
         label={t('settings.highlightPeers')}
         description={t('settings.highlightPeers.description')}
         checked={settings.highlightPeers}

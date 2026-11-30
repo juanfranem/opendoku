@@ -248,6 +248,9 @@ export const es: Messages = {
   'settings.cellColors': 'Colores en casillas',
   'settings.cellColors.description':
     'Añade un botón Color (y la tecla C) para marcar casillas con dos colores y seguir cadenas.',
+  'settings.showTimer': 'Mostrar el cronómetro',
+  'settings.showTimer.description':
+    'Desactívalo para jugar sin mirar el reloj. El tiempo se sigue guardando en tus estadísticas.',
   'settings.confirmErase': 'Confirmar antes de borrar',
   'settings.confirmHint': 'Confirmar antes de usar una pista',
   'settings.soundVibration': 'Sonido y vibración',

@@ -400,6 +400,9 @@ export const en = {
   'settings.cellColors': 'Cell colours',
   'settings.cellColors.description':
     'Adds a Colour button (and the C key) to mark cells with two colours and follow chains.',
+  'settings.showTimer': 'Show the timer',
+  'settings.showTimer.description':
+    'Turn it off to play without watching the clock. The time is still saved in your statistics.',
   'settings.confirmErase': 'Confirm before erasing',
   'settings.confirmHint': 'Confirm before using a hint',
   'confirm.erase.title': 'Erase this cell?',

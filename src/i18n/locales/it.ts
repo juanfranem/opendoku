@@ -406,6 +406,9 @@ export const it: Messages = {
   'settings.cellColors': 'Colori delle caselle',
   'settings.cellColors.description':
     'Aggiunge un pulsante Colore (e il tasto C) per segnare le caselle con due colori e seguire le catene.',
+  'settings.showTimer': 'Mostra il cronometro',
+  'settings.showTimer.description':
+    'Disattivalo per giocare senza guardare l’orologio. Il tempo viene comunque salvato nelle statistiche.',
   'settings.confirmErase': 'Conferma prima di cancellare',
   'settings.confirmHint': 'Conferma prima di usare un suggerimento',
   'confirm.erase.title': 'Cancellare questa casella?',

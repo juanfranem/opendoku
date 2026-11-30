@@ -188,6 +188,20 @@ test('checks notes from the pause menu until the next move', async ({ page }) =>
   await expect(cell(page, index)).not.toHaveAccessibleName(/impossible|missing/);
 });
 
+test('hides the timer while playing when the setting is off', async ({ page }) => {
+  await startGame(page);
+  const time = page.locator('.info .time');
+  await expect(time).toBeVisible();
+
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('switch', { name: 'Show the timer' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(time).toHaveCount(0);
+  await expect(page.getByRole('progressbar', { name: 'Progress' })).toBeVisible();
+});
+
 test('marks cells with colours that survive a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Settings' }).click();

@@ -303,6 +303,7 @@ When every cell is correct:
 
 - Runs only while the game is visible and not paused.
 - Pauses automatically when the tab/app goes to background and resumes on return (the pause overlay is shown so the board is not visible while time is stopped).
+- Hide the timer [P5, done]: with **Show the timer** off (§11.3), the time (and the "Time to beat" of a challenge) is not shown while playing. It is still measured and recorded, and the results screen and statistics show it as usual.
 
 ---
 
@@ -389,6 +390,7 @@ Done:
 - **Input order**: Cell first (default) · Number first (§6.2) [P5, done]. Applies immediately, also to the game in progress.
 - **Hints**: Show the number (default) · Step by step (§6.6) [P5, done]. Applies immediately, also to the game in progress.
 - **Cell colours** (off by default): shows the Colour action (§6.7) [P5, done]. Applies immediately; turning it off hides the action but keeps the marks.
+- **Show the timer** (on by default): off hides the time while playing (§7.4) [P5, done]. Applies immediately, also to the game in progress.
 
 Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 
