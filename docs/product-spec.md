@@ -305,15 +305,15 @@ Each option has a label and a short description. Changes apply immediately.
 
 ### 11.1 MVP settings
 
-| Section    | Option                        | Values                                |
-| ---------- | ----------------------------- | ------------------------------------- |
-| Appearance | Theme                         | Light · Dark · System (default)       |
-| Language   | Language                      | System (default) · English · Español  |
-| Game       | Mistake limit                 | Unlimited · 3 · 5 · None allowed      |
-| Data       | Export backup                 | Downloads a JSON file                 |
-| Data       | Import backup                 | Loads a JSON file (with confirmation) |
-| Data       | Delete saved game / all data  | With confirmation                     |
-| About      | Version, licence, source link | —                                     |
+| Section    | Option                        | Values                                                                           |
+| ---------- | ----------------------------- | -------------------------------------------------------------------------------- |
+| Appearance | Theme                         | Light · Dark · System (default)                                                  |
+| Language   | Language                      | System (default) · English · Español · Français · Português · Italiano · Deutsch |
+| Game       | Mistake limit                 | Unlimited · 3 · 5 · None allowed                                                 |
+| Data       | Export backup                 | Downloads a JSON file                                                            |
+| Data       | Import backup                 | Loads a JSON file (with confirmation)                                            |
+| Data       | Delete saved game / all data  | With confirmation                                                                |
+| About      | Version, licence, source link | —                                                                                |
 
 ### 11.2 Appearance [P2–P3]
 

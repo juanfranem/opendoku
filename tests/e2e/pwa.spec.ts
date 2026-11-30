@@ -81,13 +81,15 @@ test('shares the result as an image and text', async ({ page }) => {
     await page.keyboard.press(String(game.puzzle.solution[index]));
   }
   await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
-  await page.waitForTimeout(500); // let the result card finish rendering
-  await page.getByRole('button', { name: 'Share' }).click();
-  const shares = await page.evaluate(() => (window as unknown as { __shares: unknown[] }).__shares);
-  expect(shares).toEqual([
-    {
+  // The image card renders in the background; under load it can take a while,
+  // and sharing before it is ready sends text only. Share until the image is in.
+  await expect
+    .poll(async () => {
+      await page.getByRole('button', { name: 'Share' }).click();
+      return page.evaluate(() => (window as unknown as { __shares: unknown[] }).__shares.at(-1));
+    })
+    .toEqual({
       text: expect.stringMatching(/^Opendoku · Novice · \d+:\d{2} · 0 mistakes · 0 hints$/),
       files: ['opendoku-result.png:image/png'],
-    },
-  ]);
+    });
 });

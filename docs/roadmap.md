@@ -69,5 +69,5 @@ Platform
 - ☑ More techniques (XYZ-Wing, simple colouring) for an "Extreme" level.
 - ☑ Puzzle import (paste 81-char string) and share-a-puzzle link.
 - ☑ Deploy under a sub-path (`/sudoku/`): relative URLs, so the same image works anywhere (D-016).
-- ☐ Optional self-hosted sync between devices (would require a backend; must stay opt-in — see decision D-004).
-- ☐ More languages (community contributions).
+- ✗ Optional self-hosted sync between devices — dropped (D-017): it needs a backend, and the backup file already moves data between devices.
+- ☑ More languages: French, Portuguese, Italian and German (more welcome as community contributions).

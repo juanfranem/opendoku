@@ -46,7 +46,7 @@ Puzzles are generated on demand in a Web Worker. Difficulty is graded by the sol
 
 The first release is a complete, playable core. Everything else in the original design is kept in [roadmap.md](roadmap.md) and [product-spec.md](product-spec.md) so it is considered whenever new features or fixes are requested.
 
-## D-007 — Internationalisation from day one: English and Spanish
+## D-007 — Internationalisation from day one (English and Spanish, later more)
 
 UI language follows the device and can be changed in settings. Adding a language means adding one translation file.
 
@@ -108,3 +108,10 @@ The build uses `base: './'`: every asset, the manifest (`start_url`/`scope` `./`
 
 - **Why:** a build-time base path would need a different image per path. Relative URLs make the one published image work at a domain root and under any sub-path behind a proxy that strips the prefix.
 - **Consequences:** the page must be loaded with a trailing slash (`/sudoku/`, not `/sudoku`), which the proxy has to redirect; the deployment guide shows how. The router never changes the URL, so there are no deep links that relative paths could break. An end-to-end test serves the build under `/sudoku/` and checks play, offline use and that every file loads.
+
+## D-017 — No cross-device sync
+
+The roadmap idea of an optional self-hosted sync service is dropped.
+
+- **Why:** it needs a backend with accounts or keys, storage and conflict handling, which contradicts the "static files, data on the device" model (D-001, D-004) for a small gain.
+- **Consequences:** moving data between devices stays manual: Settings → Data → Export / Import backup.

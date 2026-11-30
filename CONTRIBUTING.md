@@ -42,8 +42,10 @@ npm run dev
 
 1. Copy `src/i18n/locales/en.ts` to `src/i18n/locales/<code>.ts` (e.g. `fr.ts`).
 2. Translate the values; keep the keys. The type checker reports missing keys.
-3. Register the locale in `src/i18n/index.ts`.
-4. Run `npm run check` and open a PR.
+3. Register the locale in `LOCALES` (`src/i18n/translate.ts`) and add its native name to the language choice in `src/ui/screens/Settings.svelte`.
+4. Keep labels short: buttons and chips must fit a 360 px wide phone screen.
+5. Every new key added later needs a value in every locale (the unit tests check that none is empty).
+6. Run `npm run check` and `npm test`, and open a PR.
 
 ## Releases
 

@@ -93,6 +93,10 @@
           { value: 'system', label: t('settings.language.system') },
           { value: 'en', label: 'English' },
           { value: 'es', label: 'Español' },
+          { value: 'fr', label: 'Français' },
+          { value: 'pt', label: 'Português' },
+          { value: 'it', label: 'Italiano' },
+          { value: 'de', label: 'Deutsch' },
         ]}
         onchange={(locale) => void updateSettings({ locale })}
       />

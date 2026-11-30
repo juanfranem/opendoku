@@ -38,7 +38,7 @@ Opendoku is a Sudoku for people who just want to play: no sign-up, no ads, no tr
 | 🎨 **Make it yours**           | Light/dark themes, four accent colours, Classic or Soft board, board and number sizes.                      |
 | ♿ **Accessible**              | Keyboard play, screen-reader board, high contrast, reduce motion, larger buttons.                           |
 | 🔒 **Private by design**       | No accounts, no analytics, no third-party requests. Export/import a backup file.                            |
-| 🌍 **Languages**               | English and Spanish.                                                                                        |
+| 🌍 **Languages**               | English, Spanish, French, Portuguese, Italian and German.                                                   |
 
 ## Screenshots
 

@@ -1,7 +1,11 @@
 import { en, type MessageKey, type Messages } from './locales/en';
+import { de } from './locales/de';
 import { es } from './locales/es';
+import { fr } from './locales/fr';
+import { it } from './locales/it';
+import { pt } from './locales/pt';
 
-export const LOCALES = { en, es } satisfies Record<string, Messages>;
+export const LOCALES = { en, es, fr, pt, it, de } satisfies Record<string, Messages>;
 export type Locale = keyof typeof LOCALES;
 export const DEFAULT_LOCALE: Locale = 'en';
 

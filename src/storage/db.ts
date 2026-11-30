@@ -7,7 +7,7 @@ import type { GameRecord } from '../domain/records';
 export type { GameRecord };
 
 export const THEMES = ['system', 'light', 'dark'] as const;
-export const LOCALE_PREFERENCES = ['system', 'en', 'es'] as const;
+export const LOCALE_PREFERENCES = ['system', 'en', 'es', 'fr', 'pt', 'it', 'de'] as const;
 export const ACCENTS = ['violet', 'blue', 'green', 'pink'] as const;
 export const BOARD_SIZES = ['small', 'normal', 'large'] as const;
 export const NUMBER_SIZES = ['normal', 'large'] as const;

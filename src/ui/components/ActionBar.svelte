@@ -76,7 +76,8 @@
 <style>
   .actions {
     display: grid;
-    grid-template-columns: repeat(var(--action-columns, 5), 1fr);
+    /* minmax(0, …): a long label (e.g. German) must not widen its column. */
+    grid-template-columns: repeat(var(--action-columns, 5), minmax(0, 1fr));
     gap: var(--space-1);
   }
 
@@ -137,7 +138,12 @@
     font-weight: 600;
   }
 
+  /* Words too long for the column break with a hyphen, following <html lang>. */
   .label {
+    max-width: 100%;
     line-height: 1.2;
+    text-align: center;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 </style>

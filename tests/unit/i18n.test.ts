@@ -14,7 +14,8 @@ describe('detectLocale', () => {
   });
 
   it('uses the first supported language in preference order', () => {
-    expect(detectLocale(['fr-FR', 'en-GB', 'es'])).toBe('en');
+    expect(detectLocale(['ja-JP', 'en-GB', 'es'])).toBe('en');
+    expect(detectLocale(['pt-BR', 'en'])).toBe('pt');
   });
 
   it('falls back to the default locale', () => {
@@ -27,6 +28,7 @@ describe('translate', () => {
   it('returns the message for the locale', () => {
     expect(translate('es', 'home.play')).toBe('Jugar');
     expect(translate('en', 'home.play')).toBe('Play');
+    expect(translate('de', 'home.play')).not.toBe('Play');
   });
 });
 
