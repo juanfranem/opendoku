@@ -13,6 +13,8 @@
     showMistakes?: boolean;
     /** Digit to highlight instead of the selected cell's value (picked in "number first" mode). */
     sameDigit?: number | null;
+    /** Cells to point at (the "where to look" step of a step-by-step hint). */
+    area?: readonly number[] | null;
     onselect: (cell: number) => void;
   }
 
@@ -24,6 +26,7 @@
     highlightSame = true,
     showMistakes = true,
     sameDigit = null,
+    area = null,
     onselect,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
@@ -82,6 +85,7 @@
           class:given={game.puzzle.givens[cell] !== 0}
           class:hint={game.hintCells.includes(cell)}
           class:wrong={showMistakes && isMistake(game, cell)}
+          class:area={area?.includes(cell)}
           onclick={() => onselect(cell)}
           onkeydown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -174,6 +178,13 @@
   .cell.hint {
     background: var(--color-cell-hint-bg);
     color: var(--color-value-hint);
+  }
+
+  /* Where a step-by-step hint says to look: shaded and outlined, not colour alone. */
+  .cell.area {
+    background: var(--color-cell-hint-bg);
+    outline: 2px dashed var(--color-value-hint);
+    outline-offset: -4px;
   }
 
   .cell.wrong {

@@ -16,6 +16,8 @@ export const MISTAKE_LIMITS = [null, 5, 3, 1] as const;
 export const HINT_LIMITS = [null, 5, 3, 1, 0] as const;
 /** Cell first: select a cell, then a digit. Number first: pick a digit, then tap cells. */
 export const INPUT_MODES = ['cell', 'digit'] as const;
+/** direct: a hint places the digit at once. steps: where to look, then the cell, then the digit. */
+export const HINT_STYLES = ['direct', 'steps'] as const;
 
 export type ThemePreference = (typeof THEMES)[number];
 export type LocalePreference = (typeof LOCALE_PREFERENCES)[number];
@@ -24,6 +26,7 @@ export type BoardSize = (typeof BOARD_SIZES)[number];
 export type NumberSize = (typeof NUMBER_SIZES)[number];
 export type BoardStyle = (typeof BOARD_STYLES)[number];
 export type InputMode = (typeof INPUT_MODES)[number];
+export type HintStyle = (typeof HINT_STYLES)[number];
 
 export interface Settings {
   theme: ThemePreference;
@@ -42,6 +45,7 @@ export interface Settings {
   confirmErase: boolean;
   confirmHint: boolean;
   inputMode: InputMode;
+  hintStyle: HintStyle;
   /** Master sound switch; the three sound options below only apply while it is on. */
   sound: boolean;
   soundInput: boolean;
@@ -71,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   confirmErase: false,
   confirmHint: false,
   inputMode: 'cell',
+  hintStyle: 'direct',
   sound: false,
   soundInput: true,
   soundError: true,

@@ -182,6 +182,16 @@
         ]}
         onchange={(hintLimit) => void updateSettings({ hintLimit })}
       />
+      <ChoiceGroup
+        legend={t('settings.hintStyle')}
+        description={t('settings.hintStyle.description')}
+        value={settings.hintStyle}
+        options={[
+          { value: 'direct', label: t('settings.hintStyle.direct') },
+          { value: 'steps', label: t('settings.hintStyle.steps') },
+        ]}
+        onchange={(hintStyle) => void updateSettings({ hintStyle })}
+      />
       <Switch
         label={t('settings.highlightPeers')}
         description={t('settings.highlightPeers.description')}

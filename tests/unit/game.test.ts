@@ -10,6 +10,7 @@ import {
   eraseCell,
   hintsRemaining,
   isEditable,
+  planHint,
   progressRatio,
   redo,
   restartGame,
@@ -20,6 +21,7 @@ import {
   type GameRules,
   type GameState,
 } from '../../src/domain/game';
+import { unitCells } from '../../src/domain/hints';
 import { CLASSIC, classicPuzzle } from './fixtures';
 
 const NOW = '2026-11-29T10:00:00.000Z';
@@ -157,6 +159,49 @@ describe('hints', () => {
     expect(undone.values[EMPTY]).toBe(0);
     expect(undone.hintCells).not.toContain(EMPTY);
     expect(undone.hintsUsed).toBe(1);
+  });
+});
+
+describe('step-by-step hint plan', () => {
+  it('points at the area first only for a hidden single chosen by the solver', () => {
+    const plan = planHint(newGame(), null)!;
+    const hidden = plan.reason.single?.kind === 'hidden';
+    expect(plan.steps).toEqual(hidden ? ['area', 'cell', 'digit'] : ['cell', 'digit']);
+    expect(plan.digit).toBe(CLASSIC.solution[plan.cell]);
+  });
+
+  it('skips the area for a selected cell, and the cell step with no simple reason', () => {
+    const plan = planHint(newGame(), EMPTY)!;
+    expect(plan.cell).toBe(EMPTY);
+    expect(plan.steps).toEqual(plan.reason.single ? ['cell', 'digit'] : ['digit']);
+  });
+
+  it('plans nothing when no hint is left', () => {
+    expect(planHint(newGame({ hintLimit: 0 }), null)).toBeNull();
+  });
+
+  it('places the planned digit with its reason, using one hint', () => {
+    const plan = planHint(newGame(), null)!;
+    const result = useHint(newGame(), null, NOW, plan);
+    expect(result.cell).toBe(plan.cell);
+    expect(result.reason).toEqual(plan.reason);
+    expect(result.state.values[plan.cell]).toBe(plan.digit);
+    expect(result.state.hintsUsed).toBe(1);
+  });
+
+  it('ignores a plan for a cell that is no longer editable', () => {
+    const g = newGame();
+    const plan = planHint(g, EMPTY)!;
+    const hinted = useHint(g, EMPTY, NOW).state;
+    expect(useHint(hinted, null, NOW, plan).cell).toBeNull();
+  });
+});
+
+describe('hint areas', () => {
+  it('lists the cells of a box, row or column', () => {
+    expect(unitCells(EMPTY, 'row')).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(unitCells(EMPTY, 'column')).toEqual([2, 11, 20, 29, 38, 47, 56, 65, 74]);
+    expect(unitCells(EMPTY, 'box')).toEqual([0, 1, 2, 9, 10, 11, 18, 19, 20]);
   });
 });
 

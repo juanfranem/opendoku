@@ -30,6 +30,12 @@ const UNIT_LOOKUP: readonly [HintUnit, readonly (readonly number[])[], (cell: nu
     ['column', COLS, colOf],
   ];
 
+/** The cells of `cell`'s box, row or column. */
+export function unitCells(cell: number, unit: HintUnit): readonly number[] {
+  const [, units, indexOf] = UNIT_LOOKUP.find(([u]) => u === unit)!;
+  return units[indexOf(cell)]!;
+}
+
 /** Hidden single (box, then row, then column, as people usually scan) or naked single. */
 function singleReason(g: CandidateGrid, cell: number, digit: number): HintReason['single'] {
   for (const [unit, units, indexOf] of UNIT_LOOKUP) {

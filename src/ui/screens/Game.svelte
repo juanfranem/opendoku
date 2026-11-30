@@ -16,6 +16,7 @@
     hint,
     inputDigit,
     moveSelection,
+    nextHintPlaces,
     pause,
     pressPadDigit,
     quit,
@@ -71,7 +72,9 @@
   }
 
   function requestHint(): void {
-    if (settings.confirmHint && game && hintsRemaining(game) !== 0) confirming = 'hint';
+    // Step-by-step hints only use a hint (and so only ask) on the step that places the digit.
+    if (settings.confirmHint && game && hintsRemaining(game) !== 0 && nextHintPlaces())
+      confirming = 'hint';
     else hint();
   }
 
@@ -200,6 +203,7 @@
         highlightSame={settings.highlightSameNumber}
         showMistakes={!onCompletion || session.revealMistakes}
         sameDigit={activeDigit()}
+        area={session.hintArea}
         onselect={tapCell}
       />
     </div>

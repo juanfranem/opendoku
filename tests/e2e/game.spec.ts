@@ -126,3 +126,37 @@ test('explains why a hint goes where it does', async ({ page }) => {
     page.getByText(/^(\d can only go here in this (box|row|column)\.|Only \d fits here)/),
   ).toBeVisible();
 });
+
+test('step-by-step hints point the way before placing the digit', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Step by step', { exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+
+  await startGame(page);
+  const hintButton = page.getByRole('button', { name: 'Hint' });
+  const area = page.locator('.cell.area');
+  await hintButton.click();
+  await expect(page.getByText(/^(Look at this|Which number|Only one number)/)).toBeVisible();
+  await expect(page.locator('.cell.hint')).toHaveCount(0);
+
+  // A hidden single starts by pointing at its box, row or column.
+  if ((await area.count()) > 0) {
+    await expect(area).toHaveCount(9);
+    await expect(page.getByText(/^Look at this (box|row|column)\./)).toBeVisible();
+    await hintButton.click();
+    await expect(area).toHaveCount(0);
+  }
+  await expect(
+    page.getByText(/^(Which number can only go here|Only one number fits in this cell)/),
+  ).toBeVisible();
+  await expect(page.locator('.cell.selected')).toHaveCount(1);
+  await expect(page.locator('.cell.hint')).toHaveCount(0);
+
+  // Only the last step places the digit and uses a hint.
+  await hintButton.click();
+  await expect(page.locator('.cell.hint.selected')).toHaveCount(1);
+  await expect
+    .poll(async () => (await readSavedGame(page))?.values.filter((v) => v).length)
+    .toBeGreaterThan(0);
+});

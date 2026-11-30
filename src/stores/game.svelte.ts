@@ -14,6 +14,7 @@ import {
   eraseCell,
   isBoardFull,
   isEditable,
+  planHint,
   redo,
   restartGame,
   toggleNote,
@@ -22,10 +23,11 @@ import {
   wrongCells,
   type GameSource,
   type GameState,
+  type HintPlan,
 } from '../domain/game';
 import { newlyUnlocked, type AchievementId } from '../domain/achievements';
 import type { Puzzle } from '../domain/generator';
-import type { HintReason } from '../domain/hints';
+import { unitCells, type HintReason } from '../domain/hints';
 import { t, tCount } from '../i18n/index.svelte';
 import { navigate } from '../router.svelte';
 import type { GameRecord } from '../storage/db';
@@ -67,6 +69,8 @@ interface Session {
   mistakeTick: number;
   /** Shows wrong cells after a board check (on-completion validation) until the next move. */
   revealMistakes: boolean;
+  /** Cells highlighted by the "where to look" step of a step-by-step hint. */
+  hintArea: readonly number[] | null;
 }
 
 export const session = $state<Session>({
@@ -80,6 +84,7 @@ export const session = $state<Session>({
   announcement: '',
   mistakeTick: 0,
   revealMistakes: false,
+  hintArea: null,
 });
 
 const now = (): string => new Date().toISOString();
@@ -195,6 +200,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
     session.selected = null;
     session.notesMode = false;
     session.pickedDigit = null;
+    clearHintSteps();
     session.paused = false;
     session.revealMistakes = false;
     flushSave();
@@ -210,6 +216,7 @@ export function restart(): void {
   session.selected = null;
   session.notesMode = false;
   session.pickedDigit = null;
+  clearHintSteps();
   session.revealMistakes = false;
   flushSave();
   resume();
@@ -263,6 +270,8 @@ function apply(next: GameState): void {
   if (!before || next === before) return;
   session.game = next;
   session.revealMistakes = false;
+  // Any change to the board makes a hint in progress out of date.
+  clearHintSteps();
   feedback(next.status === 'won' ? 'success' : next.mistakes > before.mistakes ? 'error' : 'input');
   if (next.mistakes > before.mistakes) {
     session.mistakeTick++;
@@ -283,6 +292,9 @@ function apply(next: GameState): void {
 const canPlay = (): boolean => session.game?.status === 'playing' && !session.paused;
 
 export function select(cell: number): void {
+  // Leaving the cell a step-by-step hint pointed at starts the next hint afresh.
+  if (pendingHint?.plan.steps[pendingHint.step - 1] === 'cell' && cell !== pendingHint.plan.cell)
+    clearHintSteps();
   session.selected = cell;
 }
 
@@ -290,7 +302,7 @@ export function moveSelection(dRow: number, dCol: number): void {
   const cell = session.selected ?? 40;
   const row = (rowOf(cell) + dRow + 9) % 9;
   const col = (colOf(cell) + dCol + 9) % 9;
-  session.selected = row * 9 + col;
+  select(row * 9 + col);
 }
 
 export function toggleNotesMode(): void {
@@ -329,10 +341,53 @@ export function erase(): void {
   apply(eraseCell(game, selected, now()));
 }
 
+// Step-by-step hints: the plan is fixed at the first press and dropped on any board change.
+let pendingHint: { plan: HintPlan; step: number } | null = null;
+
+function clearHintSteps(): void {
+  pendingHint = null;
+  session.hintArea = null;
+}
+
+function hintInProgress(game: GameState): { plan: HintPlan; step: number } | null {
+  if (!pendingHint) {
+    const plan = planHint(game, session.selected);
+    pendingHint = plan && { plan, step: 0 };
+  }
+  return pendingHint;
+}
+
+const stepByStep = (): boolean => settings.hintStyle === 'steps';
+
+/** Whether the next press of Hint places a digit (and so uses a hint). */
+export function nextHintPlaces(): boolean {
+  const game = session.game;
+  if (!game || !stepByStep()) return true;
+  const progress = hintInProgress(game);
+  return !progress || progress.plan.steps[progress.step] === 'digit';
+}
+
 export function hint(): void {
   const game = session.game;
   if (!canPlay() || !game) return;
-  const result = useHint(game, session.selected, now());
+  const progress = stepByStep() ? hintInProgress(game) : null;
+  const step = progress?.plan.steps[progress.step];
+  if (progress && step !== 'digit' && step !== undefined) {
+    progress.step++;
+    showToast(hintStepText(progress.plan, step), 8000);
+    if (step === 'area') {
+      const { single } = progress.plan.reason;
+      session.hintArea =
+        single?.kind === 'hidden' ? unitCells(progress.plan.cell, single.unit) : null;
+    } else {
+      session.hintArea = null;
+      session.selected = progress.plan.cell;
+    }
+    return;
+  }
+  const plan = progress?.plan;
+  clearHintSteps();
+  const result = useHint(game, session.selected, now(), plan);
   if (result.cell === null) return;
   session.selected = result.cell;
   const digit = result.state.values[result.cell]!;
@@ -351,6 +406,18 @@ function explainHint(digit: number, reason: HintReason): string | null {
       ? t('hint.hidden', { digit, unit: t(`hint.unit.${single.unit}`) })
       : t('hint.naked', { digit });
   return after ? `${why} ${t('hint.after', { technique: t(`technique.${after}`) })}` : why;
+}
+
+/** Text for the "where to look" and "which cell" steps of a step-by-step hint. */
+function hintStepText({ reason }: HintPlan, step: 'area' | 'cell'): string {
+  const { single, after } = reason;
+  if (step === 'area') {
+    // The area step is only planned for hidden singles.
+    const look = t(`hint.step.area.${single?.kind === 'hidden' ? single.unit : 'box'}`);
+    return after ? `${look} ${t('hint.after', { technique: t(`technique.${after}`) })}` : look;
+  }
+  if (single?.kind === 'hidden') return t(`hint.step.cell.${single.unit}`);
+  return t(single?.kind === 'naked' ? 'hint.step.cell.naked' : 'hint.step.cell.unknown');
 }
 
 export function fillNotes(): void {

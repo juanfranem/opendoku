@@ -218,6 +218,13 @@ Confirm-before-erase is an option [P2, done] (off by default); it only asks when
   - When an advanced technique (locked candidates, pairs, triples, X-Wing, Swordfish, XY-Wing) is needed first to rule out other options, the notice names it.
   - For a cell the player selected, the explanation is shown only when one of the two simple reasons applies right now; otherwise the plain "Hint placed" announcement is used.
   - The notice stays 8 seconds and is announced to screen readers.
+- Step-by-step hints [P5, done]: with **Hints: Step by step** (§11.3), each press of Hint gives a little more help before the digit is revealed:
+  1. **Where to look**: the box, row or column that holds the next deduction is highlighted, with "Look at this box / row / column" (and "First rule out other options with {technique}" when one is needed). Skipped when the next step is not a hidden single, or when the player selected an empty or wrong cell (they already chose where to look).
+  2. **Which cell**: the cell is selected, with "Which number can only go here in this box / row / column?" or "Only one number fits in this cell. Which one?" (or "Try this cell" when there is no simple reason).
+  3. **The digit**: placed exactly like a direct hint, with its explanation.
+  - Only the last step uses a hint, so the hint count, the hint limit and statistics work as before; the earlier steps are available only while a hint remains. Confirm-before-hint asks only before the last step.
+  - Steps 1 and 2 are announced like the explanation (notice, 8 seconds). The highlight in step 1 is also named in the text, so colour is not the only signal.
+  - Any change to the board, or selecting a different cell during step 2, starts the next hint from the beginning.
 
 ---
 
@@ -342,6 +349,7 @@ Done:
 - **Check numbers**: Immediately (default) · At the end (§7.1). It also covers the planned "show mistakes" option, which would have meant the same thing.
 - **Confirm before erasing** and **confirm before using a hint** (both off by default). Apply immediately.
 - **Input order**: Cell first (default) · Number first (§6.2) [P5, done]. Applies immediately, also to the game in progress.
+- **Hints**: Show the number (default) · Step by step (§6.6) [P5, done]. Applies immediately, also to the game in progress.
 
 Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 

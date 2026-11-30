@@ -5,7 +5,7 @@
  */
 import { ALL_DIGITS_MASK, CELL_COUNT, DIGITS, PEERS, digitBit, isDigit, type Digit } from './board';
 import type { Puzzle } from './generator';
-import { findHint, type HintReason } from './hints';
+import { findHint, type Hint, type HintReason } from './hints';
 
 export type GameStatus = 'playing' | 'won' | 'lost';
 
@@ -304,20 +304,52 @@ export interface HintResult {
 }
 
 /**
- * Reveals the correct digit in `selected` when it is editable and not already
- * correct; otherwise in the cell a human would most easily solve next.
+ * Step-by-step hint stages: where to look (the unit of a hidden single), which
+ * cell, and finally the digit (the only stage that uses a hint).
  */
-export function useHint(state: GameState, selected: number | null, now: string): HintResult {
-  const remaining = hintsRemaining(state);
-  if (state.status !== 'playing' || remaining === 0) return { state, cell: null, reason: null };
+export type HintStep = 'area' | 'cell' | 'digit';
 
+export interface HintPlan extends Hint {
+  steps: HintStep[];
+}
+
+/**
+ * Chooses the next hint: the correct digit for `selected` when it is editable
+ * and not already correct; otherwise the cell a human would most easily solve
+ * next. Null when no hint can be given.
+ */
+export function planHint(state: GameState, selected: number | null): HintPlan | null {
+  if (state.status !== 'playing' || hintsRemaining(state) === 0) return null;
   const useSelected =
     selected !== null &&
     isEditable(state, selected) &&
     state.values[selected] !== state.puzzle.solution[selected];
   const found = findHint(state.values, state.puzzle.solution, useSelected ? selected : null);
-  if (!found) return { state, cell: null, reason: null };
-  const target = found.cell;
+  if (!found) return null;
+  // A selected cell already says where to look, and with no simple reason there is nothing to add.
+  const { single } = found.reason;
+  const steps: HintStep[] = [];
+  if (!useSelected && single?.kind === 'hidden') steps.push('area');
+  if (!useSelected || single) steps.push('cell');
+  steps.push('digit');
+  return { ...found, steps };
+}
+
+/** Reveals the planned hint's digit (by default, the next hint for `selected`). */
+export function useHint(
+  state: GameState,
+  selected: number | null,
+  now: string,
+  plan: Hint | null = planHint(state, selected),
+): HintResult {
+  if (
+    !plan ||
+    state.status !== 'playing' ||
+    hintsRemaining(state) === 0 ||
+    !isEditable(state, plan.cell)
+  )
+    return { state, cell: null, reason: null };
+  const target = plan.cell;
 
   const { values, notes, move } = writeDigit(state, target, state.puzzle.solution[target]!, 'hint');
   const next = finish(
@@ -332,7 +364,7 @@ export function useHint(state: GameState, selected: number | null, now: string):
     },
     now,
   );
-  return { state: next, cell: target, reason: found.reason };
+  return { state: next, cell: target, reason: plan.reason };
 }
 
 /** Reverts the last move. Mistakes and hints already used are not refunded. */
