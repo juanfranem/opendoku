@@ -14,6 +14,7 @@ export const de: Messages = {
   'home.newGame': 'Neues Spiel',
   'home.dailyChallenge': 'Tagesrätsel',
   'home.statistics': 'Statistik',
+  'home.learn': 'Techniken lernen',
   'home.settings': 'Einstellungen',
 
   'difficulty.title': 'Schwierigkeit wählen',
@@ -97,6 +98,45 @@ export const de: Messages = {
   'technique.xyWing': 'XY-Wing',
   'technique.xyzWing': 'XYZ-Wing',
   'technique.simpleColoring': 'einfache Färbung',
+  'learn.title': 'Techniken lernen',
+  'learn.intro':
+    'Alle Techniken der App, von der leichtesten bis zur schwersten. Öffne eine, um ein echtes Beispiel zu sehen.',
+  'learn.loading': 'Beispiel wird vorbereitet…',
+  'learn.failed': 'Das Beispiel konnte nicht vorbereitet werden.',
+  'learn.exampleBoard': 'Beispiel für {technique}',
+  'learn.legend.colors':
+    'Kreis und Quadrat: die beiden Farben der Kette. Durchgestrichene Notizen: was wegfällt.',
+  'learn.legend':
+    'Gestrichelter Rahmen: die Felder, aus denen die Folgerung kommt. Durchgestrichene Notizen: was wegfällt.',
+  'learn.result.place': 'Trage die {digit} im gewählten Feld ein.',
+  'learn.result.removeDigit.one': 'Streicht die {digit} in {count} Feld.',
+  'learn.result.removeDigit.other': 'Streicht die {digit} in {count} Feldern.',
+  'learn.result.remove.one': 'Streicht {count} Kandidaten.',
+  'learn.result.remove.other': 'Streicht {count} Kandidaten.',
+  'learn.nakedSingle':
+    'Ein Feld hat nur noch einen Kandidaten: Alle anderen Zahlen stehen schon in seiner Zeile, Spalte oder seinem Block. Trage ihn ein.',
+  'learn.hiddenSingle':
+    'Eine Zahl passt in einer Zeile, Spalte oder einem Block nur in ein Feld. Trage sie dort ein, auch wenn das Feld weitere Kandidaten hat.',
+  'learn.lockedCandidates':
+    'In einem Block liegen alle möglichen Plätze einer Zahl in einer Zeile oder Spalte (oder umgekehrt). Sie muss dort stehen, also streiche sie im Rest dieser Linie (oder dieses Blocks).',
+  'learn.nakedPair':
+    'Zwei Felder einer Zeile, Spalte oder eines Blocks haben dieselben zwei Kandidaten. Diese Zahlen gehören in diese Felder, also streiche sie in den übrigen Feldern der Einheit.',
+  'learn.hiddenPair':
+    'Zwei Zahlen passen nur in dieselben zwei Felder einer Zeile, Spalte oder eines Blocks. Diese Felder müssen sie enthalten, also streiche ihre anderen Kandidaten.',
+  'learn.nakedTriple':
+    'Drei Felder einer Zeile, Spalte oder eines Blocks verwenden zusammen nur drei Zahlen. Streiche diese Zahlen in den übrigen Feldern der Einheit.',
+  'learn.hiddenTriple':
+    'Drei Zahlen passen nur in dieselben drei Felder einer Zeile, Spalte oder eines Blocks. Streiche alle anderen Kandidaten in diesen Feldern.',
+  'learn.xWing':
+    'In zwei Zeilen passt eine Zahl nur in dieselben zwei Spalten (oder umgekehrt). Sie besetzt gegenüberliegende Ecken dieses Rechtecks, also streiche sie im Rest dieser Spalten.',
+  'learn.swordfish':
+    'Wie ein X-Wing mit drei Linien: In drei Zeilen passt eine Zahl nur in dieselben drei Spalten. Streiche sie im Rest dieser Spalten.',
+  'learn.xyWing':
+    'Ein Feld mit den Kandidaten XY sieht ein Feld mit XZ und ein anderes mit YZ. Was auch im ersten steht, eines der anderen ist Z, also streiche Z in den Feldern, die beide sehen.',
+  'learn.xyzWing':
+    'Ein Feld mit den Kandidaten XYZ sieht ein Feld mit XZ und ein anderes mit YZ. Eines der drei muss Z sein, also streiche Z in den Feldern, die alle drei sehen.',
+  'learn.simpleColoring':
+    'Verfolge eine Zahl durch die Einheiten, in denen sie nur zwei Plätze hat, und färbe abwechselnd mit zwei Farben: Eine Farbe ist richtig. Zwei Felder gleicher Farbe in einer Einheit machen diese Farbe falsch; ein Feld, das beide Farben sieht, kann die Zahl nicht enthalten.',
 
   'pause.title': 'Pausiert',
   'pause.resume': 'Weiter',

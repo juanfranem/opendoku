@@ -14,6 +14,7 @@ export const pt: Messages = {
   'home.newGame': 'Novo jogo',
   'home.dailyChallenge': 'Desafio diário',
   'home.statistics': 'Estatísticas',
+  'home.learn': 'Aprender técnicas',
   'home.settings': 'Opções',
 
   'difficulty.title': 'Escolha a dificuldade',
@@ -97,6 +98,45 @@ export const pt: Messages = {
   'technique.xyWing': 'XY-Wing',
   'technique.xyzWing': 'XYZ-Wing',
   'technique.simpleColoring': 'coloração simples',
+  'learn.title': 'Aprender técnicas',
+  'learn.intro':
+    'Todas as técnicas que a app usa, da mais fácil à mais difícil. Abra uma para ver um exemplo real.',
+  'learn.loading': 'A preparar um exemplo…',
+  'learn.failed': 'Não foi possível preparar o exemplo.',
+  'learn.exampleBoard': 'Exemplo de {technique}',
+  'learn.legend.colors':
+    'Círculo e quadrado: as duas cores da cadeia. Notas riscadas: o que é eliminado.',
+  'learn.legend':
+    'Contorno tracejado: as casas que permitem a dedução. Notas riscadas: o que é eliminado.',
+  'learn.result.place': 'Coloque o {digit} na casa selecionada.',
+  'learn.result.removeDigit.one': 'Elimina o {digit} de {count} casa.',
+  'learn.result.removeDigit.other': 'Elimina o {digit} de {count} casas.',
+  'learn.result.remove.one': 'Elimina {count} candidato.',
+  'learn.result.remove.other': 'Elimina {count} candidatos.',
+  'learn.nakedSingle':
+    'Uma casa só tem um candidato: todos os outros números já estão na sua linha, coluna ou bloco. Coloque-o.',
+  'learn.hiddenSingle':
+    'Um número só cabe numa casa de uma linha, coluna ou bloco. Coloque-o aí, mesmo que a casa tenha outros candidatos.',
+  'learn.lockedCandidates':
+    'Num bloco, todos os lugares possíveis de um número estão na mesma linha ou coluna (ou o contrário). Tem de ir aí, por isso elimine-o do resto dessa linha (ou bloco).',
+  'learn.nakedPair':
+    'Duas casas de uma linha, coluna ou bloco têm os mesmos dois candidatos. Esses números vão nessas casas, por isso elimine-os das outras casas da unidade.',
+  'learn.hiddenPair':
+    'Dois números só cabem nas mesmas duas casas de uma linha, coluna ou bloco. Essas casas têm de os ter, por isso elimine os outros candidatos delas.',
+  'learn.nakedTriple':
+    'Três casas de uma linha, coluna ou bloco usam só três números entre todas. Elimine esses números das outras casas da unidade.',
+  'learn.hiddenTriple':
+    'Três números só cabem nas mesmas três casas de uma linha, coluna ou bloco. Elimine todos os outros candidatos dessas casas.',
+  'learn.xWing':
+    'Em duas linhas, um número só cabe nas mesmas duas colunas (ou o contrário). Ocupa cantos opostos desse retângulo, por isso elimine-o do resto dessas colunas.',
+  'learn.swordfish':
+    'Como um X-Wing com três linhas: em três linhas, um número só cabe nas mesmas três colunas. Elimine-o do resto dessas colunas.',
+  'learn.xyWing':
+    'Uma casa com candidatos XY vê uma casa com XZ e outra com YZ. Seja qual for o valor da primeira, uma das outras é Z, por isso elimine Z das casas que veem ambas.',
+  'learn.xyzWing':
+    'Uma casa com candidatos XYZ vê uma casa com XZ e outra com YZ. Uma das três tem de ser Z, por isso elimine Z das casas que veem as três.',
+  'learn.simpleColoring':
+    'Siga um número pelas unidades onde só cabe em duas casas, alternando duas cores: uma das cores é a certa. Duas casas da mesma cor numa unidade tornam essa cor errada; uma casa que vê as duas cores não pode ter o número.',
 
   'pause.title': 'Em pausa',
   'pause.resume': 'Continuar',

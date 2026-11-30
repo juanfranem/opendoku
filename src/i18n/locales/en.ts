@@ -13,6 +13,7 @@ export const en = {
   'home.newGame': 'New game',
   'home.dailyChallenge': 'Daily challenge',
   'home.statistics': 'Statistics',
+  'home.learn': 'Learn techniques',
   'home.settings': 'Settings',
 
   'difficulty.title': 'Select difficulty',
@@ -95,6 +96,45 @@ export const en = {
   'technique.xyWing': 'XY-Wing',
   'technique.xyzWing': 'XYZ-Wing',
   'technique.simpleColoring': 'simple colouring',
+  'learn.title': 'Learn techniques',
+  'learn.intro':
+    'Every technique the app uses, from easiest to hardest. Open one to see a real example.',
+  'learn.loading': 'Preparing an example…',
+  'learn.failed': 'The example could not be prepared.',
+  'learn.exampleBoard': 'Example of {technique}',
+  'learn.legend.colors':
+    'Circle and square: the two colours of the chain. Struck-through notes: what it removes.',
+  'learn.legend':
+    'Dashed outline: the cells that make the deduction. Struck-through notes: what it removes.',
+  'learn.result.place': 'Place {digit} in the selected cell.',
+  'learn.result.removeDigit.one': 'Removes {digit} from {count} cell.',
+  'learn.result.removeDigit.other': 'Removes {digit} from {count} cells.',
+  'learn.result.remove.one': 'Removes {count} candidate.',
+  'learn.result.remove.other': 'Removes {count} candidates.',
+  'learn.nakedSingle':
+    'A cell has only one candidate left: every other number is already in its row, column or box. Place it.',
+  'learn.hiddenSingle':
+    'A number fits in only one cell of a row, column or box. Place it there, even if that cell has other candidates.',
+  'learn.lockedCandidates':
+    'In a box, all the places for a number lie in one row or column (or the reverse). It must go there, so remove it from the rest of that line (or box).',
+  'learn.nakedPair':
+    'Two cells of a row, column or box have the same two candidates. Those numbers go in those cells, so remove them from the other cells of the unit.',
+  'learn.hiddenPair':
+    'Two numbers fit only in the same two cells of a row, column or box. Those cells must hold them, so remove their other candidates.',
+  'learn.nakedTriple':
+    'Three cells of a row, column or box use only three numbers between them. Remove those numbers from the other cells of the unit.',
+  'learn.hiddenTriple':
+    'Three numbers fit only in the same three cells of a row, column or box. Remove every other candidate from those cells.',
+  'learn.xWing':
+    'In two rows, a number fits only in the same two columns (or the reverse). It takes opposite corners of that rectangle, so remove it from the rest of those columns.',
+  'learn.swordfish':
+    'Like an X-Wing with three lines: in three rows, a number fits only in the same three columns. Remove it from the rest of those columns.',
+  'learn.xyWing':
+    'A cell with candidates XY sees one cell with XZ and another with YZ. Whatever the first holds, one of the others is Z, so remove Z from the cells that see both.',
+  'learn.xyzWing':
+    'A cell with candidates XYZ sees one cell with XZ and another with YZ. One of the three must be Z, so remove Z from the cells that see all three.',
+  'learn.simpleColoring':
+    'Follow a number through the units where it fits in only two cells, alternating two colours: one colour is right. Two cells of one colour in a unit make that colour wrong; a cell that sees both colours cannot hold the number.',
 
   'pause.title': 'Paused',
   'pause.resume': 'Resume',

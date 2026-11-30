@@ -35,7 +35,7 @@ type BaseOf<K> = K extends `${infer B}.other` ? B : never;
 type CountBase = BaseOf<MessageKey>;
 
 /** Picks the `.one`/`.other` form for `count` using the locale's plural rules. */
-export function tCount(base: CountBase, count: number): string {
+export function tCount(base: CountBase, count: number, params?: Params): string {
   const form = new Intl.PluralRules(state.locale).select(count) === 'one' ? 'one' : 'other';
-  return t(`${base}.${form}` as MessageKey, { count });
+  return t(`${base}.${form}` as MessageKey, { ...params, count });
 }

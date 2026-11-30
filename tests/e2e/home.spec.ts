@@ -29,3 +29,24 @@ test('changes theme and language from settings and remembers them', async ({ pag
   await expect(page.getByRole('button', { name: 'Jugar' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('learns a technique with a worked example', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Learn techniques' }).click();
+  await expect(page.getByRole('heading', { name: 'Learn techniques' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Extreme' })).toBeVisible();
+
+  await page.getByText('X-Wing', { exact: true }).click();
+  const board = page.getByRole('grid', { name: 'Example of X-Wing' });
+  await expect(board).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/^Removes \d from \d+ cells?\.$/)).toBeVisible();
+  await expect(board.locator('.impossible:not(:empty)').first()).toBeVisible();
+  await expect(board.locator('.cell.area')).toHaveCount(4);
+
+  await page.getByText('hidden single', { exact: true }).click();
+  await expect(page.getByRole('grid', { name: 'Example of hidden single' })).toBeVisible();
+  await expect(page.getByText(/^Place \d in the selected cell\.$/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Learn techniques' })).toBeVisible();
+});

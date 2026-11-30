@@ -14,6 +14,7 @@ export const es: Messages = {
   'home.newGame': 'Nueva partida',
   'home.dailyChallenge': 'Desafío diario',
   'home.statistics': 'Estadísticas',
+  'home.learn': 'Aprende técnicas',
   'home.settings': 'Ajustes',
 
   'difficulty.title': 'Selecciona la dificultad',
@@ -97,6 +98,45 @@ export const es: Messages = {
   'technique.xyWing': 'XY-Wing',
   'technique.xyzWing': 'XYZ-Wing',
   'technique.simpleColoring': 'coloreado simple',
+  'learn.title': 'Aprende técnicas',
+  'learn.intro':
+    'Todas las técnicas que usa la app, de la más fácil a la más difícil. Abre una para ver un ejemplo real.',
+  'learn.loading': 'Preparando un ejemplo…',
+  'learn.failed': 'No se ha podido preparar el ejemplo.',
+  'learn.exampleBoard': 'Ejemplo de {technique}',
+  'learn.legend.colors':
+    'Círculo y cuadrado: los dos colores de la cadena. Notas tachadas: lo que se descarta.',
+  'learn.legend':
+    'Borde discontinuo: las casillas que permiten deducir. Notas tachadas: lo que se descarta.',
+  'learn.result.place': 'Coloca el {digit} en la casilla seleccionada.',
+  'learn.result.removeDigit.one': 'Descarta el {digit} en {count} casilla.',
+  'learn.result.removeDigit.other': 'Descarta el {digit} en {count} casillas.',
+  'learn.result.remove.one': 'Descarta {count} candidato.',
+  'learn.result.remove.other': 'Descarta {count} candidatos.',
+  'learn.nakedSingle':
+    'A una casilla solo le queda un candidato: todos los demás números ya están en su fila, columna o bloque. Colócalo.',
+  'learn.hiddenSingle':
+    'Un número solo cabe en una casilla de una fila, columna o bloque. Colócalo ahí, aunque la casilla tenga otros candidatos.',
+  'learn.lockedCandidates':
+    'En un bloque, todos los huecos posibles de un número están en una misma fila o columna (o al revés). Tiene que ir ahí, así que descártalo en el resto de esa línea (o bloque).',
+  'learn.nakedPair':
+    'Dos casillas de una fila, columna o bloque tienen los mismos dos candidatos. Esos números van en esas casillas, así que descártalos en las demás casillas de la unidad.',
+  'learn.hiddenPair':
+    'Dos números solo caben en las mismas dos casillas de una fila, columna o bloque. Esas casillas tienen que llevarlos, así que descarta sus otros candidatos.',
+  'learn.nakedTriple':
+    'Tres casillas de una fila, columna o bloque solo usan tres números entre todas. Descarta esos números en las demás casillas de la unidad.',
+  'learn.hiddenTriple':
+    'Tres números solo caben en las mismas tres casillas de una fila, columna o bloque. Descarta cualquier otro candidato en esas casillas.',
+  'learn.xWing':
+    'En dos filas, un número solo cabe en las mismas dos columnas (o al revés). Ocupa esquinas opuestas de ese rectángulo, así que descártalo en el resto de esas columnas.',
+  'learn.swordfish':
+    'Como un X-Wing con tres líneas: en tres filas, un número solo cabe en las mismas tres columnas. Descártalo en el resto de esas columnas.',
+  'learn.xyWing':
+    'Una casilla con candidatos XY ve una casilla con XZ y otra con YZ. Lleve lo que lleve la primera, una de las otras es Z, así que descarta Z en las casillas que ven a ambas.',
+  'learn.xyzWing':
+    'Una casilla con candidatos XYZ ve una casilla con XZ y otra con YZ. Una de las tres tiene que ser Z, así que descarta Z en las casillas que ven a las tres.',
+  'learn.simpleColoring':
+    'Sigue un número por las unidades donde solo cabe en dos casillas, alternando dos colores: uno de los colores es el correcto. Si dos casillas del mismo color comparten unidad, ese color es el falso; una casilla que ve ambos colores no puede llevar el número.',
 
   'pause.title': 'En pausa',
   'pause.resume': 'Continuar',

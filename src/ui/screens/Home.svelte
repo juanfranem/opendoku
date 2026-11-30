@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { ChartNoAxesColumn, Check, Play, Plus, Settings, Trophy } from '@lucide/svelte';
+  import {
+    ChartNoAxesColumn,
+    Check,
+    GraduationCap,
+    Play,
+    Plus,
+    Settings,
+    Trophy,
+  } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { completedDailyDates, localDateKey } from '../../domain/daily';
   import { t } from '../../i18n/index.svelte';
@@ -59,6 +67,10 @@
     <Button variant="secondary" onclick={() => navigate('statistics')}>
       {#snippet icon()}<ChartNoAxesColumn size={20} />{/snippet}
       {t('home.statistics')}
+    </Button>
+    <Button variant="secondary" onclick={() => navigate('learn')}>
+      {#snippet icon()}<GraduationCap size={20} />{/snippet}
+      {t('home.learn')}
     </Button>
     <Button variant="secondary" onclick={() => navigate('settings')}>
       {#snippet icon()}<Settings size={20} />{/snippet}

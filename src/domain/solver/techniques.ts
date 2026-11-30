@@ -44,6 +44,10 @@ export interface Step {
   technique: Technique;
   placements: CellDigit[];
   eliminations: CellDigit[];
+  /** Cells that make the deduction (shown when teaching the technique). */
+  pattern: number[];
+  /** Simple colouring only: the chain's two colour groups. */
+  colors?: [number[], number[]];
 }
 
 type Finder = (g: CandidateGrid) => Step | null;
@@ -83,10 +87,11 @@ function cellsWith(g: CandidateGrid, unit: readonly number[], d: number): number
 function step(
   technique: Technique,
   placements: CellDigit[],
-  eliminations: CellDigit[] = [],
+  eliminations: CellDigit[],
+  pattern: number[],
 ): Step | null {
   return placements.length > 0 || eliminations.length > 0
-    ? { technique, placements, eliminations }
+    ? { technique, placements, eliminations, pattern }
     : null;
 }
 
@@ -94,7 +99,7 @@ const nakedSingle: Finder = (g) => {
   for (let cell = 0; cell < CELL_COUNT; cell++) {
     const mask = g.cands[cell]!;
     if (isEmpty(g, cell) && bitCount(mask) === 1) {
-      return step('nakedSingle', [{ cell, digit: digitsOf(mask)[0]! }]);
+      return step('nakedSingle', [{ cell, digit: digitsOf(mask)[0]! }], [], [cell]);
     }
   }
   return null;
@@ -104,7 +109,8 @@ const hiddenSingle: Finder = (g) => {
   for (const unit of UNITS) {
     for (const digit of DIGITS) {
       const cells = cellsWith(g, unit, digit);
-      if (cells.length === 1) return step('hiddenSingle', [{ cell: cells[0]!, digit }]);
+      if (cells.length === 1)
+        return step('hiddenSingle', [{ cell: cells[0]!, digit }], [], [...unit]);
     }
   }
   return null;
@@ -128,7 +134,7 @@ const lockedCandidates: Finder = (g) => {
         : cells.every((c) => colOf(c) === col)
           ? COLS[col]
           : null;
-      const found = line && step('lockedCandidates', [], eliminate(line, box, digit));
+      const found = line && step('lockedCandidates', [], eliminate(line, box, digit), cells);
       if (found) return found;
     }
   }
@@ -138,7 +144,7 @@ const lockedCandidates: Finder = (g) => {
       if (cells.length < 2) continue;
       const box = boxOf(cells[0]!);
       if (!cells.every((c) => boxOf(c) === box)) continue;
-      const found = step('lockedCandidates', [], eliminate(BOXES[box]!, line, digit));
+      const found = step('lockedCandidates', [], eliminate(BOXES[box]!, line, digit), cells);
       if (found) return found;
     }
   }
@@ -158,7 +164,7 @@ function nakedSubset(size: number, technique: Technique): Finder {
         const eliminations = unit
           .filter((cell) => isEmpty(g, cell) && !subset.includes(cell))
           .flatMap((cell) => digitsOf(g.cands[cell]! & union).map((digit) => ({ cell, digit })));
-        const found = step(technique, [], eliminations);
+        const found = step(technique, [], eliminations, subset);
         if (found) return found;
       }
     }
@@ -180,7 +186,7 @@ function hiddenSubset(size: number, technique: Technique): Finder {
         const eliminations = cells.flatMap((cell) =>
           digitsOf(g.cands[cell]! & ~keep).map((digit) => ({ cell, digit })),
         );
-        const found = step(technique, [], eliminations);
+        const found = step(technique, [], eliminations, cells);
         if (found) return found;
       }
     }
@@ -208,7 +214,7 @@ function fish(size: number, technique: Technique): Finder {
             .flatMap((i) => cellsWith(g, cover[i]!, digit))
             .filter((cell) => !chosenCells.includes(cell))
             .map((cell) => ({ cell, digit }));
-          const found = step(technique, [], eliminations);
+          const found = step(technique, [], eliminations, chosenCells);
           if (found) return found;
         }
       }
@@ -241,7 +247,7 @@ const xyWing: Finder = (g) => {
           isEmpty(g, cell) &&
           hasDigit(g.cands[cell]!, z),
       ).map((cell) => ({ cell, digit: z }));
-      const found = step('xyWing', [], eliminations);
+      const found = step('xyWing', [], eliminations, [pivot, a, b]);
       if (found) return found;
     }
   }
@@ -274,7 +280,7 @@ const xyzWing: Finder = (g) => {
           isEmpty(g, cell) &&
           hasDigit(g.cands[cell]!, z),
       ).map((cell) => ({ cell, digit: z }));
-      const found = step('xyzWing', [], eliminations);
+      const found = step('xyzWing', [], eliminations, [pivot, a, b]);
       if (found) return found;
     }
   }
@@ -321,8 +327,9 @@ const simpleColoring: Finder = (g) => {
             'simpleColoring',
             [],
             group.map((cell) => ({ cell, digit })),
+            chain,
           );
-        if (found) return found;
+        if (found) return { ...found, colors: [groups[0]!, groups[1]!] };
       }
       const eliminations = [];
       for (let cell = 0; cell < CELL_COUNT; cell++) {
@@ -330,8 +337,8 @@ const simpleColoring: Finder = (g) => {
         const sees = (group: number[]) => group.some((c) => PEERS[cell]!.includes(c));
         if (sees(groups[0]!) && sees(groups[1]!)) eliminations.push({ cell, digit });
       }
-      const found = step('simpleColoring', [], eliminations);
-      if (found) return found;
+      const found = step('simpleColoring', [], eliminations, chain);
+      if (found) return { ...found, colors: [groups[0]!, groups[1]!] };
     }
   }
   return null;

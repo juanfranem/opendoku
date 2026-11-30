@@ -17,6 +17,8 @@
     area?: readonly number[] | null;
     /** Note problems found by "Check notes". */
     notesCheck?: NotesCheck | null;
+    /** Accessible name of the grid (default: the game board). */
+    label?: string;
     onselect: (cell: number) => void;
   }
 
@@ -30,6 +32,7 @@
     sameDigit = null,
     area = null,
     notesCheck = null,
+    label: boardLabel = t('game.board'),
     onselect,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
@@ -75,7 +78,7 @@
   const focusable = (cell: number) => cell === (selected ?? 0);
 </script>
 
-<div class="board" class:hidden role="grid" aria-label={t('game.board')} bind:this={board}>
+<div class="board" class:hidden role="grid" aria-label={boardLabel} bind:this={board}>
   {#each ROWS as row, r (r)}
     <div class="row" role="row">
       {#each row as cell (cell)}
@@ -197,9 +200,9 @@
     content: '';
     position: absolute;
     /* Tucked into the corner, clear of the "1" note. */
-    top: 4%;
-    left: 4%;
-    width: 13%;
+    top: 3%;
+    left: 3%;
+    width: 10%;
     aspect-ratio: 1;
   }
 
@@ -358,10 +361,13 @@
     color: var(--color-on-primary);
   }
 
-  /* Struck through, not colour alone. */
-  .notes .impossible {
+  /*
+   * Struck through (a drawn line: text-decoration does not reach the grid item's
+   * text reliably), not colour alone. Wins over the identical-number highlight.
+   */
+  .notes .impossible:not(:empty) {
+    background: linear-gradient(transparent 44%, currentColor 44% 56%, transparent 56%);
     color: var(--color-error);
-    text-decoration: line-through 2px;
   }
 
   @keyframes pop {

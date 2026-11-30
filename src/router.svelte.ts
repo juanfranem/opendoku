@@ -1,5 +1,5 @@
 export type Screen =
-  'home' | 'difficulty' | 'game' | 'results' | 'settings' | 'statistics' | 'daily';
+  'home' | 'difficulty' | 'game' | 'results' | 'settings' | 'statistics' | 'daily' | 'learn';
 
 /**
  * Minimal in-memory router on top of the History API, so the browser/system back

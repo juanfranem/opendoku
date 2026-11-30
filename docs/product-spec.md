@@ -54,6 +54,7 @@ Platform limitations to respect:
 | 6   | Settings             | MVP (reduced), full in P2–P3 |
 | 7   | Statistics           | P2                           |
 | 8   | Daily challenge      | P2                           |
+| 9   | Learn techniques     | P5                           |
 
 Navigation stays shallow: every screen is reachable from Home in at most two steps. The browser/system back button must behave like the in-app back button. Leaving the game screen never loses progress (it is auto-saved).
 
@@ -70,7 +71,8 @@ Vertical, centred layout:
 3. Primary button **Play**.
 4. **Daily challenge** [P2] (hidden until implemented).
 5. **Statistics** [P2] (hidden until implemented).
-6. **Settings**.
+6. **Learn techniques** [P5].
+7. **Settings**.
 
 Behaviour of **Play**:
 
@@ -454,6 +456,19 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 - Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Extreme. It is played and recorded like any game, with source "custom".
 - **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
 - Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished game would be lost). The link part is removed from the address afterwards; invalid links show a message.
+
+### 13.2 Learn techniques [P5, done]
+
+A screen, opened from Home, that explains every solving technique the app uses, with a worked example.
+
+- Techniques are listed from easiest to hardest, grouped by the first level that needs them (Novice … Extreme), each with its name and a two-sentence explanation: what to look for, and what it lets you do.
+- Opening a technique shows an example: a real position, generated on the device, where that technique is the easiest next step. The example uses a fixed seed per technique (`learn:<technique>:<n>`), so every player sees the same example on the same generator version, and nothing is bundled or downloaded.
+- The example board shows every remaining candidate as notes and marks:
+  - the cells that make the deduction (dashed outline, as in step-by-step hints);
+  - for simple colouring, the two colours of the chain (colour marks A and B, §6.7);
+  - the result: the digit to place (selected cell, digit highlighted in its notes) or the candidates it removes (struck through, as in _Check notes_).
+- Screen readers get the same through the cell descriptions plus a sentence that names the result ("Removes 4 from 3 cells." or "Place 7 here.").
+- The board is read only. Examples load lazily, one at a time, in the puzzle worker, so the screen opens at once.
 
 ---
 

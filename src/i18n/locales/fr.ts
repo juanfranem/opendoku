@@ -14,6 +14,7 @@ export const fr: Messages = {
   'home.newGame': 'Nouvelle partie',
   'home.dailyChallenge': 'Défi du jour',
   'home.statistics': 'Statistiques',
+  'home.learn': 'Apprendre les techniques',
   'home.settings': 'Réglages',
 
   'difficulty.title': 'Choisissez la difficulté',
@@ -97,6 +98,45 @@ export const fr: Messages = {
   'technique.xyWing': 'XY-Wing',
   'technique.xyzWing': 'XYZ-Wing',
   'technique.simpleColoring': 'coloriage simple',
+  'learn.title': 'Apprendre les techniques',
+  'learn.intro':
+    'Toutes les techniques utilisées par l’app, de la plus facile à la plus difficile. Ouvrez-en une pour voir un exemple réel.',
+  'learn.loading': 'Préparation d’un exemple…',
+  'learn.failed': 'L’exemple n’a pas pu être préparé.',
+  'learn.exampleBoard': 'Exemple de {technique}',
+  'learn.legend.colors':
+    'Cercle et carré : les deux couleurs de la chaîne. Notes barrées : ce qui est éliminé.',
+  'learn.legend':
+    'Contour en pointillés : les cases qui permettent la déduction. Notes barrées : ce qui est éliminé.',
+  'learn.result.place': 'Placez le {digit} dans la case sélectionnée.',
+  'learn.result.removeDigit.one': 'Élimine le {digit} de {count} case.',
+  'learn.result.removeDigit.other': 'Élimine le {digit} de {count} cases.',
+  'learn.result.remove.one': 'Élimine {count} candidat.',
+  'learn.result.remove.other': 'Élimine {count} candidats.',
+  'learn.nakedSingle':
+    'Il ne reste qu’un candidat dans une case : tous les autres chiffres sont déjà dans sa ligne, sa colonne ou son bloc. Placez-le.',
+  'learn.hiddenSingle':
+    'Un chiffre ne peut aller que dans une case d’une ligne, d’une colonne ou d’un bloc. Placez-le là, même si la case a d’autres candidats.',
+  'learn.lockedCandidates':
+    'Dans un bloc, toutes les places possibles d’un chiffre sont sur une même ligne ou colonne (ou l’inverse). Il doit y aller, donc éliminez-le du reste de cette ligne (ou de ce bloc).',
+  'learn.nakedPair':
+    'Deux cases d’une ligne, colonne ou bloc ont les deux mêmes candidats. Ces chiffres vont dans ces cases, donc éliminez-les des autres cases de l’unité.',
+  'learn.hiddenPair':
+    'Deux chiffres ne peuvent aller que dans les deux mêmes cases d’une ligne, colonne ou bloc. Ces cases les contiennent, donc éliminez leurs autres candidats.',
+  'learn.nakedTriple':
+    'Trois cases d’une ligne, colonne ou bloc n’utilisent que trois chiffres à elles toutes. Éliminez ces chiffres des autres cases de l’unité.',
+  'learn.hiddenTriple':
+    'Trois chiffres ne peuvent aller que dans les trois mêmes cases d’une ligne, colonne ou bloc. Éliminez tous les autres candidats de ces cases.',
+  'learn.xWing':
+    'Dans deux lignes, un chiffre ne peut aller que dans les deux mêmes colonnes (ou l’inverse). Il occupe des coins opposés de ce rectangle, donc éliminez-le du reste de ces colonnes.',
+  'learn.swordfish':
+    'Comme un X-Wing sur trois lignes : dans trois lignes, un chiffre ne peut aller que dans les trois mêmes colonnes. Éliminez-le du reste de ces colonnes.',
+  'learn.xyWing':
+    'Une case avec les candidats XY voit une case XZ et une autre YZ. Quoi que contienne la première, l’une des autres vaut Z, donc éliminez Z des cases qui voient les deux.',
+  'learn.xyzWing':
+    'Une case avec les candidats XYZ voit une case XZ et une autre YZ. L’une des trois vaut Z, donc éliminez Z des cases qui voient les trois.',
+  'learn.simpleColoring':
+    'Suivez un chiffre dans les unités où il n’a que deux places, en alternant deux couleurs : une couleur est la bonne. Deux cases de même couleur dans une unité rendent cette couleur fausse ; une case qui voit les deux couleurs ne peut pas contenir le chiffre.',
 
   'pause.title': 'En pause',
   'pause.resume': 'Reprendre',

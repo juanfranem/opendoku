@@ -14,6 +14,7 @@ export const it: Messages = {
   'home.newGame': 'Nuova partita',
   'home.dailyChallenge': 'Sfida del giorno',
   'home.statistics': 'Statistiche',
+  'home.learn': 'Impara le tecniche',
   'home.settings': 'Impostazioni',
 
   'difficulty.title': 'Scegli la difficoltà',
@@ -97,6 +98,45 @@ export const it: Messages = {
   'technique.xyWing': 'XY-Wing',
   'technique.xyzWing': 'XYZ-Wing',
   'technique.simpleColoring': 'colorazione semplice',
+  'learn.title': 'Impara le tecniche',
+  'learn.intro':
+    'Tutte le tecniche usate dall’app, dalla più facile alla più difficile. Aprine una per vedere un esempio reale.',
+  'learn.loading': 'Preparazione di un esempio…',
+  'learn.failed': 'Non è stato possibile preparare l’esempio.',
+  'learn.exampleBoard': 'Esempio di {technique}',
+  'learn.legend.colors':
+    'Cerchio e quadrato: i due colori della catena. Note barrate: ciò che si elimina.',
+  'learn.legend':
+    'Contorno tratteggiato: le caselle che permettono la deduzione. Note barrate: ciò che si elimina.',
+  'learn.result.place': 'Inserisci il {digit} nella casella selezionata.',
+  'learn.result.removeDigit.one': 'Elimina il {digit} da {count} casella.',
+  'learn.result.removeDigit.other': 'Elimina il {digit} da {count} caselle.',
+  'learn.result.remove.one': 'Elimina {count} candidato.',
+  'learn.result.remove.other': 'Elimina {count} candidati.',
+  'learn.nakedSingle':
+    'In una casella resta un solo candidato: tutti gli altri numeri sono già nella sua riga, colonna o riquadro. Inseriscilo.',
+  'learn.hiddenSingle':
+    'Un numero può andare in una sola casella di una riga, colonna o riquadro. Inseriscilo lì, anche se la casella ha altri candidati.',
+  'learn.lockedCandidates':
+    'In un riquadro, tutti i posti possibili di un numero sono sulla stessa riga o colonna (o viceversa). Deve andare lì, quindi eliminalo dal resto di quella riga (o riquadro).',
+  'learn.nakedPair':
+    'Due caselle di una riga, colonna o riquadro hanno gli stessi due candidati. Quei numeri vanno in quelle caselle, quindi eliminali dalle altre caselle dell’unità.',
+  'learn.hiddenPair':
+    'Due numeri possono andare solo nelle stesse due caselle di una riga, colonna o riquadro. Quelle caselle devono contenerli, quindi elimina i loro altri candidati.',
+  'learn.nakedTriple':
+    'Tre caselle di una riga, colonna o riquadro usano solo tre numeri in tutto. Elimina quei numeri dalle altre caselle dell’unità.',
+  'learn.hiddenTriple':
+    'Tre numeri possono andare solo nelle stesse tre caselle di una riga, colonna o riquadro. Elimina ogni altro candidato da quelle caselle.',
+  'learn.xWing':
+    'In due righe, un numero può andare solo nelle stesse due colonne (o viceversa). Occupa angoli opposti di quel rettangolo, quindi eliminalo dal resto di quelle colonne.',
+  'learn.swordfish':
+    'Come un X-Wing con tre linee: in tre righe, un numero può andare solo nelle stesse tre colonne. Eliminalo dal resto di quelle colonne.',
+  'learn.xyWing':
+    'Una casella con candidati XY vede una casella con XZ e un’altra con YZ. Qualunque cosa contenga la prima, una delle altre è Z, quindi elimina Z dalle caselle che le vedono entrambe.',
+  'learn.xyzWing':
+    'Una casella con candidati XYZ vede una casella con XZ e un’altra con YZ. Una delle tre deve essere Z, quindi elimina Z dalle caselle che le vedono tutte e tre.',
+  'learn.simpleColoring':
+    'Segui un numero nelle unità dove ha solo due posti, alternando due colori: uno dei colori è quello giusto. Due caselle dello stesso colore in un’unità rendono sbagliato quel colore; una casella che vede entrambi i colori non può contenere il numero.',
 
   'pause.title': 'In pausa',
   'pause.resume': 'Riprendi',

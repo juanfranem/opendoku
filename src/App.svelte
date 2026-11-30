@@ -19,6 +19,7 @@
   import Settings from './ui/screens/Settings.svelte';
   import Daily from './ui/screens/Daily.svelte';
   import Statistics from './ui/screens/Statistics.svelte';
+  import Learn from './ui/screens/Learn.svelte';
 
   let ready = $state(false);
   /** Puzzle from a share link, waiting for the player to accept it. */
@@ -66,6 +67,8 @@
     <Statistics />
   {:else if router.screen === 'daily'}
     <Daily />
+  {:else if router.screen === 'learn'}
+    <Learn />
   {/if}
 {/if}
 
