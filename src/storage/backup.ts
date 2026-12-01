@@ -8,6 +8,7 @@ import { isDifficulty } from '../domain/difficulty';
 import {
   COLOR_MARKS,
   VALIDATION_MODES,
+  slotOf,
   type GameRules,
   type GameSource,
   type GameState,
@@ -31,12 +32,16 @@ import {
 } from './db';
 
 export const BACKUP_APP = 'opendoku';
-export const BACKUP_SCHEMA_VERSION = 1;
+/** 2: `savedGames` (one per slot, D-021) instead of version 1's single `currentGame`. */
+export const BACKUP_SCHEMA_VERSION = 2;
+/** More than every slot there is (6 levels × 3 variants + daily, practice and custom). */
+const MAX_SAVED_GAMES = 50;
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 
 export interface BackupData {
   settings: Settings;
-  currentGame: GameState | null;
+  /** Unfinished games, at most one per slot. */
+  savedGames: GameState[];
   records: GameRecord[];
 }
 
@@ -221,6 +226,8 @@ function readGame(v: unknown): GameState {
   const values = grid(g.values, size, cellCount);
   if (puzzle.givens.some((d, i) => d !== 0 && values[i] !== d)) fail();
   const hintCells = list(g.hintCells, (c) => int(c, 0, cellCount - 1), cellCount);
+  const undo = list(g.undo, (m) => readMove(m, geometry), 10_000);
+  const redo = list(g.redo, (m) => readMove(m, geometry), 10_000);
   return {
     id: str(g.id),
     puzzle,
@@ -238,11 +245,23 @@ function readGame(v: unknown): GameState {
     hintsUsed: int(g.hintsUsed, 0, cellCount),
     elapsedMs: num(g.elapsedMs, 0),
     status: oneOf(g.status, ['playing'] as const),
-    undo: list(g.undo, (m) => readMove(m, geometry), 10_000),
-    redo: list(g.redo, (m) => readMove(m, geometry), 10_000),
+    undo,
+    redo,
+    // Games saved before bookmarks existed have none.
+    bookmark: g.bookmark == null ? null : int(g.bookmark, 0, undo.length + redo.length),
     startedAt: date(g.startedAt),
     updatedAt: date(g.updatedAt),
   };
+}
+
+/** Keeps the most recently played game of each slot (a hand-edited file may repeat one). */
+function onePerSlot(games: GameState[]): GameState[] {
+  const bySlot = new Map<string, GameState>();
+  for (const game of games) {
+    const kept = bySlot.get(slotOf(game));
+    if (!kept || game.updatedAt > kept.updatedAt) bySlot.set(slotOf(game), game);
+  }
+  return [...bySlot.values()];
 }
 
 /** Parses and validates a backup file's text. Never throws. */
@@ -259,14 +278,20 @@ export function parseBackup(text: string): ParseResult {
     return { ok: false, error: 'invalid' };
   }
   if ((file.schemaVersion as number) > BACKUP_SCHEMA_VERSION) return { ok: false, error: 'tooNew' };
-  // Future schema versions: migrate older `file.data` shapes here before reading.
   try {
     const data = obj(file.data);
+    // Version 1 had a single `currentGame` (or null): read it as a list of one.
+    const games =
+      file.schemaVersion === 1
+        ? data.currentGame == null
+          ? []
+          : [readGame(data.currentGame)]
+        : list(data.savedGames, readGame, MAX_SAVED_GAMES);
     return {
       ok: true,
       data: {
         settings: readSettings(data.settings),
-        currentGame: data.currentGame == null ? null : readGame(data.currentGame),
+        savedGames: onePerSlot(games),
         records: list(data.records, readRecord, 100_000),
       },
     };

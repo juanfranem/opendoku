@@ -76,7 +76,7 @@ opendoku/
 │   │   └── generator.worker.ts
 │   ├── storage/
 │   │   ├── db.ts              # IndexedDB schema, migrations
-│   │   ├── repositories.ts    # settings, currentGame, records, puzzleCache
+│   │   ├── repositories.ts    # settings, saved games, records, puzzleCache
 │   │   └── backup.ts          # Export/import + validation
 │   ├── stores/                # Svelte state bridging UI ↔ domain ↔ storage
 │   ├── i18n/
@@ -184,7 +184,7 @@ IndexedDB database `opendoku`, versioned with explicit migrations.
 | Store         | Key          | Content                                                                        |
 | ------------- | ------------ | ------------------------------------------------------------------------------ |
 | `settings`    | `'settings'` | Single settings object                                                         |
-| `currentGame` | `'current'`  | The unfinished game (`GameState`), if any                                      |
+| `currentGame` | slot         | Unfinished games (`GameState`), one per slot (D-021); `'current'` before v0.28 |
 | `records`     | auto id      | One per finished game: difficulty, result, time, mistakes, hints, date, source |
 | `puzzleCache` | difficulty   | Up to 3 pre-generated puzzles per difficulty (a list, oldest first)            |
 | `meta`        | key          | Device flags: tips seen, last backup, backup reminder dismissed, etc.          |
@@ -198,12 +198,12 @@ IndexedDB database `opendoku`, versioned with explicit migrations.
 ```json
 {
   "app": "opendoku",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "2026-11-29T10:00:00.000Z",
   "appVersion": "0.1.0",
   "data": {
     "settings": {},
-    "currentGame": {},
+    "savedGames": [],
     "records": []
   }
 }
@@ -211,6 +211,7 @@ IndexedDB database `opendoku`, versioned with explicit migrations.
 
 - File name: `opendoku-backup-YYYY-MM-DD.json`.
 - Import: validate structure and types (never trust the file), reject if `app` differs or `schemaVersion` is newer than supported, migrate older versions, confirm, then replace all data in one transaction.
+- Version 1 files had `currentGame` (one game or `null`); they are read as a list of one.
 - `puzzleCache` is not exported.
 
 ## 7. PWA

@@ -3,6 +3,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { geometryOf, isDigit } from '../../domain/board';
   import {
+    canGoToBookmark,
     digitProgress,
     hasColors,
     hintsRemaining,
@@ -15,6 +16,7 @@
   import { shareLink } from '../../share/share';
   import {
     activeDigit,
+    backToCorrect,
     checkBoard,
     clearAllColors,
     colorSelected,
@@ -28,11 +30,13 @@
     selectGroup,
     nextHintPlaces,
     pause,
+    placeBookmark,
     pressPadDigit,
     quit,
     redoMove,
     restart,
     resume,
+    returnToBookmark,
     reviewNotes,
     selectedIsEditable,
     session,
@@ -426,6 +430,17 @@
     {#if onCompletion}
       <Button variant="secondary" onclick={() => useTool(checkBoard)}>{t('pause.check')}</Button>
     {/if}
+    <Button variant="secondary" onclick={() => useTool(placeBookmark)}>
+      {t('tools.setBookmark')}
+    </Button>
+    {#if canGoToBookmark(game)}
+      <Button variant="secondary" onclick={() => useTool(returnToBookmark)}>
+        {t('tools.backToBookmark')}
+      </Button>
+    {/if}
+    <Button variant="secondary" onclick={() => useTool(backToCorrect)}>
+      {t('tools.backToCorrect')}
+    </Button>
     {#if hasColors(game)}
       <Button variant="secondary" onclick={() => useTool(clearAllColors)}>
         {t('pause.clearColors')}

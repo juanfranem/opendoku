@@ -9,17 +9,22 @@ import type { Difficulty } from '../domain/difficulty';
 import {
   addElapsed,
   autoFillNotes,
+  canGoToBookmark,
   checkNotes,
   clearColors,
   createGame,
   cycleColor,
   enterDigit,
   eraseCells,
+  goToBookmark,
   isBoardFull,
   isEditable,
   planHint,
   redo,
   restartGame,
+  rewindToCorrect,
+  setBookmark,
+  slotOf,
   toggleNote,
   toggleNotes,
   undo,
@@ -40,9 +45,9 @@ import { requestPersistentStorageOnce } from '../storage/persistence';
 import {
   addRecord,
   allRecords,
-  deleteCurrentGame,
-  loadCurrentGame,
-  saveCurrentGame,
+  deleteSavedGame,
+  loadSavedGames,
+  saveGame,
 } from '../storage/repositories';
 import { generateInWorker } from '../workers/generator-client';
 import { takePuzzle } from './puzzles';
@@ -63,7 +68,10 @@ export interface GameResult {
 }
 
 interface Session {
+  /** The game being played, or the one Continue resumes (the most recently played). */
   game: GameState | null;
+  /** The other unfinished games, one per slot (D-021), most recently played first. */
+  otherGames: GameState[];
   selected: number | null;
   /** Cells selected together by dragging or Shift+arrows (two or more, `selected` among them); empty otherwise. */
   group: readonly number[];
@@ -87,6 +95,7 @@ interface Session {
 
 export const session = $state<Session>({
   game: null,
+  otherGames: [],
   selected: null,
   group: [],
   notesMode: false,
@@ -117,11 +126,63 @@ function scheduleSave(): void {
 export function flushSave(): void {
   clearTimeout(saveTimer);
   const game = session.game;
-  if (game?.status === 'playing') void saveCurrentGame($state.snapshot(game) as GameState);
+  if (game?.status === 'playing') void saveGame($state.snapshot(game) as GameState);
 }
 
 export async function initGameSession(): Promise<void> {
-  session.game = await loadCurrentGame();
+  const games = (await loadSavedGames()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  session.game = games[0] ?? null;
+  session.otherGames = games.slice(1);
+}
+
+/** Every unfinished game, the active one first. */
+export const savedGames = (): GameState[] =>
+  [session.game, ...session.otherGames].filter(
+    (g): g is GameState => g !== null && g.status === 'playing',
+  );
+
+/** The unfinished game saved in a slot (see `slotOf`), if any. */
+export const savedGameIn = (slot: string): GameState | undefined =>
+  savedGames().find((g) => slotOf(g) === slot);
+
+/**
+ * Makes `game` the active game. The previous one stays saved in its slot, unless
+ * `game` takes that slot (a new game replaces the old one of its slot).
+ */
+function activate(game: GameState): void {
+  flushSave();
+  session.otherGames = savedGames().filter((g) => g !== game && slotOf(g) !== slotOf(game));
+  session.game = game;
+}
+
+/** After the active game ends: the most recently played other game becomes active. */
+function promoteNext(): void {
+  const [next = null, ...rest] = session.otherGames;
+  session.game = next;
+  session.otherGames = rest;
+}
+
+/** Clears selection, input mode and the marks of checks and hints for a game that (re)starts. */
+function resetBoardUi(): void {
+  session.selected = null;
+  session.group = [];
+  session.notesMode = false;
+  session.pickedDigit = null;
+  clearHintSteps();
+  session.revealMistakes = false;
+  session.notesCheck = null;
+}
+
+/** Resumes the unfinished game of a slot. */
+export function resumeSaved(slot: string, { replace = false } = {}): void {
+  const game = savedGameIn(slot);
+  if (!game) return;
+  if (game !== session.game) {
+    activate(game);
+    resetBoardUi();
+  }
+  session.paused = false;
+  navigate('game', { replace });
 }
 
 // ---------------------------------------------------------------------------
@@ -201,7 +262,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
   session.loading = true;
   try {
     const puzzle = await getPuzzle();
-    session.game = createGame({
+    const game = createGame({
       id: newId(),
       puzzle,
       // Rules are fixed when the game starts; changing settings later affects new games only.
@@ -214,14 +275,9 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
       source,
       now: now(),
     });
-    session.selected = null;
-    session.group = [];
-    session.notesMode = false;
-    session.pickedDigit = null;
-    clearHintSteps();
+    activate(game);
+    resetBoardUi();
     session.paused = false;
-    session.revealMistakes = false;
-    session.notesCheck = null;
     flushSave();
     navigate('game', { replace: true });
   } finally {
@@ -232,23 +288,18 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
 export function restart(): void {
   if (!session.game) return;
   session.game = restartGame(session.game, newId(), now());
-  session.selected = null;
-  session.group = [];
-  session.notesMode = false;
-  session.pickedDigit = null;
-  clearHintSteps();
-  session.revealMistakes = false;
-  session.notesCheck = null;
+  resetBoardUi();
   flushSave();
   resume();
 }
 
-/** Abandons the current game. Abandoned games are not recorded. */
+/** Abandons the current game. Abandoned games are not recorded; other saved games stay. */
 export async function quit(): Promise<void> {
   stopClock();
-  session.game = null;
+  const game = session.game;
+  promoteNext();
   session.paused = false;
-  await deleteCurrentGame();
+  if (game) await deleteSavedGame(slotOf(game));
   navigate('home', { replace: true });
 }
 
@@ -274,7 +325,7 @@ async function finish(game: GameState): Promise<void> {
       .map((r) => r.elapsedMs),
   );
   if (recorded) await addRecord(record);
-  await deleteCurrentGame();
+  await deleteSavedGame(slotOf(game));
   session.lastResult = {
     record,
     personalBest: recorded && record.result === 'won' && record.elapsedMs < bestBefore,
@@ -282,7 +333,7 @@ async function finish(game: GameState): Promise<void> {
     givens: [...game.puzzle.givens],
     variant: game.puzzle.variant ?? 'classic',
   };
-  session.game = null;
+  promoteNext();
   session.paused = false;
   navigate('results', { replace: true });
 }
@@ -524,6 +575,31 @@ export function reviewNotes(): void {
   ].filter(Boolean);
   // The toast is a polite live region, so screen readers announce it too.
   showToast(parts.length ? parts.join(' ') : t('game.notes.fine'), 8000);
+}
+
+/** Remembers this point of the game, to come back after trying a guess. */
+export function placeBookmark(): void {
+  const game = session.game;
+  if (game?.status !== 'playing') return;
+  session.game = setBookmark(game);
+  scheduleSave();
+  showToast(t('game.bookmark.set'));
+}
+
+export function returnToBookmark(): void {
+  const game = session.game;
+  if (!game || !canGoToBookmark(game)) return;
+  apply(goToBookmark(game, now()));
+  showToast(t('game.bookmark.back'));
+}
+
+/** Undoes moves until no wrong number is left on the board. */
+export function backToCorrect(): void {
+  const game = session.game;
+  if (game?.status !== 'playing') return;
+  const { state, moves } = rewindToCorrect(game, now());
+  apply(state);
+  showToast(moves === 0 ? t('game.rewind.none') : tCount('game.rewind', moves));
 }
 
 export function undoMove(): void {

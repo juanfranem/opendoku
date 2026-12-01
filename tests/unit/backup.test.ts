@@ -35,7 +35,7 @@ function sampleData(): BackupData {
       mistakeLimit: null,
       accent: 'green',
     },
-    currentGame: game,
+    savedGames: [game],
     records: [record],
   };
 }
@@ -58,7 +58,7 @@ describe('backup', () => {
   });
 
   it('accepts a backup without a game in progress', () => {
-    const data = { ...sampleData(), currentGame: null };
+    const data = { ...sampleData(), savedGames: [] };
     expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
   });
 
@@ -73,20 +73,20 @@ describe('backup', () => {
 
   it('keeps colour marks, defaults them for older games and rejects bad ones', () => {
     const data = sampleData();
-    data.currentGame = cycleColor(data.currentGame!, 5);
+    data.savedGames = [cycleColor(data.savedGames[0]!, 5)];
     expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
 
-    const older = parseBackup(tamper((f) => delete f.data.currentGame.colors));
-    expect(older.ok && older.data.currentGame?.colors.every((c) => c === 0)).toBe(true);
-    expect(parseBackup(tamper((f) => (f.data.currentGame.colors[0] = 7))).ok).toBe(false);
+    const older = parseBackup(tamper((f) => delete f.data.savedGames[0].colors));
+    expect(older.ok && older.data.savedGames[0]?.colors.every((c) => c === 0)).toBe(true);
+    expect(parseBackup(tamper((f) => (f.data.savedGames[0].colors[0] = 7))).ok).toBe(false);
   });
 
   it('keeps a time to beat on custom games and rejects a bad one', () => {
     const data = sampleData();
-    data.currentGame = { ...data.currentGame!, source: { kind: 'custom', target: 754_000 } };
+    data.savedGames = [{ ...data.savedGames[0]!, source: { kind: 'custom', target: 754_000 } }];
     expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
     const bad = (target: unknown) =>
-      tamper((f) => (f.data.currentGame.source = { kind: 'custom', target }));
+      tamper((f) => (f.data.savedGames[0].source = { kind: 'custom', target }));
     expect(parseBackup(bad(-1)).ok).toBe(false);
     expect(parseBackup(bad('fast')).ok).toBe(false);
   });
@@ -94,13 +94,45 @@ describe('backup', () => {
   it('keeps the variant of a diagonal game and of the settings', () => {
     const data = sampleData();
     data.settings = { ...data.settings, variant: 'diagonal' };
-    data.currentGame = {
-      ...data.currentGame!,
-      puzzle: { ...data.currentGame!.puzzle, variant: 'diagonal' },
-    };
+    data.savedGames = [
+      {
+        ...data.savedGames[0]!,
+        puzzle: { ...data.savedGames[0]!.puzzle, variant: 'diagonal' },
+      },
+    ];
     expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
-    const bad = tamper((f) => (f.data.currentGame.puzzle.variant = 'hexagon'));
+    const bad = tamper((f) => (f.data.savedGames[0].puzzle.variant = 'hexagon'));
     expect(parseBackup(bad).ok).toBe(false);
+  });
+
+  it('reads the single game of a version 1 file as a list of one', () => {
+    const data = sampleData();
+    const v1 = JSON.parse(serialise(data));
+    v1.schemaVersion = 1;
+    v1.data.currentGame = v1.data.savedGames[0];
+    delete v1.data.savedGames;
+    expect(parseBackup(JSON.stringify(v1))).toEqual({ ok: true, data });
+    v1.data.currentGame = null;
+    const empty = parseBackup(JSON.stringify(v1));
+    expect(empty.ok && empty.data.savedGames).toEqual([]);
+  });
+
+  it('keeps one game per slot, the most recently played', () => {
+    const data = sampleData();
+    const game = data.savedGames[0]!;
+    const daily = { ...game, id: 'g2', source: { kind: 'daily', date: '2026-11-29' } } as const;
+    const newer = { ...game, id: 'g3', updatedAt: '2026-11-30T10:00:00.000Z' };
+    const result = parseBackup(serialise({ ...data, savedGames: [game, daily, newer] }));
+    expect(result.ok && result.data.savedGames.map((g) => g.id)).toEqual(['g3', 'g2']);
+  });
+
+  it('keeps a bookmark within the history and rejects one beyond it', () => {
+    const data = sampleData();
+    data.savedGames = [{ ...data.savedGames[0]!, bookmark: 1 }];
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+    const older = parseBackup(tamper((f) => delete f.data.savedGames[0].bookmark));
+    expect(older.ok && older.data.savedGames[0]?.bookmark).toBeNull();
+    expect(parseBackup(tamper((f) => (f.data.savedGames[0].bookmark = 99))).ok).toBe(false);
   });
 
   it('rejects an unknown input mode', () => {
@@ -122,17 +154,17 @@ describe('backup', () => {
     ['a newer schema', tamper((f) => (f.schemaVersion = BACKUP_SCHEMA_VERSION + 1)), 'tooNew'],
     ['a huge file', 'x'.repeat(MAX_BACKUP_BYTES + 1), 'tooLarge'],
     ['a bad theme', tamper((f) => (f.data.settings.theme = 'neon')), 'invalid'],
-    ['a short grid', tamper((f) => f.data.currentGame.values.pop()), 'invalid'],
-    ['an out-of-range digit', tamper((f) => (f.data.currentGame.values[2] = 12)), 'invalid'],
-    ['an overwritten given', tamper((f) => (f.data.currentGame.values[0] = 9)), 'invalid'],
+    ['a short grid', tamper((f) => f.data.savedGames[0].values.pop()), 'invalid'],
+    ['an out-of-range digit', tamper((f) => (f.data.savedGames[0].values[2] = 12)), 'invalid'],
+    ['an overwritten given', tamper((f) => (f.data.savedGames[0].values[0] = 9)), 'invalid'],
     [
       'a solution contradicting givens',
-      tamper((f) => (f.data.currentGame.puzzle.solution[0] = 9)),
+      tamper((f) => (f.data.savedGames[0].puzzle.solution[0] = 9)),
       'invalid',
     ],
     ['an unknown difficulty', tamper((f) => (f.data.records[0].difficulty = 'insane')), 'invalid'],
     ['a bad date', tamper((f) => (f.data.records[0].finishedAt = 'yesterday')), 'invalid'],
-    ['a malformed move', tamper((f) => (f.data.currentGame.undo[0].before = [])), 'invalid'],
+    ['a malformed move', tamper((f) => (f.data.savedGames[0].undo[0].before = [])), 'invalid'],
     ['records that are not a list', tamper((f) => (f.data.records = {})), 'invalid'],
   ])('rejects %s', (_, text, error) => {
     expect(parseBackup(text)).toEqual({ ok: false, error });

@@ -121,14 +121,17 @@ Usability
 - ☑ Lighter pause menu: move game tools (fill in notes, check notes, check board, clear colours) to a Tools menu in the game header, hide Keyboard shortcuts on touch-only devices, and style Restart and Quit as destructive.
 - ☑ Difficulty cards show the player's best time and number of wins for that level.
 
-## Phase 7 — Gameplay (not yet specified)
+## Phase 7 — Gameplay
 
-- ☐ Several unfinished games at once: one saved game per difficulty, plus the daily challenge apart, so starting one no longer discards another. Changes the saved-game storage and the backup format.
-- ☐ Bookmarks: save a point in the game, try a guess, and go back to that point.
-- ☐ "Back to the last correct state": undo in one step to just before the first wrong digit.
-- ☐ Corner and centre notes as two kinds of notes, as used by advanced players.
+- ☑ Several unfinished games at once: one saved game per level of each variant, plus the daily challenge, a practice replay and an entered puzzle apart (D-021), so starting one no longer discards another. Changes the saved-game storage and the backup format.
+- ☑ Bookmarks: save a point in the game, try a guess, and go back to that point.
+- ☑ "Back to the last correct state": undo in one step to just before the first wrong digit.
 
 ## Phase 8 — Ideas (not committed)
+
+Gameplay
+
+- ☐ Corner and centre notes as two kinds of notes, as used by advanced players. Moved from Phase 7: a second kind of note clashes with the positional 3 × 3 notes in the same cell, and touches undo, erase, check notes, backups and screen-reader text, for a small group of players.
 
 Variants (D-019 geometry)
 

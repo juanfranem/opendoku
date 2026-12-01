@@ -139,3 +139,11 @@ A puzzle may carry `variant: 'six'`: a 6 × 6 board with 2 × 3 boxes and digits
 - **Why:** it reuses the D-019 design: one description of the board feeds the solvers, the generator, the rules, the board, the pad, backups and share links, so there is no second implementation for children.
 - **Alternatives:** a separate small-board mode with its own components (duplicated logic); recording 6 × 6 games with a variant field and filtering them in every statistic (more surface for little value).
 - **Consequences:** classic and diagonal geometries keep exactly their previous values and the brute-force search keeps its order, so their puzzles are unchanged (puzzle snapshot test; GENERATOR_VERSION stays 1). Only Novice, Easy and Medium exist for 6 × 6 (Medium: same techniques as Easy, fewer clues), because harder techniques hardly ever apply on a 6 × 6 board and searching for them is slow. 6 × 6 games are not recorded, so statistics, streaks, personal bests and achievements stay about 9 × 9 play. 6 × 6 puzzles are not pre-generated (they take milliseconds).
+
+## D-021 — One saved game per slot
+
+Unfinished games are kept side by side, one per slot: each level of each variant for random games (`random:<variant>:<difficulty>`), today's daily challenge (`daily`), a daily practice replay (`practice`) and an entered or shared puzzle (`custom`). Starting a game only replaces the game of its own slot.
+
+- **Why:** starting the daily challenge, or an Expert game on the bus, should not throw away a Hard game in progress. Slots keep the rule simple to explain ("one game per level") and bound the number of saved games.
+- **Alternatives:** an unlimited list of saved games (needs management screens and grows without limit); keeping a single game (the problem this solves).
+- **Consequences:** the `currentGame` store keeps one entry per slot (key = slot), so the database version does not change; the old `'current'` entry moves to its slot on first load. Backups move to schema version 2 with `savedGames` (a list) instead of `currentGame`; version 1 files still import. Older app versions reject version 2 files as too new. Continue on Home resumes the most recently played game.

@@ -92,7 +92,7 @@ describe('6 × 6 board', () => {
     const game = toggleNote(createGame({ id: 'g', puzzle, now: NOW }), cell, 3, NOW);
     const data = {
       settings: { ...DEFAULT_SETTINGS, variant: 'six' as const },
-      currentGame: game,
+      savedGames: [game],
       records: [],
     };
     expect(parseBackup(JSON.stringify(createBackup(data, NOW, '0.26.0')))).toEqual({

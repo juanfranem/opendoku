@@ -4,6 +4,7 @@ import {
   emptyCells,
   readMeta,
   readSavedGame,
+  readSavedGames,
   readStored,
   startGame,
   waitForSavedGame,
@@ -409,4 +410,70 @@ test('skips the tips', async ({ page }) => {
   await startGame(page);
   await page.getByRole('button', { name: 'Skip tips' }).click();
   await expect(page.locator('.tip')).toHaveCount(0);
+});
+
+test('keeps one saved game per level and resumes each', async ({ page }) => {
+  const novice = await startGame(page, 'Novice');
+  const index = emptyCells(novice)[0]!;
+  await cell(page, index).click();
+  await page.keyboard.press(String(novice.puzzle.solution[index]));
+  await expect
+    .poll(async () => (await readSavedGame(page))?.values[index])
+    .toBe(novice.puzzle.solution[index]);
+
+  // A game of another level does not replace it.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await expect(page.locator('.level', { hasText: 'Novice' })).toContainText('In progress');
+  await page.getByRole('button', { name: /^Easy/ }).click();
+  await expect(page.getByRole('heading', { name: 'Easy' })).toBeVisible({ timeout: 15_000 });
+  await expect.poll(async () => (await readSavedGames(page)).length).toBe(2);
+
+  // Home lists both; picking Novice resumes it as it was.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Saved games (2)' }).click();
+  await page
+    .getByRole('dialog', { name: 'Saved games' })
+    .getByRole('button', { name: /^Novice/ })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Novice' })).toBeVisible();
+  await expect(cell(page, index)).toContainText(String(novice.puzzle.solution[index]));
+
+  // Choosing a level with a saved game asks first: Continue resumes it.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByRole('button', { name: /^Easy/ }).click();
+  await page
+    .getByRole('dialog', { name: 'Continue your game?' })
+    .getByRole('button', { name: 'Continue' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Easy' })).toBeVisible();
+});
+
+test('goes back to a bookmark and to the last correct state', async ({ page }) => {
+  const game = await startGame(page);
+  const [a, b] = emptyCells(game);
+  const wrongDigit = (cellIndex: number) => (game.puzzle.solution[cellIndex]! % 9) + 1;
+  const tool = async (name: string) => {
+    await page.getByRole('button', { name: 'Tools' }).click();
+    await page.getByRole('button', { name }).click();
+  };
+
+  await cell(page, a!).click();
+  await page.keyboard.press(String(game.puzzle.solution[a!]));
+  await tool('Set bookmark');
+  await expect(page.getByText(/^Bookmark set/)).toBeVisible();
+
+  await cell(page, b!).click();
+  await page.keyboard.press(String(wrongDigit(b!)));
+  await expect(cell(page, b!)).toContainText(String(wrongDigit(b!)));
+  await tool('Back to bookmark');
+  await expect(cell(page, b!)).not.toContainText(String(wrongDigit(b!)));
+  await expect(cell(page, a!)).toContainText(String(game.puzzle.solution[a!]));
+
+  await cell(page, b!).click();
+  await page.keyboard.press(String(wrongDigit(b!)));
+  await tool('Back to last correct state');
+  await expect(page.getByText('Took back 1 move.')).toBeVisible();
+  await expect(cell(page, b!)).not.toContainText(String(wrongDigit(b!)));
 });

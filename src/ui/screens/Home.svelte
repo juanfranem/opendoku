@@ -3,6 +3,7 @@
     ChartNoAxesColumn,
     Check,
     GraduationCap,
+    Layers,
     Play,
     Plus,
     Settings,
@@ -10,18 +11,40 @@
   } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { completedDailyDates, localDateKey } from '../../domain/daily';
-  import { t } from '../../i18n/index.svelte';
+  import { progressRatio, slotOf, type GameState } from '../../domain/game';
+  import { getLocale, t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
   import { dismissBackupReminder, downloadBackup, isBackupReminderDue } from '../../stores/data';
-  import { session } from '../../stores/game.svelte';
+  import { resumeSaved, savedGames, session } from '../../stores/game.svelte';
   import Button from '../components/Button.svelte';
+  import Dialog from '../components/Dialog.svelte';
   import Logo from '../components/Logo.svelte';
   import { formatDuration } from '../format';
 
   const saved = $derived(session.game?.status === 'playing' ? session.game : null);
   let dailyDone = $state(false);
   let remindBackup = $state(false);
+  let listOpen = $state(false);
+
+  /** Every unfinished game, most recently played first (D-021). */
+  const games = $derived(savedGames());
+  const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }));
+
+  /** "Expert · Diagonal", "Daily challenge · Hard", "Your puzzle · Medium"… */
+  function title(game: GameState): string {
+    const level = t(`difficulty.${game.puzzle.difficulty}`);
+    const kind =
+      game.source.kind === 'daily'
+        ? t('home.dailyChallenge')
+        : game.source.kind === 'dailyPractice'
+          ? t('saved.practice')
+          : game.source.kind === 'custom'
+            ? t('saved.custom')
+            : null;
+    if (kind) return `${kind} · ${level}`;
+    return game.puzzle.variant ? `${level} · ${t(`variant.${game.puzzle.variant}`)}` : level;
+  }
 
   onMount(async () => {
     void isBackupReminderDue().then((due) => (remindBackup = due));
@@ -50,6 +73,12 @@
           </small>
         </span>
       </Button>
+      {#if games.length > 1}
+        <Button variant="secondary" onclick={() => (listOpen = true)}>
+          {#snippet icon()}<Layers size={20} />{/snippet}
+          {t('home.savedGames', { count: games.length })}
+        </Button>
+      {/if}
       <Button variant="secondary" onclick={() => navigate('difficulty')}>
         {#snippet icon()}<Plus size={20} />{/snippet}
         {t('home.newGame')}
@@ -108,7 +137,43 @@
   {/if}
 </main>
 
+<Dialog open={listOpen} title={t('saved.title')} oncancel={() => (listOpen = false)}>
+  <ul class="saved">
+    {#each games as game (slotOf(game))}
+      <li>
+        <Button
+          variant="secondary"
+          onclick={() => {
+            listOpen = false;
+            resumeSaved(slotOf(game));
+          }}
+        >
+          <span class="stack">
+            {title(game)}
+            <small>
+              {t('saved.detail', {
+                time: formatDuration(game.elapsedMs),
+                percent: percent.format(progressRatio(game)),
+              })}
+            </small>
+          </span>
+        </Button>
+      </li>
+    {/each}
+  </ul>
+  <Button variant="text" onclick={() => (listOpen = false)}>{t('common.cancel')}</Button>
+</Dialog>
+
 <style>
+  .saved {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .badge {
     display: inline-flex;
     align-items: center;

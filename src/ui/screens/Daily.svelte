@@ -9,9 +9,9 @@
   } from '../../domain/daily';
   import type { GameRecord } from '../../domain/records';
   import { getLocale, t, tCount } from '../../i18n/index.svelte';
-  import { goBack, navigate } from '../../router.svelte';
+  import { goBack } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
-  import { session, startDailyGame } from '../../stores/game.svelte';
+  import { resumeSaved, savedGameIn, session, startDailyGame } from '../../stores/game.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import Dialog from '../components/Dialog.svelte';
@@ -39,8 +39,11 @@
   const todayRecord = $derived(
     records.find((r) => r.result === 'won' && r.source.kind === 'daily' && r.source.date === today),
   );
+  // Daily challenges and practice replays each have their own saved game (D-021).
+  const savedDaily = $derived(savedGameIn('daily'));
+  const savedPractice = $derived(savedGameIn('practice'));
   const inProgress = $derived(
-    session.game?.source.kind === 'daily' && session.game.source.date === today,
+    savedDaily?.source.kind === 'daily' && savedDaily.source.date === today,
   );
 
   const locale = $derived(getLocale());
@@ -92,13 +95,10 @@
     month = new Date(month.getFullYear(), month.getMonth() + delta, 1);
   }
 
-  const unfinished = $derived(session.game?.status === 'playing');
-
   function practise(date: Date): void {
-    const key = localDateKey(date);
-    const source = session.game?.source;
-    if (unfinished && source?.kind === 'dailyPractice' && source.date === key)
-      navigate('game', { replace: true });
+    const source = savedPractice?.source;
+    if (source?.kind === 'dailyPractice' && source.date === localDateKey(date))
+      resumeSaved('practice', { replace: true });
     else practiceDate = date;
   }
 
@@ -109,8 +109,9 @@
   }
 
   function play(): void {
-    if (inProgress) navigate('game', { replace: true });
-    else if (session.game?.status === 'playing') confirmReplace = true;
+    if (inProgress) resumeSaved('daily', { replace: true });
+    // An unfinished challenge of an earlier day would be replaced.
+    else if (savedDaily) confirmReplace = true;
     else void startDailyGame(today);
   }
 </script>
@@ -222,7 +223,7 @@
 <Dialog
   open={confirmReplace}
   title={t('confirm.newGame.title')}
-  description={t('confirm.newGame.body')}
+  description={t('confirm.replace.daily')}
   oncancel={() => (confirmReplace = false)}
 >
   <Button
@@ -240,7 +241,7 @@
 <Dialog
   open={practiceDate !== null}
   title={t('daily.practice.title', { date: practiceDate ? longDate.format(practiceDate) : '' })}
-  description={[t('daily.practice.body'), unfinished ? t('confirm.newGame.body') : '']
+  description={[t('daily.practice.body'), savedPractice ? t('confirm.replace.practice') : '']
     .filter(Boolean)
     .join(' ')}
   oncancel={() => (practiceDate = null)}

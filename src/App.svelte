@@ -11,7 +11,7 @@
   import type { Puzzle } from './domain/generator';
   import { t } from './i18n/index.svelte';
   import { navigate, router } from './router.svelte';
-  import { initGameSession, session, startCustomGame } from './stores/game.svelte';
+  import { initGameSession, savedGameIn, session, startCustomGame } from './stores/game.svelte';
   import { showToast } from './stores/toast.svelte';
   import Button from './ui/components/Button.svelte';
   import Dialog from './ui/components/Dialog.svelte';
@@ -106,7 +106,7 @@
     description={[
       t('shared.body', { difficulty: t(`difficulty.${shared.difficulty}`) }),
       sharedTarget === null ? '' : t('shared.target', { time: formatDuration(sharedTarget) }),
-      session.game?.status === 'playing' ? t('confirm.newGame.body') : '',
+      savedGameIn('custom') ? t('confirm.replace.custom') : '',
     ]
       .filter(Boolean)
       .join(' ')}

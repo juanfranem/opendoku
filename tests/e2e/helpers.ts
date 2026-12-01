@@ -5,25 +5,32 @@ interface StoredGame {
   puzzle: { givens: number[]; solution: number[] };
   rules: { validation: string };
   source: { kind: string; date?: string };
+  updatedAt: string;
 }
 
-/** Reads the saved game straight from IndexedDB (what the app would restore). */
-export async function readSavedGame(page: Page): Promise<StoredGame | null> {
-  return page.evaluate(
+/** Every saved game straight from IndexedDB (one per slot), most recently played first. */
+export async function readSavedGames(page: Page): Promise<StoredGame[]> {
+  const games = await page.evaluate(
     () =>
-      new Promise<StoredGame | null>((resolve, reject) => {
+      new Promise<StoredGame[]>((resolve, reject) => {
         const open = indexedDB.open('opendoku');
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const request = open.result
             .transaction('currentGame')
             .objectStore('currentGame')
-            .get('current');
-          request.onsuccess = () => resolve((request.result as StoredGame | undefined) ?? null);
+            .getAll();
+          request.onsuccess = () => resolve(request.result as StoredGame[]);
           request.onerror = () => reject(request.error);
         };
       }),
   );
+  return games.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** The most recently played saved game (what Continue restores), or null. */
+export async function readSavedGame(page: Page): Promise<StoredGame | null> {
+  return (await readSavedGames(page))[0] ?? null;
 }
 
 export async function waitForSavedGame(page: Page): Promise<StoredGame> {

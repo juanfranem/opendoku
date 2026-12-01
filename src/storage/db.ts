@@ -103,7 +103,8 @@ export const DEFAULT_SETTINGS: Settings = {
 
 interface OpendokuSchema extends DBSchema {
   settings: { key: 'settings'; value: Settings };
-  currentGame: { key: 'current'; value: GameState };
+  /** Unfinished games keyed by slot (D-021); the key was `'current'` for the single game before. */
+  currentGame: { key: string; value: GameState };
   records: { key: string; value: GameRecord; indexes: { byDifficulty: Difficulty } };
   /** Pre-generated puzzles per difficulty, oldest first (a single puzzle in stores from before v0.22). */
   puzzleCache: { key: Difficulty; value: Puzzle[] | Puzzle };

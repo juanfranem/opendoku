@@ -79,6 +79,8 @@ Behaviour of **Play**:
 - If an unfinished game exists → offer **Continue** (shows difficulty and elapsed time) and **New game**.
 - Otherwise → open difficulty selection.
 
+**Saved games** [P7]: unfinished games are kept side by side, one per slot (D-021): each level of each variant, today's daily challenge, a daily practice replay and an entered or shared puzzle. Continue resumes the most recently played one. When two or more are saved, a **Saved games** button (with their count) opens a list: each row shows the game's title (level, variant or kind), elapsed time and progress; tapping one resumes it.
+
 Daily challenge [P2]: opens today's challenge and shows whether it has been completed.
 
 **App shortcuts** [P6]: the installed app offers two shortcuts on its icon (long press or right click, where the system supports it): **Play** and **Daily challenge**. Play opens the unfinished game if there is one, otherwise Home; Daily challenge opens its screen. They use the address hash (`#open=play`, `#open=daily`), which is removed once read. Their names are in English, because the web app manifest has a single language.
@@ -112,7 +114,7 @@ Personal record [P6]: once a level has been won, its card adds the best time and
 
 Difficulty is defined by the techniques needed to solve the puzzle without guessing, not only by the number of empty cells. Exact grading rules are in [architecture.md](architecture.md#puzzle-generation).
 
-If starting a new game would discard an unfinished one, ask for confirmation.
+A card whose level already has a saved game (§3) shows "In progress · 3:21" [P7]. Selecting it asks: **Continue** (resumes that game), **New game** (replaces it, after which it is lost) or **Cancel**. Games of other levels are never touched.
 
 ---
 
@@ -241,6 +243,8 @@ Every change is recorded in a history: place value, erase value, toggle note, cl
 - **Mistakes counted are never refunded by undo** (the counter tracks mistakes made, not mistakes present).
 - **Hints are not refunded by undo**; undoing a hint removes the value but the hint stays counted.
 - History is persisted with the game.
+- **Bookmark** [P7] (Tools menu): _Set bookmark_ remembers the current point in the history, so the player can try a guess and come back. One per game: setting it again moves it. _Back to bookmark_ (while one is set and the board is not at it) undoes, or redoes, moves until the board is exactly as it was then, as one action; those moves stay available to redo or undo. Mistakes and hints are not refunded. Making a new move after undoing past the bookmark removes it, since the board can no longer get back there. Saved with the game and in backups. A notice confirms each action.
+- **Back to the last correct state** [P7] (Tools menu): undoes moves until no wrong number is left on the board, as one action (redo steps forward again). A notice says how many moves were taken back, or that there was nothing to take back. Like _Check board_, it tells whether the board had wrong numbers, also with "Check numbers: At the end".
 
 ### 6.5 Erase
 
@@ -486,10 +490,10 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 - Difficulty by weekday: Mon/Tue Easy · Wed/Thu Medium · Fri/Sat Hard · Sun Expert.
 - Shows today's status (not started · in progress · completed with time). A day counts as completed only when won; after a loss it can be tried again.
 - Once completed, today's challenge cannot be replayed ("Come back tomorrow").
-- Starting it while another game is unfinished asks for confirmation.
+- Today's challenge has its own saved game (§3), so starting it never touches other games; it asks for confirmation only when an unfinished challenge of an earlier day would be replaced.
 - Calendar history (month view, navigable back in time) marks completed days; current and best participation streaks (consecutive completed days). The current streak is kept until a full day is missed.
 - Home shows a "Done today" badge on the Daily challenge button.
-- Replaying past days for practice [P3, done]: any day before today in the calendar can be tapped to play that day's puzzle again, after a confirmation (which also warns when an unfinished game would be lost). Practice games count in statistics like any finished game, but never count for streaks, the calendar or "Done today". Tapping the day of an unfinished practice game resumes it.
+- Replaying past days for practice [P3, done]: any day before today in the calendar can be tapped to play that day's puzzle again, after a confirmation (which also warns when an unfinished practice game of another day would be lost). Practice games count in statistics like any finished game, but never count for streaks, the calendar or "Done today". Tapping the day of an unfinished practice game resumes it.
 
 ### 13.1 Entering and sharing puzzles [P4, done]
 
@@ -498,7 +502,7 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 - Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Extreme. It is played and recorded like any game, with source "custom".
 - **Print puzzle** (pause menu) [P5, done] opens the browser's print dialog with a clean sheet: the title (difficulty, and variant if any) and the board with the givens only, no values, notes or colours of the game in progress. Diagonal cells of a diagonal puzzle are shaded. The sheet is always black on white, whatever the theme. The browser's own Print command on the game screen prints the same sheet. Hidden where the browser has no print dialog.
 - **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
-- Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished game would be lost). The link part is removed from the address afterwards; invalid links show a message.
+- Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished entered or shared puzzle would be lost). The link part is removed from the address afterwards; invalid links show a message.
 - **Beat my time** [P5, done]: after winning any game, the results screen offers **Challenge a friend**, which shares the puzzle link with the winning time added (`…/#puzzle=<81 digits>&time=<seconds>`) and the text "Can you beat my time of 12:34?".
   - Opening such a link shows "Time to beat: 12:34" in the dialog and, while playing, next to the timer.
   - The results screen then says by how much the time was beaten, or how far off it was. A lost game says nothing about it.
@@ -541,7 +545,7 @@ All motion is disabled or reduced when `prefers-reduced-motion` is set.
 
 ### 15.1 What is saved
 
-- **Current game:** puzzle, solution, current values, notes, hint cells, colour marks, history (undo/redo stacks), elapsed time, mistakes, hints used, difficulty, seed, generator version, validation mode at start.
+- **Saved games** (one per slot, §3): puzzle, solution, current values, notes, hint cells, colour marks, history (undo/redo stacks), elapsed time, mistakes, hints used, difficulty, seed, generator version, validation mode at start, bookmark.
 - **Settings.**
 - **Game records:** one per finished game (won or lost).
 - **Pre-generated puzzles** (up to 3 per difficulty, cache only — not exported).

@@ -16,7 +16,14 @@
   import { t, tCount } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
-  import { session, startCustomGame, startNewGame } from '../../stores/game.svelte';
+  import { randomSlot } from '../../domain/game';
+  import {
+    resumeSaved,
+    savedGameIn,
+    session,
+    startCustomGame,
+    startNewGame,
+  } from '../../stores/game.svelte';
   import { settings, updateSettings } from '../../stores/settings.svelte';
   import Button from '../components/Button.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
@@ -68,9 +75,14 @@
   /** Levels of the chosen variant (fewer on the 6 × 6 board), easiest first. */
   const levels = $derived(difficultiesFor(settings.variant));
 
+  /** The unfinished game of a level (in the chosen variant), if any. */
+  const savedFor = (difficulty: Difficulty) =>
+    savedGameIn(randomSlot(settings.variant, difficulty));
+
+  /** Only the level's own saved game can be replaced (D-021): ask before that. */
   function choose(difficulty: Difficulty): void {
     if (session.loading) return;
-    if (session.game?.status === 'playing') pending = difficulty;
+    if (savedFor(difficulty)) pending = difficulty;
     else void startNewGame(difficulty);
   }
 
@@ -78,6 +90,12 @@
     const difficulty = pending;
     pending = null;
     if (difficulty) void startNewGame(difficulty);
+  }
+
+  function continueSaved(): void {
+    const difficulty = pending;
+    pending = null;
+    if (difficulty) resumeSaved(randomSlot(settings.variant, difficulty), { replace: true });
   }
 </script>
 
@@ -95,6 +113,7 @@
   <ul class="levels" aria-busy={session.loading}>
     {#each levels as difficulty, index (difficulty)}
       {@const record = personalRecord(difficulty)}
+      {@const saved = savedFor(difficulty)}
       <li>
         <button
           type="button"
@@ -110,6 +129,11 @@
           <span class="text">
             <span class="name">{t(`difficulty.${difficulty}`)}</span>
             <span class="description">{t(`difficulty.${difficulty}.description`)}</span>
+            {#if saved}
+              <span class="in-progress">
+                {t('difficulty.inProgress', { time: formatDuration(saved.elapsedMs) })}
+              </span>
+            {/if}
             {#if record}<span class="record">{record}</span>{/if}
           </span>
           <ChevronRight size={20} aria-hidden="true" />
@@ -130,18 +154,19 @@
 
 <Dialog
   open={pending !== null}
-  title={t('confirm.newGame.title')}
-  description={t('confirm.newGame.body')}
+  title={t('confirm.slot.title')}
+  description={t('confirm.slot.body')}
   oncancel={() => (pending = null)}
 >
-  <Button variant="primary" onclick={confirmNewGame}>{t('confirm.newGame.action')}</Button>
-  <Button variant="secondary" onclick={() => (pending = null)}>{t('common.cancel')}</Button>
+  <Button variant="primary" onclick={continueSaved}>{t('home.continue')}</Button>
+  <Button variant="danger" onclick={confirmNewGame}>{t('home.newGame')}</Button>
+  <Button variant="text" onclick={() => (pending = null)}>{t('common.cancel')}</Button>
 </Dialog>
 
 <Dialog
   open={entering}
   title={t('custom.title')}
-  description={session.game?.status === 'playing' ? t('confirm.newGame.body') : undefined}
+  description={savedGameIn('custom') ? t('confirm.replace.custom') : undefined}
   oncancel={() => (entering = false)}
 >
   <form class="entry" onsubmit={playEntered}>
@@ -308,6 +333,13 @@
 
   .description {
     color: var(--color-text-secondary);
+  }
+
+  .in-progress {
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .record {

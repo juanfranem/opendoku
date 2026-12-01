@@ -1,5 +1,5 @@
 import type { Difficulty } from '../domain/difficulty';
-import { DEFAULT_RULES, type GameState } from '../domain/game';
+import { DEFAULT_RULES, slotOf, type GameState } from '../domain/game';
 import { GENERATOR_VERSION, type Puzzle } from '../domain/generator';
 import type { BackupData } from './backup';
 import { DEFAULT_SETTINGS, getDb, type GameRecord, type Settings } from './db';
@@ -14,24 +14,36 @@ export async function saveSettings(settings: Settings): Promise<void> {
   await (await getDb()).put('settings', settings, 'settings');
 }
 
-export async function loadCurrentGame(): Promise<GameState | null> {
-  const game = await (await getDb()).get('currentGame', 'current');
-  if (!game) return null;
-  // Rules added in later versions take their defaults (games saved earlier used them);
-  // games saved before colour marks existed have none.
-  return {
-    ...game,
-    rules: { ...DEFAULT_RULES, ...game.rules },
-    colors: game.colors ?? new Array<number>(game.values.length).fill(0),
-  };
+/** Key of the single saved game before games were saved one per slot (D-021). */
+const LEGACY_KEY = 'current';
+
+/** Fields added in later versions take their defaults (games saved earlier used them). */
+const upgradeGame = (game: GameState): GameState => ({
+  ...game,
+  rules: { ...DEFAULT_RULES, ...game.rules },
+  colors: game.colors ?? new Array<number>(game.values.length).fill(0),
+  bookmark: game.bookmark ?? null,
+});
+
+/** Every unfinished game, one per slot. A game saved by an older version moves to its slot. */
+export async function loadSavedGames(): Promise<GameState[]> {
+  const tx = (await getDb()).transaction('currentGame', 'readwrite');
+  const legacy = await tx.store.get(LEGACY_KEY);
+  if (legacy) {
+    await tx.store.put(legacy, slotOf(legacy));
+    await tx.store.delete(LEGACY_KEY);
+  }
+  const games = await tx.store.getAll();
+  await tx.done;
+  return games.map(upgradeGame);
 }
 
-export async function saveCurrentGame(game: GameState): Promise<void> {
-  await (await getDb()).put('currentGame', game, 'current');
+export async function saveGame(game: GameState): Promise<void> {
+  await (await getDb()).put('currentGame', game, slotOf(game));
 }
 
-export async function deleteCurrentGame(): Promise<void> {
-  await (await getDb()).delete('currentGame', 'current');
+export async function deleteSavedGame(slot: string): Promise<void> {
+  await (await getDb()).delete('currentGame', slot);
 }
 
 export async function addRecord(record: GameRecord): Promise<void> {
@@ -83,7 +95,7 @@ export async function exportData(): Promise<BackupData> {
   const db = await getDb();
   return {
     settings: await loadSettings(),
-    currentGame: (await db.get('currentGame', 'current')) ?? null,
+    savedGames: await db.getAll('currentGame'),
     records: await db.getAll('records'),
   };
 }
@@ -98,13 +110,13 @@ export async function replaceAllData(data: BackupData): Promise<void> {
     tx.objectStore('records').clear(),
   ]);
   await Promise.all([
-    data.currentGame && tx.objectStore('currentGame').put(data.currentGame, 'current'),
+    ...data.savedGames.map((game) => tx.objectStore('currentGame').put(game, slotOf(game))),
     ...data.records.map((record) => tx.objectStore('records').put(record)),
   ]);
   await tx.done;
 }
 
-/** Deletes saved game, records and settings. */
+/** Deletes saved games, records and settings. */
 export async function deleteAllData(): Promise<void> {
   const db = await getDb();
   const tx = db.transaction(['settings', 'currentGame', 'records'], 'readwrite');

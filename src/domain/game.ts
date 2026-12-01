@@ -3,7 +3,8 @@
  * (or the same object when the action does not apply), which keeps undo/redo,
  * persistence and tests simple.
  */
-import { DIGITS, digitBit, geometryOf, isDigit, type Digit } from './board';
+import { DIGITS, digitBit, geometryOf, isDigit, type Digit, type Variant } from './board';
+import type { Difficulty } from './difficulty';
 import type { Puzzle } from './generator';
 import { findHint, type Hint, type HintReason } from './hints';
 
@@ -68,6 +69,8 @@ export interface GameState {
   status: GameStatus;
   undo: Move[];
   redo: Move[];
+  /** Moves in the history (undo length) when the bookmark was set; null when none. */
+  bookmark: number | null;
   startedAt: string;
   updatedAt: string;
 }
@@ -109,9 +112,30 @@ export function createGame({
     status: 'playing',
     undo: [],
     redo: [],
+    bookmark: null,
     startedAt: now,
     updatedAt: now,
   };
+}
+
+/**
+ * Unfinished games are saved one per slot (D-021): each level of each variant for
+ * random games, the daily challenge, a daily practice replay and an entered puzzle.
+ */
+export const randomSlot = (variant: Variant, difficulty: Difficulty): string =>
+  `random:${variant}:${difficulty}`;
+
+export function slotOf(game: Pick<GameState, 'source' | 'puzzle'>): string {
+  switch (game.source.kind) {
+    case 'random':
+      return randomSlot(game.puzzle.variant ?? 'classic', game.puzzle.difficulty);
+    case 'daily':
+      return 'daily';
+    case 'dailyPractice':
+      return 'practice';
+    case 'custom':
+      return 'custom';
+  }
 }
 
 /** Same puzzle and rules, fresh progress. */
@@ -252,6 +276,15 @@ function writeDigit(state: GameState, cell: number, digit: number, kind: Move['k
   return { values, notes, move: { kind, before, after } satisfies Move };
 }
 
+/**
+ * History after a new move. A move made after undoing past the bookmark drops the
+ * moves to redo, so the board can never get back to the bookmark: it is removed.
+ */
+function pushMove(state: GameState, move: Move): Pick<GameState, 'undo' | 'redo' | 'bookmark'> {
+  const lost = state.bookmark !== null && state.bookmark > state.undo.length;
+  return { undo: [...state.undo, move], redo: [], bookmark: lost ? null : state.bookmark };
+}
+
 function finish(state: GameState, now: string): GameState {
   if (state.status !== 'playing') return { ...state, updatedAt: now };
   if (isSolved(state.values, state.puzzle.solution))
@@ -278,8 +311,7 @@ export function enterDigit(state: GameState, cell: number, digit: Digit, now: st
       values,
       notes,
       mistakes: state.mistakes + (wrong ? 1 : 0),
-      undo: [...state.undo, move],
-      redo: [],
+      ...pushMove(state, move),
     },
     now,
   );
@@ -313,8 +345,7 @@ export function toggleNotes(
   return {
     ...state,
     notes,
-    undo: [...state.undo, { kind: 'note', before, after }],
-    redo: [],
+    ...pushMove(state, { kind: 'note', before, after }),
     updatedAt: now,
   };
 }
@@ -342,8 +373,7 @@ export function eraseCells(state: GameState, cells: readonly number[], now: stri
     ...state,
     values,
     notes,
-    undo: [...state.undo, { kind: 'erase', before, after }],
-    redo: [],
+    ...pushMove(state, { kind: 'erase', before, after }),
     updatedAt: now,
   };
 }
@@ -369,8 +399,7 @@ export function autoFillNotes(state: GameState, now: string): GameState {
   return {
     ...state,
     notes,
-    undo: [...state.undo, { kind: 'note', before, after }],
-    redo: [],
+    ...pushMove(state, { kind: 'note', before, after }),
     updatedAt: now,
   };
 }
@@ -444,8 +473,7 @@ export function useHint(
       notes,
       hintCells: [...state.hintCells, target],
       hintsUsed: state.hintsUsed + 1,
-      undo: [...state.undo, move],
-      redo: [],
+      ...pushMove(state, move),
     },
     now,
   );
@@ -482,6 +510,45 @@ export function redo(state: GameState, now: string): GameState {
     },
     now,
   );
+}
+
+/** Remembers the current point of the history, replacing any earlier bookmark. */
+export function setBookmark(state: GameState): GameState {
+  if (state.status !== 'playing' || state.bookmark === state.undo.length) return state;
+  return { ...state, bookmark: state.undo.length };
+}
+
+/** Whether there is a bookmark the board is not at. */
+export const canGoToBookmark = (state: GameState): boolean =>
+  state.status === 'playing' && state.bookmark !== null && state.bookmark !== state.undo.length;
+
+/** Undoes or redoes moves until the board is as it was when the bookmark was set. */
+export function goToBookmark(state: GameState, now: string): GameState {
+  const target = state.bookmark;
+  if (target === null || !canGoToBookmark(state)) return state;
+  let next = state;
+  while (next.undo.length !== target) {
+    const step = next.undo.length > target ? undo(next, now) : redo(next, now);
+    if (step === next) break;
+    next = step;
+  }
+  return next;
+}
+
+/** Undoes moves until no wrong digit is left on the board; `moves` says how many. */
+export function rewindToCorrect(
+  state: GameState,
+  now: string,
+): { state: GameState; moves: number } {
+  let next = state;
+  let moves = 0;
+  while (wrongCells(next).length > 0) {
+    const step = undo(next, now);
+    if (step === next) break;
+    next = step;
+    moves++;
+  }
+  return { state: next, moves };
 }
 
 export function addElapsed(state: GameState, ms: number): GameState {
