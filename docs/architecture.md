@@ -187,7 +187,7 @@ IndexedDB database `opendoku`, versioned with explicit migrations.
 | `currentGame` | `'current'`  | The unfinished game (`GameState`), if any                                      |
 | `records`     | auto id      | One per finished game: difficulty, result, time, mistakes, hints, date, source |
 | `puzzleCache` | difficulty   | Up to 3 pre-generated puzzles per difficulty (a list, oldest first)            |
-| `meta`        | key          | Schema version, persistence-tip dismissed, etc.                                |
+| `meta`        | key          | Device flags: tips seen, last backup, backup reminder dismissed, etc.          |
 
 - Save after every command (debounced ~300 ms) and on `visibilitychange` → hidden / `pagehide`.
 - Call `navigator.storage.persist()` after the first move of the first game; store the outcome.

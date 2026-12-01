@@ -13,6 +13,7 @@
   import { t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
+  import { dismissBackupReminder, downloadBackup, isBackupReminderDue } from '../../stores/data';
   import { session } from '../../stores/game.svelte';
   import Button from '../components/Button.svelte';
   import Logo from '../components/Logo.svelte';
@@ -20,8 +21,10 @@
 
   const saved = $derived(session.game?.status === 'playing' ? session.game : null);
   let dailyDone = $state(false);
+  let remindBackup = $state(false);
 
   onMount(async () => {
+    void isBackupReminderDue().then((due) => (remindBackup = due));
     dailyDone = completedDailyDates(await allRecords()).has(localDateKey(new Date()));
   });
 </script>
@@ -77,6 +80,32 @@
       {t('home.settings')}
     </Button>
   </nav>
+
+  {#if remindBackup}
+    <section class="reminder" aria-labelledby="backup-reminder">
+      <p id="backup-reminder">{t('home.backupReminder')}</p>
+      <div class="reminder-actions">
+        <Button
+          variant="text"
+          onclick={() => {
+            remindBackup = false;
+            void dismissBackupReminder();
+          }}
+        >
+          {t('home.backupReminder.dismiss')}
+        </Button>
+        <Button
+          variant="text"
+          onclick={() => {
+            remindBackup = false;
+            void downloadBackup();
+          }}
+        >
+          {t('settings.export')}
+        </Button>
+      </div>
+    </section>
+  {/if}
 </main>
 
 <style>
@@ -125,6 +154,28 @@
     flex-direction: column;
     gap: var(--space-3);
     width: min(100%, 22rem);
+  }
+
+  .reminder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(100%, 22rem);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    color: var(--color-text-secondary);
+  }
+
+  .reminder p {
+    margin: 0;
+  }
+
+  .reminder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 
   .stack {

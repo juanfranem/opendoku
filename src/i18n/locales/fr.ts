@@ -21,6 +21,9 @@ export const fr: Messages = {
   'variant.diagonal.description': 'Les deux grandes diagonales contiennent aussi 1 à 9 une fois.',
   'home.learn': 'Apprendre les techniques',
   'home.settings': 'Réglages',
+  'home.backupReminder':
+    'Vos parties sont enregistrées uniquement sur cet appareil et il n’y a pas de sauvegarde récente. Exportez-en une pour ne pas les perdre.',
+  'home.backupReminder.dismiss': 'Plus tard',
 
   'difficulty.title': 'Choisissez la difficulté',
   'difficulty.preparing': 'Préparation de votre grille…',

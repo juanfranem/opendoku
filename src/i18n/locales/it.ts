@@ -21,6 +21,9 @@ export const it: Messages = {
   'variant.diagonal.description': 'Anche le due diagonali principali contengono 1–9 una volta.',
   'home.learn': 'Impara le tecniche',
   'home.settings': 'Impostazioni',
+  'home.backupReminder':
+    'Le tue partite sono salvate solo su questo dispositivo e non c’è un backup recente. Esportane uno per non perderle.',
+  'home.backupReminder.dismiss': 'Non ora',
 
   'difficulty.title': 'Scegli la difficoltà',
   'difficulty.preparing': 'Sto preparando il tuo sudoku…',

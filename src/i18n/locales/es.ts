@@ -22,6 +22,9 @@ export const es: Messages = {
     'Las dos diagonales principales también llevan del 1 al 9 una vez.',
   'home.learn': 'Aprende técnicas',
   'home.settings': 'Ajustes',
+  'home.backupReminder':
+    'Tus partidas solo están guardadas en este dispositivo y no hay una copia reciente. Exporta una para no perderlas.',
+  'home.backupReminder.dismiss': 'Ahora no',
 
   'difficulty.title': 'Selecciona la dificultad',
   'difficulty.preparing': 'Preparando tu sudoku…',

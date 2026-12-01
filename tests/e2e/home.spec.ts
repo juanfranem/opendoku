@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readMeta, writeStored } from './helpers';
 
 test('shows the home screen in English by default', async ({ page }) => {
   await page.goto('/');
@@ -68,4 +69,56 @@ test('learns a technique with a worked example', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Learn techniques' })).toBeVisible();
+});
+
+test('reminds to export a backup a month after the first game, until exported or dismissed', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  const reminder = page.getByText(/there is no recent backup/);
+  await expect(reminder).toHaveCount(0);
+
+  // A game finished 40 days ago, with no backup since.
+  await page.evaluate(
+    (finishedAt) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('opendoku');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('records', 'readwrite');
+          tx.objectStore('records').put({
+            id: 'old',
+            difficulty: 'easy',
+            result: 'won',
+            elapsedMs: 300_000,
+            mistakes: 0,
+            hintsUsed: 0,
+            source: { kind: 'random' },
+            finishedAt,
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    new Date(Date.now() - 40 * 86_400_000).toISOString(),
+  );
+  await page.reload();
+  await expect(reminder).toBeVisible();
+
+  // "Not now" hides it for another month.
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(reminder).toHaveCount(0);
+  await expect.poll(() => readMeta(page, 'backupReminderDismissedAt')).toBeTruthy();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+
+  // Once due again, exporting from the card downloads a backup and hides it.
+  await writeStored(page, 'meta', 'backupReminderDismissedAt', '2000-01-01T00:00:00.000Z');
+  await page.reload();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export backup' }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+  await expect(reminder).toHaveCount(0);
+  await expect.poll(() => readMeta(page, 'lastBackupAt')).toBeTruthy();
 });

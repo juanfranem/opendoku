@@ -21,6 +21,9 @@ export const de: Messages = {
   'variant.diagonal.description': 'Auch die beiden Hauptdiagonalen enthalten 1–9 je einmal.',
   'home.learn': 'Techniken lernen',
   'home.settings': 'Einstellungen',
+  'home.backupReminder':
+    'Deine Spiele sind nur auf diesem Gerät gespeichert und es gibt kein aktuelles Backup. Exportiere eins, damit sie sicher sind.',
+  'home.backupReminder.dismiss': 'Nicht jetzt',
 
   'difficulty.title': 'Schwierigkeit wählen',
   'difficulty.preparing': 'Dein Rätsel wird vorbereitet…',

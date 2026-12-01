@@ -544,6 +544,12 @@ Request persistent storage after the first move of the first game. If the browse
 
 Export/import as described in [architecture.md](architecture.md#backup-format). Importing replaces all data after confirmation; invalid or newer-version files are rejected with a clear message.
 
+Backup reminder [P5, done]: a discreet card at the bottom of Home ("Your games are saved only on this device, and there is no recent backup…") with **Export backup** and **Not now**.
+
+- Shown only when there is at least one finished game, 30 days after the latest of: the first finished game, the last backup exported or imported on this device, the last "Not now".
+- Export backup works like the one in Settings; any export or import resets the 30 days.
+- The dates are stored on the device only (not in backups). The card is not announced when it appears; it is read in page order.
+
 ---
 
 ## 16. Accessibility

@@ -20,6 +20,9 @@ export const en = {
   'variant.diagonal.description': 'The two main diagonals also hold 1–9 once each.',
   'home.learn': 'Learn techniques',
   'home.settings': 'Settings',
+  'home.backupReminder':
+    'Your games are saved only on this device, and there is no recent backup. Export one to keep them safe.',
+  'home.backupReminder.dismiss': 'Not now',
 
   'difficulty.title': 'Select difficulty',
   'difficulty.preparing': 'Preparing your puzzle…',

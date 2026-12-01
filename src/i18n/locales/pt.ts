@@ -21,6 +21,9 @@ export const pt: Messages = {
   'variant.diagonal.description': 'As duas diagonais principais também têm 1 a 9 uma vez.',
   'home.learn': 'Aprender técnicas',
   'home.settings': 'Opções',
+  'home.backupReminder':
+    'Os seus jogos estão guardados só neste dispositivo e não há uma cópia recente. Exporte uma para não os perder.',
+  'home.backupReminder.dismiss': 'Agora não',
 
   'difficulty.title': 'Escolha a dificuldade',
   'difficulty.preparing': 'Sudoku a caminho…',
