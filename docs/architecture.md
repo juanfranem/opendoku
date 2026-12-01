@@ -272,5 +272,9 @@ Published as `ghcr.io/juanfranem/opendoku` for `linux/amd64` and `linux/arm64`, 
 - **E2E (Playwright):** start game, enter numbers, notes, undo/redo, hint, pause, win (with a fixed seed), reload and resume, export/import, theme/language switch, keyboard play; phone and desktop viewports; Chromium and WebKit.
 - **Accessibility:** `axe` checks in E2E.
 - **Lighthouse CI:** PWA installable, performance ≥ 90 on mobile.
-- **CI (`ci.yml`)** on every PR: lint, type-check, unit, build, E2E, Docker build (no push).
+- **CI (`ci.yml`)** on every PR: lint, type-check, unit, build, budgets, E2E, Docker build (no push).
+- **Budgets** (fail CI when exceeded; raise a limit only deliberately, in the change that needs it):
+  - Size (`npm run size`, `scripts/check-size.mjs`): JavaScript ≤ 120 kB and CSS ≤ 10 kB, gzip, all of `dist/assets` (fonts and icons not counted).
+  - Generator speed (`npm run perf`, `tests/perf/`): 9 fixed seeds per difficulty must generate within a time limit per difficulty, about 4× a desktop's time, so only real slowdowns fail.
+  - Translations: every locale is typed as `Messages`, so the type-check fails and names the file and key when a language misses a key or has an unknown one.
 - **Release (`release.yml`)** on `v*` tags: CI + multi-arch build with Buildx/QEMU + push to GHCR + GitHub Release notes.

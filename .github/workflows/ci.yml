@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, type-check, unit tests, build
+    name: Lint, type-check, unit tests, build, budgets
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -27,6 +27,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: npm run size
+      - run: npm run perf
 
   e2e:
     name: End-to-end tests
