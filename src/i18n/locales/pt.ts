@@ -63,6 +63,7 @@ export const pt: Messages = {
   'confirm.slot.body': 'Tem um jogo deste nível em curso. Um jogo novo substitui-o.',
   'confirm.replace.custom': 'O sudoku que introduziu ou abriu antes, por terminar, será perdido.',
   'confirm.replace.daily': 'O seu desafio por terminar de um dia anterior será perdido.',
+  'confirm.replace.weekly': 'O seu desafio por terminar de uma semana anterior será perdido.',
   'confirm.replace.practice': 'A sua prática por terminar de outro dia será perdida.',
   'confirm.replace.drill': 'O seu treino por terminar ({technique}) será perdido.',
   'tools.setBookmark': 'Marcar este ponto',
@@ -324,6 +325,8 @@ export const pt: Messages = {
   'share.failed': 'Não foi possível enviar o resultado.',
   'share.text': 'Opendoku · {difficulty} · {time} · {mistakes} · {hints}',
   'share.daily': 'Opendoku · Desafio n.º {number} · {result} {time} · {mistakes} · {hints}',
+  'share.weekly':
+    'Opendoku · Desafio semanal n.º {number} · {result} {time} · {mistakes} · {hints}',
   'share.mistakes.one': '{count} erro',
   'share.mistakes.other': '{count} erros',
   'share.hints.one': '{count} dica',
@@ -401,6 +404,11 @@ export const pt: Messages = {
   'daily.play': 'Jogar o sudoku de hoje',
   'daily.continue': 'Continuar',
   'daily.done': 'Volte amanhã',
+  'weekly.title': 'Desafio semanal n.º {number}',
+  'weekly.description':
+    'Um sudoku mais difícil cada semana, de segunda a domingo, numa variante diferente.',
+  'weekly.play': 'Jogar o sudoku da semana',
+  'weekly.done': 'Volte na próxima semana',
   'daily.streak': 'Sequência atual',
   'daily.bestStreak': 'Melhor sequência',
   'daily.days.one': '{count} dia',

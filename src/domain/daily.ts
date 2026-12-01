@@ -2,6 +2,7 @@
  * Daily challenge: one puzzle per calendar day, identical for every player on
  * the same generator version because the seed is derived from the date.
  */
+import type { Variant } from './board';
 import type { Difficulty } from './difficulty';
 import type { GameRecord } from './records';
 
@@ -44,6 +45,40 @@ export const dailyNumber = (date: string): number => dayNumber(date) - dayNumber
 export function dailyChallenge(date: string): DailyChallenge {
   const weekday = new Date(dayNumber(date) * 86_400_000).getUTCDay();
   return { date, difficulty: DIFFICULTY_BY_WEEKDAY[weekday]!, seed: `daily:${date}` };
+}
+
+/** The week of the first weekly challenge (a Monday), number 1. */
+const FIRST_WEEKLY = '2026-11-30';
+
+/**
+ * Weekly challenges rotate through 9 × 9 variants, so each week feels different.
+ * Jigsaw is left out: its harder puzzles can take a minute to generate.
+ */
+const WEEKLY_VARIANTS: readonly Variant[] = ['diagonal', 'windoku', 'classic'];
+
+export interface WeeklyChallenge {
+  /** The Monday the week starts on, YYYY-MM-DD. */
+  week: string;
+  /** The same for every player ("Weekly #3"), for sharing. */
+  number: number;
+  variant: Variant;
+  difficulty: Difficulty;
+  seed: string;
+}
+
+/**
+ * Weekly challenge (D-025): one Hard puzzle per week, Monday to Sunday on the
+ * device's calendar, identical for every player on the same generator version.
+ */
+export function weeklyChallenge(date: string): WeeklyChallenge {
+  const day = dayNumber(date);
+  // Day 0 (1970-01-01) was a Thursday: shift so weeks start on Monday.
+  const monday = day - ((day + 3) % 7);
+  const week = new Date(monday * 86_400_000).toISOString().slice(0, 10);
+  const number = (monday - dayNumber(FIRST_WEEKLY)) / 7 + 1;
+  const n = WEEKLY_VARIANTS.length;
+  const variant = WEEKLY_VARIANTS[(((number - 1) % n) + n) % n]!;
+  return { week, number, variant, difficulty: 'hard', seed: `weekly:${week}` };
 }
 
 /** Dates (YYYY-MM-DD) of daily challenges that were won. */

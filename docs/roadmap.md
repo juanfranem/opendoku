@@ -148,4 +148,4 @@ Learning and progress
 Sharing (no server)
 
 - ☑ Daily result share text with the day number, e.g. "Opendoku · Daily #123 · ✅ 8:12 · 0 mistakes".
-- ☐ Weekly challenges or puzzle packs from fixed seeds, the same for every player, like the daily challenge.
+- ☑ Weekly challenge: one Hard puzzle per week, the same for every player, rotating Diagonal, Windoku and Classic (D-025).

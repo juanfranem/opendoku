@@ -10,7 +10,7 @@
     Trophy,
   } from '@lucide/svelte';
   import { onMount } from 'svelte';
-  import { completedDailyDates, localDateKey } from '../../domain/daily';
+  import { completedDailyDates, localDateKey, weeklyChallenge } from '../../domain/daily';
   import { progressRatio, slotOf, type GameState } from '../../domain/game';
   import { getLocale, t } from '../../i18n/index.svelte';
   import { navigate } from '../../router.svelte';
@@ -39,11 +39,13 @@
         ? t('home.dailyChallenge')
         : game.source.kind === 'dailyPractice'
           ? t('saved.practice')
-          : game.source.kind === 'custom'
-            ? t('saved.custom')
-            : game.source.kind === 'drill'
-              ? t('saved.drill', { technique: t(`technique.${game.source.technique}`) })
-              : null;
+          : game.source.kind === 'weekly'
+            ? t('weekly.title', { number: weeklyChallenge(game.source.week).number })
+            : game.source.kind === 'custom'
+              ? t('saved.custom')
+              : game.source.kind === 'drill'
+                ? t('saved.drill', { technique: t(`technique.${game.source.technique}`) })
+                : null;
     if (kind) return `${kind} · ${level}`;
     return game.puzzle.variant ? `${level} · ${t(`variant.${game.puzzle.variant}`)}` : level;
   }

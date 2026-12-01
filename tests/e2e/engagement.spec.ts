@@ -11,7 +11,7 @@ test('plays the daily challenge and shows it as completed', async ({ page }) => 
   });
   await page.goto('/');
   await page.getByRole('button', { name: /^Daily challenge/ }).click();
-  await expect(page.getByText('Not started')).toBeVisible();
+  await expect(page.getByText('Not started').first()).toBeVisible();
   await page.getByRole('button', { name: 'Play today’s puzzle' }).click();
   await expect(page.getByRole('grid', { name: 'Sudoku board' })).toBeVisible({ timeout: 20_000 });
 
@@ -32,6 +32,38 @@ test('plays the daily challenge and shows it as completed', async ({ page }) => 
   await expect(page.getByText(/Completed in/)).toBeVisible();
   await expect(page.getByText('1 day').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Come back tomorrow' })).toBeDisabled();
+});
+
+test('plays the weekly challenge, a harder puzzle in a rotating variant', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => false;
+    navigator.share = async (data?: ShareData) => {
+      Object.assign(window, { __shared: data?.text });
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Daily challenge/ }).click();
+  await expect(page.getByRole('heading', { name: /^Weekly challenge #\d+$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Play this week’s puzzle' }).click();
+  await expect(page.getByRole('grid', { name: 'Sudoku board' })).toBeVisible({ timeout: 20_000 });
+
+  const game = await waitForSavedGame(page);
+  expect(game.source.kind).toBe('weekly');
+  for (const index of emptyCells(game)) {
+    await cell(page, index).click();
+    await page.keyboard.press(String(game.puzzle.solution[index]));
+  }
+  await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Share' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __shared?: string }).__shared))
+    .toMatch(/^Opendoku · Weekly #\d+ · ✅ /);
+
+  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: /^Daily challenge/ }).click();
+  await expect(page.getByRole('button', { name: 'Come back next week' })).toBeDisabled();
+  // The daily challenge is separate and still to play.
+  await expect(page.getByRole('button', { name: 'Play today’s puzzle' })).toBeVisible();
 });
 
 test('replays a past daily challenge for practice without counting it', async ({ page }) => {

@@ -79,7 +79,7 @@ Behaviour of **Play**:
 - If an unfinished game exists → offer **Continue** (shows difficulty and elapsed time) and **New game**.
 - Otherwise → open difficulty selection.
 
-**Saved games** [P7]: unfinished games are kept side by side, one per slot (D-021): each level of each variant, today's daily challenge, a daily practice replay, a technique drill [P8] and an entered or shared puzzle. Continue resumes the most recently played one. When two or more are saved, a **Saved games** button (with their count) opens a list: each row shows the game's title (level, variant or kind), elapsed time and progress; tapping one resumes it.
+**Saved games** [P7]: unfinished games are kept side by side, one per slot (D-021): each level of each variant, today's daily challenge, a daily practice replay, the weekly challenge [P8], a technique drill [P8] and an entered or shared puzzle. Continue resumes the most recently played one. When two or more are saved, a **Saved games** button (with their count) opens a list: each row shows the game's title (level, variant or kind), elapsed time and progress; tapping one resumes it.
 
 Daily challenge [P2]: opens today's challenge and shows whether it has been completed.
 
@@ -345,7 +345,7 @@ Actions: **New game** · **Home** · **Share** · **Watch replay** [P8].
 ### 9.1 Share [MVP]
 
 - Text, e.g. `Opendoku · Expert · 12:34 · 0 mistakes · 1 hint`.
-- Daily challenge [P8]: the text carries the challenge number instead of the level, the same for every player (the first challenge, 29 November 2026, is #1), and ✅ or ❌, e.g. `Opendoku · Daily #123 · ✅ 8:12 · 0 mistakes · 0 hints`.
+- Daily challenge [P8]: the text carries the challenge number instead of the level, the same for every player (the first challenge, 29 November 2026, is #1), and ✅ or ❌, e.g. `Opendoku · Daily #123 · ✅ 8:12 · 0 mistakes · 0 hints`. The weekly challenge does the same with its week number: `Opendoku · Weekly #3 · ✅ 24:10 · …`.
 - Image: a result card (logo, difficulty, time, mistakes, hints, optional abstract board pattern without digits) rendered on the device.
 - Order of attempts: share image + text → share text → copy text to clipboard (with a toast).
 - No personal data, no URLs to the instance unless the user adds them.
@@ -503,6 +503,7 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 - Calendar history (month view, navigable back in time) marks completed days; current and best participation streaks (consecutive completed days). The current streak is kept until a full day is missed.
 - Home shows a "Done today" badge on the Daily challenge button.
 - Replaying past days for practice [P3, done]: any day before today in the calendar can be tapped to play that day's puzzle again, after a confirmation (which also warns when an unfinished practice game of another day would be lost). Practice games count in statistics like any finished game, but never count for streaks, the calendar or "Done today". Tapping the day of an unfinished practice game resumes it.
+- **Weekly challenge** [P8] (D-025): below today's puzzle, a card "Weekly challenge #N" shows this week's puzzle (Monday to Sunday, device calendar): always Hard, in a variant that rotates each week (Diagonal, Windoku, Classic), the same for every player. It shows the variant, level and status like today's puzzle, with **Play this week's puzzle** / **Continue**, and "Come back next week" once won. It has its own saved game; starting it asks for confirmation only when an unfinished challenge of an earlier week would be replaced. It counts in statistics like any game, but not for daily streaks, the calendar or achievements. Past weeks cannot be replayed.
 
 ### 13.1 Entering and sharing puzzles [P4, done]
 

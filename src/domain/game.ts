@@ -31,6 +31,7 @@ export interface GameRules {
 
 /**
  * dailyPractice: a past daily challenge replayed for practice; it never counts for streaks.
+ * weekly: the weekly challenge of the week starting on `week` (a Monday).
  * drill: a puzzle that needs one technique, started from Learn techniques.
  * custom: a puzzle entered by the player or opened from a share link; `target`
  * is the time to beat (ms) from a "Beat my time" link.
@@ -40,6 +41,7 @@ export type GameSource =
   | { kind: 'custom'; target?: number }
   | { kind: 'daily'; date: string }
   | { kind: 'dailyPractice'; date: string }
+  | { kind: 'weekly'; week: string }
   | { kind: 'drill'; technique: Technique };
 
 interface CellSnapshot {
@@ -126,7 +128,7 @@ export function createGame({
 
 /**
  * Unfinished games are saved one per slot (D-021): each level of each variant for
- * random games, the daily challenge, a daily practice replay, a technique drill and
+ * random games, the daily challenge, a daily practice replay, the weekly challenge, a technique drill and
  * an entered puzzle.
  */
 export const randomSlot = (variant: Variant, difficulty: Difficulty): string =>
@@ -140,6 +142,8 @@ export function slotOf(game: Pick<GameState, 'source' | 'puzzle'>): string {
       return 'daily';
     case 'dailyPractice':
       return 'practice';
+    case 'weekly':
+      return 'weekly';
     case 'custom':
       return 'custom';
     case 'drill':

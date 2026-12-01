@@ -35,7 +35,7 @@ import {
 export const BACKUP_APP = 'opendoku';
 /** 2: `savedGames` (one per slot, D-021) instead of version 1's single `currentGame`. */
 export const BACKUP_SCHEMA_VERSION = 2;
-/** More than every slot there is (6 levels × 4 variants + daily, practice, drill and custom). */
+/** More than every slot there is (6 levels × 4 variants + daily, practice, weekly, drill and custom). */
 const MAX_SAVED_GAMES = 50;
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 
@@ -153,6 +153,7 @@ function readSource(v: unknown): GameSource {
   }
   if (s.kind === 'daily' || s.kind === 'dailyPractice')
     return { kind: s.kind, date: str(s.date, 10) };
+  if (s.kind === 'weekly') return { kind: s.kind, week: str(s.week, 10) };
   if (s.kind === 'drill') return { kind: s.kind, technique: technique(s.technique) };
   return fail();
 }

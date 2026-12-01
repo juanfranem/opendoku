@@ -4,7 +4,7 @@
  * when time runs and what happens when a game ends.
  */
 import { bitCount, geometryOf, type Digit } from '../domain/board';
-import { dailyChallenge } from '../domain/daily';
+import { dailyChallenge, weeklyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
   addElapsed,
@@ -249,6 +249,12 @@ export function startDailyGame(date: string, practice = false): Promise<void> {
     kind: practice ? 'dailyPractice' : 'daily',
     date,
   });
+}
+
+/** Starts the weekly challenge of the week that contains a date (YYYY-MM-DD). */
+export function startWeeklyGame(date: string): Promise<void> {
+  const { week, difficulty, seed, variant } = weeklyChallenge(date);
+  return begin(() => generateInWorker(difficulty, seed, variant), { kind: 'weekly', week });
 }
 
 /** Starts a validated custom puzzle (entered or opened from a share link, maybe with a time to beat). */

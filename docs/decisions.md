@@ -142,7 +142,7 @@ A puzzle may carry `variant: 'six'`: a 6 × 6 board with 2 × 3 boxes and digits
 
 ## D-021 — One saved game per slot
 
-Unfinished games are kept side by side, one per slot: each level of each variant for random games (`random:<variant>:<difficulty>`), today's daily challenge (`daily`), a daily practice replay (`practice`) and an entered or shared puzzle (`custom`). Starting a game only replaces the game of its own slot.
+Unfinished games are kept side by side, one per slot: each level of each variant for random games (`random:<variant>:<difficulty>`), today's daily challenge (`daily`), a daily practice replay (`practice`), the weekly challenge (`weekly`, D-025) and an entered or shared puzzle (`custom`). Starting a game only replaces the game of its own slot.
 
 - **Why:** starting the daily challenge, or an Expert game on the bus, should not throw away a Hard game in progress. Slots keep the rule simple to explain ("one game per level") and bound the number of saved games.
 - **Alternatives:** an unlimited list of saved games (needs management screens and grows without limit); keeping a single game (the problem this solves).
@@ -171,3 +171,11 @@ A drill is a puzzle at a technique's level whose solving path needs the techniqu
 - **Why:** searching on the device means generating puzzles until one needs the technique. For the rarer techniques (hidden triple, swordfish) that took up to 18 seconds on a desktop, so a minute or more on a phone. With known seeds a drill takes one generation, like any game of its level.
 - **Alternatives:** searching on the device in the worker (too slow for some techniques); bundling the puzzles (more bytes; seeds are enough, as for the daily challenge and the examples).
 - **Consequences:** ten drills per technique, the same for every player on a generator version; a generator change must re-run the search (the test names the failing seed). Hints now keep the technique they stood for in the game and its record (`hintTechniques`, optional, absent in older records), which "Where you get stuck" in statistics counts.
+
+## D-025 — One weekly challenge, Hard, rotating variants
+
+Each week (Monday to Sunday, device calendar) has one Hard puzzle, seed `weekly:<Monday YYYY-MM-DD>`, the same for every player on a generator version. Weeks rotate Diagonal, Windoku and Classic; the week of 30 November 2026 is #1. It is shown on the Daily challenge screen, below today's puzzle, and has its own saved game (`weekly`).
+
+- **Why:** a single bigger puzzle a week gives a reason to come back without a second streak to keep, and the rotation shows players the variants. One puzzle reuses the daily challenge's model; puzzle packs would need their own screen and progress.
+- **Alternatives:** packs of several puzzles (more screens, more storage); Jigsaw in the rotation (left out because its Medium and Hard puzzles can take up to a minute to generate); past weeks for practice (not offered; the daily practice covers that need).
+- **Consequences:** a new game source `weekly` and slot; weekly games count in statistics like any game (by their variant), never for daily streaks or achievements. The share text carries the week number, e.g. `Opendoku · Weekly #3 · ✅ 24:10 · 0 mistakes · 0 hints`.

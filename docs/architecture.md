@@ -135,6 +135,7 @@ interface GameState {
   source:
     | { kind: 'random' | 'custom' }
     | { kind: 'daily' | 'dailyPractice'; date: string } // dailyPractice never counts for streaks
+    | { kind: 'weekly'; week: string } // the Monday the week starts on (D-025)
     | { kind: 'drill'; technique: Technique };
   values: number[]; // current values (incl. givens)
   notes: number[]; // candidate bitmask per cell

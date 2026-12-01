@@ -64,6 +64,7 @@ export const fr: Messages = {
     'Vous avez une partie de ce niveau en cours. Une nouvelle partie la remplace.',
   'confirm.replace.custom': 'La grille saisie ou ouverte avant, non terminée, sera perdue.',
   'confirm.replace.daily': 'Votre défi non terminé d’un jour précédent sera perdu.',
+  'confirm.replace.weekly': 'Votre défi non terminé d’une semaine précédente sera perdu.',
   'confirm.replace.practice': 'Votre entraînement non terminé d’un autre jour sera perdu.',
   'confirm.replace.drill': 'Votre exercice non terminé ({technique}) sera perdu.',
   'tools.setBookmark': 'Poser un marque-page',
@@ -327,6 +328,8 @@ export const fr: Messages = {
   'share.failed': 'Impossible de partager le résultat.',
   'share.text': 'Opendoku · {difficulty} · {time} · {mistakes} · {hints}',
   'share.daily': 'Opendoku · Défi n° {number} · {result} {time} · {mistakes} · {hints}',
+  'share.weekly':
+    'Opendoku · Défi de la semaine n° {number} · {result} {time} · {mistakes} · {hints}',
   'share.mistakes.one': '{count} erreur',
   'share.mistakes.other': '{count} erreurs',
   'share.hints.one': '{count} indice',
@@ -406,6 +409,11 @@ export const fr: Messages = {
   'daily.play': 'Jouer la grille du jour',
   'daily.continue': 'Reprendre',
   'daily.done': 'Revenez demain',
+  'weekly.title': 'Défi de la semaine n° {number}',
+  'weekly.description':
+    'Une grille plus difficile chaque semaine, du lundi au dimanche, dans une variante différente.',
+  'weekly.play': 'Jouer la grille de la semaine',
+  'weekly.done': 'Revenez la semaine prochaine',
   'daily.streak': 'Série actuelle',
   'daily.bestStreak': 'Meilleure série',
   'daily.days.one': '{count} jour',

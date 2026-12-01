@@ -104,6 +104,12 @@ describe('backup', () => {
     expect(parseBackup(badDrill).ok).toBe(false);
   });
 
+  it('keeps weekly challenges', () => {
+    const data = sampleData();
+    data.savedGames = [{ ...data.savedGames[0]!, source: { kind: 'weekly', week: '2026-11-30' } }];
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+  });
+
   it('keeps a time to beat on custom games and rejects a bad one', () => {
     const data = sampleData();
     data.savedGames = [{ ...data.savedGames[0]!, source: { kind: 'custom', target: 754_000 } }];

@@ -65,6 +65,7 @@ export const es: Messages = {
   'confirm.slot.body': 'Tienes una partida de este nivel en curso. Una partida nueva la sustituye.',
   'confirm.replace.custom': 'El sudoku que introdujiste o abriste antes, sin terminar, se perderá.',
   'confirm.replace.daily': 'Tu desafío sin terminar de un día anterior se perderá.',
+  'confirm.replace.weekly': 'Tu desafío sin terminar de una semana anterior se perderá.',
   'confirm.replace.practice': 'Tu práctica sin terminar de otro día se perderá.',
   'confirm.replace.drill': 'Tu práctica sin terminar ({technique}) se perderá.',
   'tools.setBookmark': 'Poner marcador',
@@ -369,6 +370,8 @@ export const es: Messages = {
   'share.failed': 'No se ha podido compartir el resultado.',
   'share.text': 'Opendoku · {difficulty} · {time} · {mistakes} · {hints}',
   'share.daily': 'Opendoku · Desafío n.º {number} · {result} {time} · {mistakes} · {hints}',
+  'share.weekly':
+    'Opendoku · Desafío semanal n.º {number} · {result} {time} · {mistakes} · {hints}',
   'share.mistakes.one': '{count} error',
   'share.mistakes.other': '{count} errores',
   'share.hints.one': '{count} pista',
@@ -447,6 +450,11 @@ export const es: Messages = {
   'daily.play': 'Jugar el sudoku de hoy',
   'daily.continue': 'Continuar',
   'daily.done': 'Vuelve mañana',
+  'weekly.title': 'Desafío semanal n.º {number}',
+  'weekly.description':
+    'Un sudoku más difícil cada semana, de lunes a domingo, en una variante distinta.',
+  'weekly.play': 'Jugar el sudoku de la semana',
+  'weekly.done': 'Vuelve la semana que viene',
   'daily.streak': 'Racha actual',
   'daily.bestStreak': 'Mejor racha',
   'daily.days.one': '{count} día',

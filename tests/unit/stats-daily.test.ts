@@ -5,6 +5,7 @@ import {
   dailyNumber,
   dailyStreak,
   localDateKey,
+  weeklyChallenge,
 } from '../../src/domain/daily';
 import type { GameRecord } from '../../src/domain/records';
 import {
@@ -143,6 +144,22 @@ describe('daily challenge', () => {
     expect(dailyNumber('2026-11-29')).toBe(1);
     expect(dailyNumber('2026-12-01')).toBe(3);
     expect(dailyNumber('2027-11-29')).toBe(366);
+  });
+
+  it('gives one weekly challenge per Monday-to-Sunday week, rotating variants', () => {
+    const monday = weeklyChallenge('2026-11-30');
+    expect(monday).toEqual({
+      week: '2026-11-30',
+      number: 1,
+      variant: 'diagonal',
+      difficulty: 'hard',
+      seed: 'weekly:2026-11-30',
+    });
+    expect(weeklyChallenge('2026-12-06')).toEqual(monday);
+    expect(weeklyChallenge('2026-12-07')).toMatchObject({ number: 2, variant: 'windoku' });
+    expect(weeklyChallenge('2026-12-16')).toMatchObject({ week: '2026-12-14', variant: 'classic' });
+    expect(weeklyChallenge('2026-12-21').variant).toBe('diagonal');
+    expect(weeklyChallenge('2026-11-23')).toMatchObject({ number: 0, variant: 'classic' });
   });
 
   it('uses the local calendar date', () => {

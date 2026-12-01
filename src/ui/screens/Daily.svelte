@@ -1,17 +1,24 @@
 <script lang="ts">
-  import { Check, ChevronLeft, ChevronRight, Flame, Play } from '@lucide/svelte';
+  import { CalendarRange, Check, ChevronLeft, ChevronRight, Flame, Play } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import {
     completedDailyDates,
     dailyChallenge,
     dailyStreak,
     localDateKey,
+    weeklyChallenge,
   } from '../../domain/daily';
   import type { GameRecord } from '../../domain/records';
   import { getLocale, t, tCount } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import { allRecords } from '../../storage/repositories';
-  import { resumeSaved, savedGameIn, session, startDailyGame } from '../../stores/game.svelte';
+  import {
+    resumeSaved,
+    savedGameIn,
+    session,
+    startDailyGame,
+    startWeeklyGame,
+  } from '../../stores/game.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import Dialog from '../components/Dialog.svelte';
@@ -20,10 +27,12 @@
 
   const today = localDateKey(new Date());
   const challenge = dailyChallenge(today);
+  const weekly = weeklyChallenge(today);
 
   let records: GameRecord[] = $state.raw([]);
   let loaded = $state(false);
-  let confirmReplace = $state(false);
+  // Which challenge would replace an unfinished one of an earlier day or week.
+  let confirmReplace: 'daily' | 'weekly' | null = $state(null);
   // Past day picked in the calendar for practice, waiting for confirmation.
   let practiceDate: Date | null = $state(null);
   // Month shown in the history calendar (first day of month).
@@ -44,6 +53,15 @@
   const savedPractice = $derived(savedGameIn('practice'));
   const inProgress = $derived(
     savedDaily?.source.kind === 'daily' && savedDaily.source.date === today,
+  );
+  const weeklyRecord = $derived(
+    records.find(
+      (r) => r.result === 'won' && r.source.kind === 'weekly' && r.source.week === weekly.week,
+    ),
+  );
+  const savedWeekly = $derived(savedGameIn('weekly'));
+  const weeklyInProgress = $derived(
+    savedWeekly?.source.kind === 'weekly' && savedWeekly.source.week === weekly.week,
   );
 
   const locale = $derived(getLocale());
@@ -111,8 +129,15 @@
   function play(): void {
     if (inProgress) resumeSaved('daily', { replace: true });
     // An unfinished challenge of an earlier day would be replaced.
-    else if (savedDaily) confirmReplace = true;
+    else if (savedDaily) confirmReplace = 'daily';
     else void startDailyGame(today);
+  }
+
+  function playWeekly(): void {
+    if (weeklyInProgress) resumeSaved('weekly', { replace: true });
+    // An unfinished challenge of an earlier week would be replaced.
+    else if (savedWeekly) confirmReplace = 'weekly';
+    else void startWeeklyGame(today);
   }
 </script>
 
@@ -146,6 +171,34 @@
       {/if}
       {#if session.loading}
         <p class="meta" role="status">{t('difficulty.preparing')}</p>
+      {/if}
+    {/if}
+  </Card>
+
+  <Card>
+    <h2 class="weekly-title">{t('weekly.title', { number: weekly.number })}</h2>
+    {#if loaded}
+      <p class="meta">
+        {t(`variant.${weekly.variant}`)} · {t(`difficulty.${weekly.difficulty}`)} ·
+        {#if weeklyRecord}
+          <span class="done">
+            <Check size={16} aria-hidden="true" />
+            {t('daily.completed', { time: formatDuration(weeklyRecord.elapsedMs) })}
+          </span>
+        {:else if weeklyInProgress}
+          {t('daily.inProgress')}
+        {:else}
+          {t('daily.notStarted')}
+        {/if}
+      </p>
+      <p class="meta hint">{t('weekly.description')}</p>
+      {#if weeklyRecord}
+        <Button variant="secondary" disabled>{t('weekly.done')}</Button>
+      {:else}
+        <Button variant="secondary" disabled={session.loading} onclick={playWeekly}>
+          {#snippet icon()}<CalendarRange size={20} />{/snippet}
+          {weeklyInProgress ? t('daily.continue') : t('weekly.play')}
+        </Button>
       {/if}
     {/if}
   </Card>
@@ -221,21 +274,21 @@
 </main>
 
 <Dialog
-  open={confirmReplace}
+  open={confirmReplace !== null}
   title={t('confirm.newGame.title')}
-  description={t('confirm.replace.daily')}
-  oncancel={() => (confirmReplace = false)}
+  description={t(confirmReplace === 'weekly' ? 'confirm.replace.weekly' : 'confirm.replace.daily')}
+  oncancel={() => (confirmReplace = null)}
 >
   <Button
     variant="primary"
     onclick={() => {
-      confirmReplace = false;
-      void startDailyGame(today);
+      void (confirmReplace === 'weekly' ? startWeeklyGame(today) : startDailyGame(today));
+      confirmReplace = null;
     }}
   >
     {t('confirm.newGame.action')}
   </Button>
-  <Button variant="secondary" onclick={() => (confirmReplace = false)}>{t('common.cancel')}</Button>
+  <Button variant="secondary" onclick={() => (confirmReplace = null)}>{t('common.cancel')}</Button>
 </Dialog>
 
 <Dialog
@@ -275,6 +328,13 @@
 
   .meta {
     color: var(--color-text-secondary);
+  }
+
+  .weekly-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-section);
+    font-weight: 600;
+    color: var(--color-text-primary);
   }
 
   .done {
