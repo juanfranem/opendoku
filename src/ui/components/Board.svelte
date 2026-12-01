@@ -14,6 +14,8 @@
   interface Props {
     game: GameState;
     selected: number | null;
+    /** Cells selected together (two or more), shown and announced as selected. */
+    group?: readonly number[];
     hidden?: boolean;
     highlightPeers?: boolean;
     highlightSame?: boolean;
@@ -28,11 +30,14 @@
     /** Accessible name of the grid (default: the game board). */
     label?: string;
     onselect: (cell: number) => void;
+    /** Pressing and dragging across cells selects them all; omitted, the board selects one cell. */
+    onselectgroup?: (cells: number[]) => void;
   }
 
   let {
     game,
     selected,
+    group = [],
     hidden = false,
     highlightPeers = true,
     highlightSame = true,
@@ -42,14 +47,18 @@
     notesCheck = null,
     label: boardLabel = t('game.board'),
     onselect,
+    onselectgroup,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
 
   const selectedValue = $derived(
     !highlightSame ? 0 : (sameDigit ?? (selected === null ? 0 : game.values[selected]!)),
   );
+  const grouped = $derived(new Set(group));
+  const isSelected = (cell: number) => cell === selected || grouped.has(cell);
   const peers = $derived(
-    selected === null || !highlightPeers
+    // Several selected cells have no single row, column and box to highlight.
+    selected === null || !highlightPeers || group.length > 0
       ? new Set<number>()
       : new Set(geometryOf(game.puzzle).peers[selected]),
   );
@@ -89,9 +98,55 @@
   }
 
   const focusable = (cell: number) => cell === (selected ?? 0);
+
+  // Press and drag: the cells crossed so far (pointer events, so mouse, touch and pen alike).
+  let drag: number[] | null = null;
+  let dragged = false;
+
+  function cellAt(event: PointerEvent): number | null {
+    const el = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>('[data-cell]');
+    return el && board?.contains(el) ? Number(el.dataset.cell) : null;
+  }
+
+  function startDrag(event: PointerEvent): void {
+    dragged = false;
+    const cell = onselectgroup && event.button === 0 ? cellAt(event) : null;
+    drag = cell === null ? null : [cell];
+  }
+
+  function moveDrag(event: PointerEvent): void {
+    if (!drag || !onselectgroup) return;
+    const cell = cellAt(event);
+    if (cell === null || drag.includes(cell)) return;
+    drag = [...drag, cell];
+    dragged = true;
+    onselectgroup(drag);
+  }
+
+  function tap(cell: number): void {
+    // The click that ends a drag must not replace the cells it selected.
+    if (dragged) dragged = false;
+    else onselect(cell);
+  }
 </script>
 
-<div class="board" class:hidden role="grid" aria-label={boardLabel} bind:this={board}>
+<svelte:window onpointerup={() => (drag = null)} onpointercancel={() => (drag = null)} />
+
+<!-- Focus moves between the cells (one is tabbable); the grid only listens for drags. -->
+<!-- svelte-ignore a11y_interactive_supports_focus -->
+<div
+  class="board"
+  class:hidden
+  class:draggable={onselectgroup}
+  role="grid"
+  aria-label={boardLabel}
+  aria-multiselectable={onselectgroup ? true : undefined}
+  bind:this={board}
+  onpointerdown={startDrag}
+  onpointermove={moveDrag}
+>
   {#each ROWS as row, r (r)}
     <div class="row" role="row">
       {#each row as cell (cell)}
@@ -100,12 +155,12 @@
           role="gridcell"
           data-cell={cell}
           tabindex={focusable(cell) ? 0 : -1}
-          aria-selected={cell === selected}
+          aria-selected={isSelected(cell)}
           aria-label={label(cell)}
           class="cell"
           class:box-right={colOf(cell) % 3 === 2 && colOf(cell) !== 8}
           class:box-bottom={r % 3 === 2 && r !== 8}
-          class:selected={cell === selected}
+          class:selected={isSelected(cell)}
           class:peer={peers.has(cell)}
           class:same={selectedValue !== 0 && value === selectedValue}
           class:given={game.puzzle.givens[cell] !== 0}
@@ -116,7 +171,7 @@
           class:diagonal={diagonalCells.has(cell)}
           class:mark-a={game.colors[cell] === 1}
           class:mark-b={game.colors[cell] === 2}
-          onclick={() => onselect(cell)}
+          onclick={() => tap(cell)}
           onkeydown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
@@ -158,6 +213,11 @@
     background: var(--color-cell);
     overflow: hidden;
     user-select: none;
+  }
+
+  /* Dragging across cells selects them instead of scrolling the page. */
+  .board.draggable {
+    touch-action: none;
   }
 
   .row {

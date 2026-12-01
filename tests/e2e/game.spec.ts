@@ -188,6 +188,36 @@ test('checks notes from the pause menu until the next move', async ({ page }) =>
   await expect(cell(page, index)).not.toHaveAccessibleName(/impossible|missing/);
 });
 
+test('toggles a note in several cells selected by dragging or Shift+arrows', async ({ page }) => {
+  const game = await startGame(page);
+  const empty = emptyCells(game);
+  const row = Math.floor(empty[0]! / 9);
+  const inRow = empty.filter((c) => Math.floor(c / 9) === row);
+
+  // Drag along the whole row: every empty cell in it gets the note, as one move.
+  const first = (await cell(page, row * 9).boundingBox())!;
+  const last = (await cell(page, row * 9 + 8).boundingBox())!;
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(last.x + last.width / 2, last.y + last.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator('.board [aria-selected="true"]')).toHaveCount(9);
+  await page.keyboard.press('5');
+  for (const c of inRow) await expect(cell(page, c)).toHaveAccessibleName(/notes 5$/);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  for (const c of inRow) await expect(cell(page, c)).not.toHaveAccessibleName(/notes/);
+
+  // Shift+arrow adds the next cell; a plain tap goes back to one cell.
+  const pair = empty.find((c) => c % 9 !== 8 && empty.includes(c + 1))!;
+  await cell(page, pair).click();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('7');
+  await expect(cell(page, pair)).toHaveAccessibleName(/notes 7$/);
+  await expect(cell(page, pair + 1)).toHaveAccessibleName(/notes 7$/);
+  await cell(page, pair).click();
+  await expect(page.locator('.board [aria-selected="true"]')).toHaveCount(1);
+});
+
 test('hides the timer while playing when the setting is off', async ({ page }) => {
   await startGame(page);
   const time = page.locator('.info .time');

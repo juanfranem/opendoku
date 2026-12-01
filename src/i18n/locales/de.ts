@@ -78,6 +78,8 @@ export const de: Messages = {
   'game.pad.pick': '{digit} wählen',
   'game.announce.mistake': 'Fehler. Bisher {count}.',
   'game.announce.hint': 'Tipp eingetragen.',
+  'game.announce.group':
+    '{count} Felder ausgewählt. Zahlen setzen oder entfernen Notizen in allen.',
   'hint.hidden': 'Die {digit} passt in {unit} nur hierher.',
   'hint.naked':
     'Hier passt nur die {digit}: Alle anderen Zahlen stehen schon in Zeile, Spalte oder Block.',
@@ -162,6 +164,7 @@ export const de: Messages = {
   'pause.shortcuts': 'Tastenkürzel',
   'shortcuts.title': 'Tastenkürzel',
   'shortcuts.move': 'Auswahl bewegen',
+  'shortcuts.select': 'Mehrere Felder auswählen',
   'shortcuts.digit': 'Zahl eintragen',
   'shortcuts.note': 'Notiz setzen oder entfernen',
   'shortcuts.notesMode': 'Notizmodus ein oder aus',

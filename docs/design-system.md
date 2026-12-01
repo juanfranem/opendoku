@@ -219,6 +219,7 @@ Layout is chosen from available width **and** aspect ratio:
 | Key                                    | Action                                      |
 | -------------------------------------- | ------------------------------------------- |
 | Arrow keys / WASD                      | Move selection (wraps at edges)             |
+| `Shift` + arrow keys / WASD            | Add the next cell to the selection          |
 | `1`–`9` (incl. numpad)                 | Enter digit (or toggle note in notes mode)  |
 | `Backspace` / `Delete` / `0`           | Erase                                       |
 | `N`                                    | Toggle notes mode                           |

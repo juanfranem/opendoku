@@ -14,13 +14,14 @@ import {
   createGame,
   cycleColor,
   enterDigit,
-  eraseCell,
+  eraseCells,
   isBoardFull,
   isEditable,
   planHint,
   redo,
   restartGame,
   toggleNote,
+  toggleNotes,
   undo,
   useHint,
   wrongCells,
@@ -64,6 +65,8 @@ export interface GameResult {
 interface Session {
   game: GameState | null;
   selected: number | null;
+  /** Cells selected together by dragging or Shift+arrows (two or more, `selected` among them); empty otherwise. */
+  group: readonly number[];
   notesMode: boolean;
   /** Digit picked on the pad in "number first" input mode. */
   pickedDigit: Digit | null;
@@ -85,6 +88,7 @@ interface Session {
 export const session = $state<Session>({
   game: null,
   selected: null,
+  group: [],
   notesMode: false,
   pickedDigit: null,
   paused: false,
@@ -211,6 +215,7 @@ async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Prom
       now: now(),
     });
     session.selected = null;
+    session.group = [];
     session.notesMode = false;
     session.pickedDigit = null;
     clearHintSteps();
@@ -228,6 +233,7 @@ export function restart(): void {
   if (!session.game) return;
   session.game = restartGame(session.game, newId(), now());
   session.selected = null;
+  session.group = [];
   session.notesMode = false;
   session.pickedDigit = null;
   clearHintSteps();
@@ -314,23 +320,50 @@ export function select(cell: number): void {
   if (pendingHint?.plan.steps[pendingHint.step - 1] === 'cell' && cell !== pendingHint.plan.cell)
     clearHintSteps();
   session.selected = cell;
+  session.group = [];
 }
 
+/** Selects several cells together (the last one gets the focus); one cell is a plain selection. */
+export function selectGroup(cells: readonly number[]): void {
+  const unique = cells.filter((c, i) => cells.indexOf(c) === i);
+  const last = unique.at(-1);
+  if (last === undefined) return;
+  select(last);
+  if (unique.length < 2) return;
+  session.group = unique;
+  session.announcement = t('game.announce.group', { count: unique.length });
+}
+
+/** Shift+arrow: adds the next cell in that direction to the selected cells. */
+export function extendSelection(dRow: number, dCol: number): void {
+  const from = session.selected;
+  if (from === null) return moveSelection(dRow, dCol);
+  const cells = session.group.length > 0 ? session.group : [from];
+  selectGroup([
+    ...cells.filter((c) => c !== neighbour(from, dRow, dCol)),
+    neighbour(from, dRow, dCol),
+  ]);
+}
+
+const neighbour = (cell: number, dRow: number, dCol: number): number =>
+  ((rowOf(cell) + dRow + 9) % 9) * 9 + ((colOf(cell) + dCol + 9) % 9);
+
 export function moveSelection(dRow: number, dCol: number): void {
-  const cell = session.selected ?? 40;
-  const row = (rowOf(cell) + dRow + 9) % 9;
-  const col = (colOf(cell) + dCol + 9) % 9;
-  select(row * 9 + col);
+  select(neighbour(session.selected ?? 40, dRow, dCol));
 }
 
 export function toggleNotesMode(): void {
   session.notesMode = !session.notesMode;
 }
 
-/** Enters a digit, or toggles it as a note in notes mode (or when `asNote` is forced). */
+/**
+ * Enters a digit, or toggles it as a note in notes mode (or when `asNote` is forced).
+ * With several cells selected, it always toggles the note in all of them.
+ */
 export function inputDigit(digit: Digit, asNote = false): void {
   const { game, selected } = session;
   if (!canPlay() || !game || selected === null) return;
+  if (session.group.length > 0) return apply(toggleNotes(game, session.group, digit, now()));
   const note = asNote || session.notesMode;
   apply(note ? toggleNote(game, selected, digit, now()) : enterDigit(game, selected, digit, now()));
 }
@@ -342,7 +375,8 @@ export const activeDigit = (): Digit | null => (numberFirst() ? session.pickedDi
 
 /** A number-pad key: enters the digit in the selected cell, or picks it in "number first" mode. */
 export function pressPadDigit(digit: Digit): void {
-  if (numberFirst()) session.pickedDigit = session.pickedDigit === digit ? null : digit;
+  if (numberFirst() && session.group.length === 0)
+    session.pickedDigit = session.pickedDigit === digit ? null : digit;
   else inputDigit(digit);
 }
 
@@ -356,7 +390,7 @@ export function tapCell(cell: number): void {
 export function erase(): void {
   const { game, selected } = session;
   if (!canPlay() || !game || selected === null) return;
-  apply(eraseCell(game, selected, now()));
+  apply(eraseCells(game, session.group.length > 0 ? session.group : [selected], now()));
 }
 
 // Step-by-step hints: the plan is fixed at the first press and dropped on any board change.
@@ -399,6 +433,7 @@ export function hint(): void {
     } else {
       session.hintArea = null;
       session.selected = progress.plan.cell;
+      session.group = [];
     }
     return;
   }
@@ -407,6 +442,7 @@ export function hint(): void {
   const result = useHint(game, session.selected, now(), plan);
   if (result.cell === null) return;
   session.selected = result.cell;
+  session.group = [];
   const digit = result.state.values[result.cell]!;
   const explanation = result.reason && explainHint(digit, result.reason);
   apply(result.state);

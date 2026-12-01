@@ -78,6 +78,8 @@ export const it: Messages = {
   'game.pad.pick': 'Scegli {digit}',
   'game.announce.mistake': 'Errore. Finora: {count}.',
   'game.announce.hint': 'Suggerimento inserito.',
+  'game.announce.group':
+    '{count} caselle selezionate. I numeri aggiungono o tolgono note in tutte.',
   'hint.hidden': 'Il {digit} può andare solo qui in {unit}.',
   'hint.naked':
     'Qui ci sta solo il {digit}: tutti gli altri numeri sono già nella sua riga, colonna o riquadro.',
@@ -162,6 +164,7 @@ export const it: Messages = {
   'pause.shortcuts': 'Scorciatoie da tastiera',
   'shortcuts.title': 'Scorciatoie da tastiera',
   'shortcuts.move': 'Spostare la selezione',
+  'shortcuts.select': 'Selezionare più caselle',
   'shortcuts.digit': 'Inserire un numero',
   'shortcuts.note': 'Aggiungere o togliere una nota',
   'shortcuts.notesMode': 'Attivare o disattivare le note',

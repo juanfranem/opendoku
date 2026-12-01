@@ -11,6 +11,7 @@ import {
   digitProgress,
   enterDigit,
   eraseCell,
+  eraseCells,
   hasColors,
   hintsRemaining,
   isEditable,
@@ -19,6 +20,7 @@ import {
   redo,
   restartGame,
   toggleNote,
+  toggleNotes,
   undo,
   useHint,
   wrongCells,
@@ -109,6 +111,32 @@ describe('notes and erase', () => {
     expect(eraseCell(withNotes, EMPTY, NOW).notes[EMPTY]).toBe(0);
     const g = newGame();
     expect(eraseCell(g, 0, NOW)).toBe(g);
+  });
+
+  it('toggles a note in several cells as one move, adding it unless all have it', () => {
+    // EMPTY and 3 are empty, 0 is a given; 3 starts with the note.
+    const start = toggleNote(newGame(), 3, 1, NOW);
+    const added = toggleNotes(start, [0, EMPTY, 3], 1, NOW);
+    expect([added.notes[0], added.notes[EMPTY], added.notes[3]]).toEqual([
+      0,
+      digitBit(1),
+      digitBit(1),
+    ]);
+    expect(added.undo).toHaveLength(start.undo.length + 1);
+    expect(undo(added, NOW).notes).toEqual(start.notes);
+
+    const removed = toggleNotes(added, [EMPTY, 3], 1, NOW);
+    expect([removed.notes[EMPTY], removed.notes[3]]).toEqual([0, 0]);
+    const g = newGame();
+    expect(toggleNotes(g, [0], 1, NOW)).toBe(g);
+  });
+
+  it('erases several cells as one move, skipping givens', () => {
+    const s = toggleNote(enterDigit(newGame(), EMPTY, ANSWER, NOW), 3, 1, NOW);
+    const erased = eraseCells(s, [0, EMPTY, 3], NOW);
+    expect([erased.values[EMPTY], erased.notes[3], erased.values[0]]).toEqual([0, 0, s.values[0]]);
+    expect(erased.undo).toHaveLength(s.undo.length + 1);
+    expect(undo(erased, NOW).values).toEqual(s.values);
   });
 });
 

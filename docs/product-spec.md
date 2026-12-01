@@ -210,6 +210,11 @@ The **Input order** setting (§11.3) offers _Cell first_ (default, described abo
 - In notes mode, digits toggle candidates in the selected cell.
 - Placing a value hides the cell's notes; erasing the value restores nothing (notes are cleared).
 - Erase on a cell with only notes clears all its notes.
+- Multi-cell notes [P5, done]: pressing on a cell and dragging across others (mouse, touch or pen) selects them all; so does `Shift` + arrow keys, one cell at a time.
+  - While several cells are selected, any digit (pad or keyboard, in either input order and with or without notes mode) toggles that note in all of them as one undoable move: it is removed from all when every empty cell already has it, otherwise added where it is missing. Cells with a value are skipped.
+  - Erase clears all of them as one move (asking first when "confirm before erasing" is on and any has content).
+  - Hint and Colour act on the last cell reached. Tapping a cell, a plain arrow key, a hint, a new game or a restart go back to a single cell.
+  - Selected cells look and are announced as selected; the row, column and box highlight is off while several are selected. Screen readers hear how many cells are selected.
 - Auto-fill notes [P2, done]: _Fill in all notes_ in the pause menu sets every empty cell's notes to the digits not yet used in its row, column and box. One undoable move.
 - Check notes [P5, done]: _Check notes_ in the pause menu marks, until the next move, two kinds of problems in the notes of empty cells:
   - **Impossible notes**: the digit is already on the board in the cell's row, column or box. Any placed digit counts, right or wrong, so the check never gives away a mistake hidden by "Check numbers: At the end". Shown struck through.

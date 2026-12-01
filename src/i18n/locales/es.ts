@@ -79,6 +79,8 @@ export const es: Messages = {
   'game.pad.pick': 'Elegir {digit}',
   'game.announce.mistake': 'Error. Llevas {count}.',
   'game.announce.hint': 'Pista colocada.',
+  'game.announce.group':
+    '{count} casillas seleccionadas. Los números ponen o quitan notas en todas.',
   'hint.hidden': 'El {digit} solo puede ir aquí en {unit}.',
   'hint.naked':
     'Aquí solo cabe el {digit}: los demás números ya están en su fila, columna o bloque.',
@@ -163,6 +165,7 @@ export const es: Messages = {
   'pause.shortcuts': 'Atajos de teclado',
   'shortcuts.title': 'Atajos de teclado',
   'shortcuts.move': 'Mover la selección',
+  'shortcuts.select': 'Seleccionar varias casillas',
   'shortcuts.digit': 'Escribir un número',
   'shortcuts.note': 'Poner o quitar una nota',
   'shortcuts.notesMode': 'Activar o desactivar notas',

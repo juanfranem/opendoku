@@ -24,6 +24,8 @@
     hint,
     inputDigit,
     moveSelection,
+    extendSelection,
+    selectGroup,
     nextHintPlaces,
     pause,
     pressPadDigit,
@@ -59,6 +61,7 @@
   /** Key caps stay as printed on most keyboards; only the actions are translated. */
   const shortcuts = $derived([
     { keys: ['↑ ↓ ← →', 'W A S D'], action: t('shortcuts.move') },
+    { keys: ['Shift + ↑ ↓ ← →'], action: t('shortcuts.select') },
     { keys: ['1–9'], action: t('shortcuts.digit') },
     { keys: ['Shift + 1–9'], action: t('shortcuts.note') },
     { keys: ['N'], action: t('shortcuts.notesMode') },
@@ -90,12 +93,17 @@
   const percent = $derived(new Intl.NumberFormat(getLocale(), { style: 'percent' }).format(ratio));
 
   function requestErase(): void {
-    const cell = session.selected;
+    const cells =
+      session.group.length > 0
+        ? session.group
+        : session.selected === null
+          ? []
+          : [session.selected];
     const hasContent =
       game !== null &&
-      cell !== null &&
-      isEditable(game, cell) &&
-      (game.values[cell] !== 0 || game.notes[cell] !== 0);
+      cells.some(
+        (cell) => isEditable(game, cell) && (game.values[cell] !== 0 || game.notes[cell] !== 0),
+      );
     if (settings.confirmErase && hasContent) confirming = 'erase';
     else erase();
   }
@@ -166,7 +174,7 @@
     else if (mod) handled = false;
     else if (isDigit(digit)) inputDigit(digit, event.shiftKey);
     else if (digit === 0 || key === 'Backspace' || key === 'Delete') requestErase();
-    else if (key in ARROWS) moveSelection(...ARROWS[key]!);
+    else if (key in ARROWS) (event.shiftKey ? extendSelection : moveSelection)(...ARROWS[key]!);
     else if (key === 'n') toggleNotesMode();
     else if (key === 'h') requestHint();
     else if (key === 'c' && settings.cellColors) colorSelected();
@@ -271,6 +279,7 @@
       <Board
         {game}
         selected={session.selected}
+        group={session.group}
         hidden={session.paused}
         highlightPeers={settings.highlightPeers}
         highlightSame={settings.highlightSameNumber}
@@ -279,6 +288,7 @@
         area={session.hintArea}
         notesCheck={session.notesCheck}
         onselect={tapCell}
+        onselectgroup={selectGroup}
       />
     </div>
 

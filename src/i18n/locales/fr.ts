@@ -78,6 +78,8 @@ export const fr: Messages = {
   'game.pad.pick': 'Choisir {digit}',
   'game.announce.mistake': 'Erreur. {count} jusqu’ici.',
   'game.announce.hint': 'Indice placé.',
+  'game.announce.group':
+    '{count} cases sélectionnées. Les chiffres ajoutent ou retirent des notes dans toutes.',
   'hint.hidden': 'Le {digit} ne peut aller qu’ici dans {unit}.',
   'hint.naked':
     'Seul le {digit} convient ici : tous les autres chiffres sont déjà dans sa ligne, sa colonne ou son bloc.',
@@ -162,6 +164,7 @@ export const fr: Messages = {
   'pause.shortcuts': 'Raccourcis clavier',
   'shortcuts.title': 'Raccourcis clavier',
   'shortcuts.move': 'Déplacer la sélection',
+  'shortcuts.select': 'Sélectionner plusieurs cases',
   'shortcuts.digit': 'Saisir un chiffre',
   'shortcuts.note': 'Ajouter ou retirer une note',
   'shortcuts.notesMode': 'Activer ou désactiver les notes',

@@ -290,11 +290,28 @@ export function enterDigit(state: GameState, cell: number, digit: Digit, now: st
 
 /** Toggles a candidate in an empty cell. */
 export function toggleNote(state: GameState, cell: number, digit: Digit, now: string): GameState {
-  if (!isEditable(state, cell) || state.values[cell] !== 0) return state;
+  return toggleNotes(state, [cell], digit, now);
+}
+
+/**
+ * Toggles a candidate in several empty cells as one move: removed from all of them
+ * when every one already has it, otherwise added to those that lack it.
+ */
+export function toggleNotes(
+  state: GameState,
+  cells: readonly number[],
+  digit: Digit,
+  now: string,
+): GameState {
+  const targets = cells.filter((c) => isEditable(state, c) && state.values[c] === 0);
+  const bit = digitBit(digit);
+  const add = targets.some((c) => (state.notes[c]! & bit) === 0);
+  const changed = targets.filter((c) => ((state.notes[c]! & bit) === 0) === add);
+  if (changed.length === 0) return state;
   const notes = [...state.notes];
-  const before = [snapshot(state.values, notes, cell)];
-  notes[cell]! ^= digitBit(digit);
-  const after = [snapshot(state.values, notes, cell)];
+  const before = changed.map((c) => snapshot(state.values, notes, c));
+  for (const c of changed) notes[c]! ^= bit;
+  const after = changed.map((c) => snapshot(state.values, notes, c));
   return {
     ...state,
     notes,
@@ -306,14 +323,23 @@ export function toggleNote(state: GameState, cell: number, digit: Digit, now: st
 
 /** Clears the value, or all notes, of an editable cell. */
 export function eraseCell(state: GameState, cell: number, now: string): GameState {
-  if (!isEditable(state, cell)) return state;
-  if (state.values[cell] === 0 && state.notes[cell] === 0) return state;
-  const before = [snapshot(state.values, state.notes, cell)];
+  return eraseCells(state, [cell], now);
+}
+
+/** Clears the values and notes of several editable cells as one move. */
+export function eraseCells(state: GameState, cells: readonly number[], now: string): GameState {
+  const changed = cells.filter(
+    (c) => isEditable(state, c) && (state.values[c] !== 0 || state.notes[c] !== 0),
+  );
+  if (changed.length === 0) return state;
+  const before = changed.map((c) => snapshot(state.values, state.notes, c));
   const values = [...state.values];
   const notes = [...state.notes];
-  values[cell] = 0;
-  notes[cell] = 0;
-  const after = [snapshot(values, notes, cell)];
+  for (const c of changed) {
+    values[c] = 0;
+    notes[c] = 0;
+  }
+  const after = changed.map((c) => snapshot(values, notes, c));
   return {
     ...state,
     values,
