@@ -169,7 +169,7 @@ To update, replace the files with the new release; players see "Update available
 
 ### GitHub Pages
 
-Either commit the unzipped release to a repository and enable _Settings → Pages → Deploy from a branch_, or build from a fork with this workflow (`.github/workflows/pages.yml`, then _Settings → Pages → Source: GitHub Actions_):
+Either commit the unzipped release to a repository and enable _Settings → Pages → Deploy from a branch_, or build with the workflow in `.github/workflows/pages.yml` (this repository publishes [juanfranem.github.io/opendoku](https://juanfranem.github.io/opendoku/) with it; in a fork, set _Settings → Pages → Source: GitHub Actions_). Its core is:
 
 ```yaml
 name: Pages
