@@ -101,6 +101,6 @@ Robustness and scale
 - ☑ Daily-puzzle snapshot test: compare the puzzles of fixed dates with stored ones, so a generator change can never alter daily challenges unnoticed.
 - ☑ CI budgets: fail when the bundle grows past a limit or generation gets slower than a limit; report missing translation keys per language.
 - ☑ Backup reminder: a discreet notice when no backup has been exported for 30 days.
-- ☐ Static hosting without Docker: document (and optionally automate) publishing the build to GitHub Pages or any static host.
+- ☑ Static hosting without Docker: document (and optionally automate) publishing the build to GitHub Pages or any static host.
 
 Not planned: push notifications for the daily challenge and online leaderboards (both need a server, D-001), and cross-device sync (D-017).

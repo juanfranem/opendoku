@@ -1,7 +1,7 @@
 name: Release
 
-# Publishes the multi-arch Docker image to GHCR and a GitHub Release
-# when a version tag is pushed (create it with `npm version <x.y.z>` + `git push --follow-tags`).
+# Publishes the multi-arch Docker image to GHCR and a GitHub Release (with the
+# static build as a zip, for hosting without Docker) when a version tag is pushed (create it with `npm version <x.y.z>` + `git push --follow-tags`).
 on:
   push:
     tags: ['v*.*.*']
@@ -63,7 +63,18 @@ jobs:
           build-args: VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build the static site
+        run: |
+          npm ci
+          npm run build
+          (cd dist && zip -qr "../opendoku-$GITHUB_REF_NAME.zip" .)
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
+        run: >-
+          gh release create "$GITHUB_REF_NAME" "opendoku-$GITHUB_REF_NAME.zip"
+          --generate-notes --title "$GITHUB_REF_NAME"

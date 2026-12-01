@@ -150,7 +150,63 @@ Pin a version (`ghcr.io/juanfranem/opendoku:1.2.0`) for reproducible deployments
 | Environment variables | none                                    |
 | Volumes               | none                                    |
 
-## 7. Building the image yourself
+## 7. Static hosting (without Docker)
+
+Opendoku is a set of static files: any web server or static host can serve it, at the root of a domain or in any folder. No server-side rewrites are needed (the address does not change between screens).
+
+1. Download `opendoku-vX.Y.Z.zip` from the [latest release](https://github.com/juanfranem/opendoku/releases/latest), or build it yourself (`npm ci && npm run build`, output in `dist/`).
+2. Unzip it into the folder your server publishes.
+3. Open it over HTTPS (or `localhost`): browsers only allow offline use and installing on secure origins.
+
+Recommended headers (what the Docker image sends, see `docker/nginx.conf` and `docker/security-headers.conf`):
+
+- `assets/*`: `Cache-Control: public, max-age=31536000, immutable` (file names change on every release).
+- Everything else, above all `index.html`, `sw.js` and `manifest.webmanifest`: `Cache-Control: no-cache`, so players get updates.
+- `manifest.webmanifest` as `application/manifest+json`.
+- Optionally the security headers (Content-Security-Policy and others) from `docker/security-headers.conf`.
+
+To update, replace the files with the new release; players see "Update available" as with Docker. Data stays in each player's browser and belongs to the address, so keep the same URL (§4).
+
+### GitHub Pages
+
+Either commit the unzipped release to a repository and enable _Settings → Pages → Deploy from a branch_, or build from a fork with this workflow (`.github/workflows/pages.yml`, then _Settings → Pages → Source: GitHub Actions_):
+
+```yaml
+name: Pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+GitHub Pages serves over HTTPS and from a sub-path (`https://<user>.github.io/opendoku/`), which works as is. It does not let you set headers; caching still works because the service worker manages updates.
+
+### Netlify, Cloudflare Pages and similar
+
+Build command `npm run build`, output directory `dist`. Add the headers above in the host's headers file if it supports one.
+
+## 8. Building the image yourself
 
 ```bash
 git clone https://github.com/juanfranem/opendoku.git

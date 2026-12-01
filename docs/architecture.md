@@ -277,4 +277,4 @@ Published as `ghcr.io/juanfranem/opendoku` for `linux/amd64` and `linux/arm64`, 
   - Size (`npm run size`, `scripts/check-size.mjs`): JavaScript ≤ 120 kB and CSS ≤ 10 kB, gzip, all of `dist/assets` (fonts and icons not counted).
   - Generator speed (`npm run perf`, `tests/perf/`): 9 fixed seeds per difficulty must generate within a time limit per difficulty, about 4× a desktop's time, so only real slowdowns fail.
   - Translations: every locale is typed as `Messages`, so the type-check fails and names the file and key when a language misses a key or has an unknown one.
-- **Release (`release.yml`)** on `v*` tags: CI + multi-arch build with Buildx/QEMU + push to GHCR + GitHub Release notes.
+- **Release (`release.yml`)** on `v*` tags: CI + multi-arch build with Buildx/QEMU + push to GHCR + GitHub Release notes, with the static build attached as `opendoku-vX.Y.Z.zip`.

@@ -143,7 +143,7 @@ npm run build
 npm run preview   # http://localhost:4173, production build with offline support
 ```
 
-`npm run build` writes plain static files to `dist/`, so any static web server can host them.
+`npm run build` writes plain static files to `dist/`, so any static web server can host them. Each [release](https://github.com/juanfranem/opendoku/releases) also has them as a zip; see [static hosting](docs/deployment.md#7-static-hosting-without-docker) for GitHub Pages and other hosts.
 
 ### Installing on devices
 
