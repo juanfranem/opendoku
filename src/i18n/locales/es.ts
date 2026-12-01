@@ -182,6 +182,7 @@ export const es: Messages = {
   'pause.check': 'Comprobar tablero',
   'pause.settings': 'Ajustes',
   'pause.share': 'Compartir sudoku',
+  'pause.print': 'Imprimir sudoku',
   'custom.title': 'Introducir un sudoku',
   'custom.help':
     'Pega 81 cifras fila a fila, con 0 o . en las casillas vacías. También vale un enlace compartido.',

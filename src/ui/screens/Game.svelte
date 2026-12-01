@@ -46,6 +46,7 @@
   import { showToast } from '../../stores/toast.svelte';
   import ActionBar from '../components/ActionBar.svelte';
   import Board from '../components/Board.svelte';
+  import PrintSheet from '../components/PrintSheet.svelte';
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
   import IconButton from '../components/IconButton.svelte';
@@ -126,6 +127,16 @@
     resume();
     action();
   }
+
+  const title = $derived(
+    game === null
+      ? ''
+      : game.puzzle.variant
+        ? `${t(`difficulty.${game.puzzle.difficulty}`)} · ${t(`variant.${game.puzzle.variant}`)}`
+        : t(`difficulty.${game.puzzle.difficulty}`),
+  );
+  // Some installed web apps (iOS home-screen apps) have no print dialog.
+  const canPrint = typeof window.print === 'function';
 
   async function sharePuzzle(): Promise<void> {
     if (!game) return;
@@ -220,14 +231,11 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if game && progress}
+  <PrintSheet puzzle={game.puzzle} {title} />
+
   <main class="game" class:touring={tour.step !== null}>
     <div class="header">
-      <ScreenHeader
-        title={game.puzzle.variant
-          ? `${t(`difficulty.${game.puzzle.difficulty}`)} · ${t(`variant.${game.puzzle.variant}`)}`
-          : t(`difficulty.${game.puzzle.difficulty}`)}
-        onback={() => navigate('home', { replace: true })}
-      >
+      <ScreenHeader {title} onback={() => navigate('home', { replace: true })}>
         {#snippet actions()}
           <IconButton label={t('game.pause')} onclick={openPause}><Pause /></IconButton>
         {/snippet}
@@ -357,6 +365,9 @@
       <Button variant="secondary" onclick={() => void sharePuzzle()}>
         {t('pause.share')}
       </Button>
+      {#if canPrint}
+        <Button variant="secondary" onclick={() => window.print()}>{t('pause.print')}</Button>
+      {/if}
       <Button
         variant="secondary"
         onclick={() => {

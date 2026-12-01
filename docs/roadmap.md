@@ -93,7 +93,7 @@ Usability
 - ☑ Guided first game: 3–4 short, skippable tips (notes, hint, undo).
 - ☑ Hide the timer (zen mode).
 - ☑ Multi-cell notes: press and drag to select several cells and toggle the same note in all of them.
-- ☐ Print a puzzle: print stylesheet with the clean board only.
+- ☑ Print a puzzle: print stylesheet with the clean board only.
 
 Robustness and scale
 

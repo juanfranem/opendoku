@@ -75,6 +75,8 @@ Token names map to CSS variables, e.g. `--color-primary`.
 
 Precedence when several states apply: **selected > error > same-number > peer > colour mark > diagonal > normal**. Diagonal cells (diagonal variant) are also announced as "on a diagonal", so the tint is not the only signal.
 
+Printing (pause menu → Print puzzle) always uses the light palette. Two print-only tokens: `print-shade` (`#D6D6D6`, diagonal cells, printed even when the browser leaves backgrounds out) and `print-board-size` (`16cm`, board width on the sheet).
+
 Colour marks [P5] (§6.7 of the product spec) tint the cell with `mark-a` or `mark-b` and always add a shape in the top-left corner, drawn in the `-strong` colour: a circle for A, a square for B, so colour is never the only signal.
 
 ### 1.4 Accent colours [P2]

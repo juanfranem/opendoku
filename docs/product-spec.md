@@ -314,7 +314,7 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Keyboard shortcuts** [P5], **Check notes** [P5], **Clear colours** [P5, only with colour marks], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Print puzzle** [P5], **Keyboard shortcuts** [P5], **Check notes** [P5], **Clear colours** [P5, only with colour marks], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
 
 ---
 
@@ -482,6 +482,7 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 - **Enter a puzzle** (difficulty screen): paste 81 digits row by row, with `0` or `.` for empty cells; spaces and line breaks are ignored, and a share link is accepted too (keeping its time to beat, if any).
 - The puzzle must have at least one empty cell, no repeated number in a row, column or box, and **exactly one solution**; otherwise a clear message says which rule fails.
 - Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Extreme. It is played and recorded like any game, with source "custom".
+- **Print puzzle** (pause menu) [P5, done] opens the browser's print dialog with a clean sheet: the title (difficulty, and variant if any) and the board with the givens only, no values, notes or colours of the game in progress. Diagonal cells of a diagonal puzzle are shaded. The sheet is always black on white, whatever the theme. The browser's own Print command on the game screen prints the same sheet. Hidden where the browser has no print dialog.
 - **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
 - Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished game would be lost). The link part is removed from the address afterwards; invalid links show a message.
 - **Beat my time** [P5, done]: after winning any game, the results screen offers **Challenge a friend**, which shares the puzzle link with the winning time added (`…/#puzzle=<81 digits>&time=<seconds>`) and the text "Can you beat my time of 12:34?".

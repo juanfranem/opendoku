@@ -181,6 +181,7 @@ export const fr: Messages = {
   'pause.check': 'Vérifier la grille',
   'pause.settings': 'Réglages',
   'pause.share': 'Partager la grille',
+  'pause.print': 'Imprimer la grille',
   'custom.title': 'Saisir une grille',
   'custom.help':
     'Collez 81 chiffres ligne par ligne, avec 0 ou . pour les cases vides. Un lien de partage fonctionne aussi.',

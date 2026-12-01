@@ -178,6 +178,7 @@ export const en = {
   'pause.check': 'Check board',
   'pause.settings': 'Settings',
   'pause.share': 'Share puzzle',
+  'pause.print': 'Print puzzle',
   'custom.title': 'Enter a puzzle',
   'custom.help':
     'Paste 81 digits row by row, with 0 or . for empty cells. A share link also works.',

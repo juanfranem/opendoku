@@ -181,6 +181,7 @@ export const de: Messages = {
   'pause.check': 'Spielfeld prüfen',
   'pause.settings': 'Einstellungen',
   'pause.share': 'Rätsel teilen',
+  'pause.print': 'Rätsel drucken',
   'custom.title': 'Rätsel eingeben',
   'custom.help':
     'Füge 81 Ziffern Zeile für Zeile ein, mit 0 oder . für leere Felder. Ein geteilter Link geht auch.',

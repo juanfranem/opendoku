@@ -180,6 +180,7 @@ export const pt: Messages = {
   'pause.check': 'Verificar tabuleiro',
   'pause.settings': 'Opções',
   'pause.share': 'Enviar sudoku',
+  'pause.print': 'Imprimir sudoku',
   'custom.title': 'Inserir um sudoku',
   'custom.help':
     'Cole 81 algarismos linha a linha, com 0 ou . nas casas vazias. Também aceita um link de sudoku.',

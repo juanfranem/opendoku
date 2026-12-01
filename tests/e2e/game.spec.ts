@@ -218,6 +218,29 @@ test('toggles a note in several cells selected by dragging or Shift+arrows', asy
   await expect(page.locator('.board [aria-selected="true"]')).toHaveCount(1);
 });
 
+test('prints a clean sheet with the givens only', async ({ page }) => {
+  const game = await startGame(page);
+  const index = emptyCells(game)[0]!;
+  await cell(page, index).click();
+  await page.keyboard.press(String(game.puzzle.solution[index]));
+
+  await page.evaluate(() => {
+    (window as unknown as { printed: number }).printed = 0;
+    window.print = () => void (window as unknown as { printed: number }).printed++;
+  });
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Print puzzle' }).click();
+  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+
+  await page.emulateMedia({ media: 'print' });
+  const sheet = page.locator('.print-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('.game')).toBeHidden();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const printed = await sheet.locator('td').allInnerTexts();
+  expect(printed.map((v) => Number(v.trim() || 0))).toEqual(game.puzzle.givens);
+});
+
 test('hides the timer while playing when the setting is off', async ({ page }) => {
   await startGame(page);
   const time = page.locator('.info .time');

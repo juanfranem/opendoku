@@ -37,6 +37,8 @@
   --color-note: var(--color-text-secondary);
   /* Diagonal cells of a diagonal (X-Sudoku) puzzle. */
   --color-cell-diagonal: light-dark(#f6f3fb, #302e40);
+  /* Printed sheet (always light): shade of diagonal cells. */
+  --print-shade: #d6d6d6;
   /* Colour marks for following chains: tint plus a corner shape in the strong colour. */
   --color-mark-a: light-dark(#fdebd3, #4d3b22);
   --color-mark-a-strong: light-dark(#c46a12, #f0a95a);
@@ -74,6 +76,8 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  /* Width of the board on a printed sheet. */
+  --print-board-size: 16cm;
 
   /* Sizing */
   --target-min: 48px;

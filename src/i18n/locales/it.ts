@@ -181,6 +181,7 @@ export const it: Messages = {
   'pause.check': 'Controlla griglia',
   'pause.settings': 'Impostazioni',
   'pause.share': 'Condividi sudoku',
+  'pause.print': 'Stampa sudoku',
   'custom.title': 'Inserisci un sudoku',
   'custom.help':
     'Incolla 81 cifre riga per riga, con 0 o . per le caselle vuote. Va bene anche un link condiviso.',
