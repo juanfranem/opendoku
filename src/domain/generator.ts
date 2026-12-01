@@ -1,5 +1,5 @@
-import { CELL_COUNT, GEOMETRY, type Geometry, type Variant } from './board';
-import { LEVELS, type Difficulty } from './difficulty';
+import { GEOMETRY, type Geometry, type Variant } from './board';
+import { LEVELS, levelsFor, type Difficulty } from './difficulty';
 import { createRng, type Rng } from './random';
 import { solve } from './solver/bruteforce';
 import { grade } from './solver/logical';
@@ -44,7 +44,7 @@ function dig(
   geometry: Geometry,
 ): Candidate {
   const givens = [...solution];
-  let count = CELL_COUNT;
+  let count = geometry.cellCount;
   let current = grade(givens, geometry);
 
   const tryRemove = (cells: readonly number[]): void => {
@@ -60,14 +60,20 @@ function dig(
     }
   };
 
-  for (const cell of rng.shuffle([...Array(41).keys()])) {
-    const mirror = CELL_COUNT - 1 - cell;
+  // Each cell with its mirror through the centre (the centre cell alone on odd boards).
+  for (const cell of rng.shuffle([...Array(Math.ceil(geometry.cellCount / 2)).keys()])) {
+    const mirror = geometry.cellCount - 1 - cell;
     tryRemove(cell === mirror ? [cell] : [cell, mirror]);
   }
   if (current.maxTier < maxTier) {
-    for (const cell of rng.shuffle([...Array(CELL_COUNT).keys()])) tryRemove([cell]);
+    for (const cell of rng.shuffle([...Array(geometry.cellCount).keys()])) tryRemove([cell]);
   }
   return { givens, maxTier: current.maxTier, steps: current.steps };
+}
+
+function nearestLevel(difficulty: Difficulty, variant: Variant) {
+  const offered = Object.values(levelsFor(variant));
+  return offered.at(-1) ?? LEVELS[difficulty];
 }
 
 /**
@@ -79,7 +85,8 @@ export function generate(
   seed: string,
   variant: Variant = 'classic',
 ): Puzzle {
-  const { tier, minGivens } = LEVELS[difficulty];
+  // A level a variant does not offer falls back to the nearest one it does (D-020).
+  const { tier, minGivens } = levelsFor(variant)[difficulty] ?? nearestLevel(difficulty, variant);
   const geometry = GEOMETRY[variant];
   // Classic puzzles carry no variant, so they stay exactly as before.
   const extra = variant === 'classic' ? {} : { variant };
@@ -87,7 +94,7 @@ export function generate(
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const rng = createRng(`${seed}#${attempt}`);
-    const solution = solve(new Array<number>(CELL_COUNT).fill(0), rng, variant)!;
+    const solution = solve(new Array<number>(geometry.cellCount).fill(0), rng, variant)!;
     const candidate = dig(solution, tier, minGivens, rng, geometry);
     if (candidate.maxTier === tier) {
       const generatorVersion = GENERATOR_VERSION;

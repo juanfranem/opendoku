@@ -1,13 +1,5 @@
 <script lang="ts">
-  import {
-    DIAGONALS,
-    ROWS,
-    colOf,
-    digitsOf,
-    geometryOf,
-    hasDigit,
-    rowOf,
-  } from '../../domain/board';
+  import { digitsOf, geometryOf, hasDigit } from '../../domain/board';
   import { isMistake, type GameState, type NotesCheck } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
 
@@ -50,6 +42,8 @@
     onselectgroup,
   }: Props = $props();
   let board: HTMLDivElement | undefined = $state();
+  /** Size, boxes and diagonals of this puzzle's board (9 × 9, or 6 × 6). */
+  const geometry = $derived(geometryOf(game.puzzle));
 
   const selectedValue = $derived(
     !highlightSame ? 0 : (sameDigit ?? (selected === null ? 0 : game.values[selected]!)),
@@ -63,9 +57,7 @@
       : new Set(geometryOf(game.puzzle).peers[selected]),
   );
   /** Diagonal cells of a diagonal puzzle, tinted so the extra rule is visible. */
-  const diagonalCells = $derived(
-    game.puzzle.variant === 'diagonal' ? new Set(DIAGONALS.flat()) : new Set<number>(),
-  );
+  const diagonalCells = $derived(new Set(geometry.diagonals.flat()));
 
   // Keep keyboard focus on the selected cell while the board has focus.
   $effect(() => {
@@ -74,7 +66,9 @@
   });
 
   function label(cell: number): string {
-    const parts = [t('game.cell', { row: rowOf(cell) + 1, col: colOf(cell) + 1 })];
+    const parts = [
+      t('game.cell', { row: geometry.rowOf(cell) + 1, col: geometry.colOf(cell) + 1 }),
+    ];
     const value = game.values[cell]!;
     if (value === 0) {
       parts.push(t('game.cell.empty'));
@@ -96,6 +90,10 @@
     else if (mark === 2) parts.push(t('game.cell.colorB'));
     return parts.join(', ');
   }
+
+  /** Whether a row or column closes a box (but not the board's outer edge). */
+  const isBoxEnd = (line: number, boxSize: number) =>
+    line % boxSize === boxSize - 1 && line !== geometry.size - 1;
 
   const focusable = (cell: number) => cell === (selected ?? 0);
 
@@ -138,6 +136,8 @@
 <!-- svelte-ignore a11y_interactive_supports_focus -->
 <div
   class="board"
+  class:six={geometry.size === 6}
+  style:--size={geometry.size}
   class:hidden
   class:draggable={onselectgroup}
   role="grid"
@@ -147,7 +147,7 @@
   onpointerdown={startDrag}
   onpointermove={moveDrag}
 >
-  {#each ROWS as row, r (r)}
+  {#each geometry.rows as row, r (r)}
     <div class="row" role="row">
       {#each row as cell (cell)}
         {@const value = game.values[cell]!}
@@ -158,8 +158,8 @@
           aria-selected={isSelected(cell)}
           aria-label={label(cell)}
           class="cell"
-          class:box-right={colOf(cell) % 3 === 2 && colOf(cell) !== 8}
-          class:box-bottom={r % 3 === 2 && r !== 8}
+          class:box-right={isBoxEnd(geometry.colOf(cell), geometry.boxCols)}
+          class:box-bottom={isBoxEnd(r, geometry.boxRows)}
           class:selected={isSelected(cell)}
           class:peer={peers.has(cell)}
           class:same={selectedValue !== 0 && value === selectedValue}
@@ -185,7 +185,7 @@
             {#key value}<span class="value" aria-hidden="true">{value}</span>{/key}
           {:else if game.notes[cell]}
             <span class="notes" aria-hidden="true">
-              {#each [1, 2, 3, 4, 5, 6, 7, 8, 9] as d (d)}
+              {#each geometry.digits as d (d)}
                 <span
                   class:match={d === selectedValue}
                   class:impossible={hasDigit(notesCheck?.impossible[cell] ?? 0, d)}
@@ -205,7 +205,7 @@
   .board {
     container-type: inline-size;
     display: grid;
-    grid-template-rows: repeat(9, 1fr);
+    grid-template-rows: repeat(var(--size), 1fr);
     width: 100%;
     aspect-ratio: 1;
     border: 2px solid var(--color-border-strong);
@@ -222,7 +222,7 @@
 
   .row {
     display: grid;
-    grid-template-columns: repeat(9, 1fr);
+    grid-template-columns: repeat(var(--size), 1fr);
   }
 
   .cell {
@@ -234,7 +234,7 @@
     border-bottom: 1px solid var(--color-border);
     background: var(--color-cell);
     color: var(--color-value-user);
-    font-size: calc(100cqi / 9 * 0.56 * var(--number-scale));
+    font-size: calc(100cqi / var(--size) * 0.56 * var(--number-scale));
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -417,6 +417,26 @@
     border-radius: var(--radius-cell);
   }
 
+  /*
+   * Soft style on a 6 × 6 board: boxes of 2 rows × 3 columns, so the row gaps
+   * come after rows 2 and 4 (the column rules above already fit: 4th column at track 5).
+   */
+  :global(:root[data-board-style='soft']) .board.six {
+    grid-template-rows: repeat(2, 1fr) 3px repeat(2, 1fr) 3px repeat(2, 1fr);
+  }
+
+  :global(:root[data-board-style='soft']) .board.six .row {
+    grid-template-columns: repeat(3, 1fr) 3px repeat(3, 1fr);
+  }
+
+  :global(:root[data-board-style='soft']) .board.six .row:nth-child(3) {
+    grid-row: 4;
+  }
+
+  :global(:root[data-board-style='soft']) .board.six .row:nth-child(5) {
+    grid-row: 7;
+  }
+
   .notes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -424,7 +444,7 @@
     height: 100%;
     padding: 6%;
     color: var(--color-note);
-    font-size: calc(100cqi / 9 * 0.26 * var(--number-scale));
+    font-size: calc(100cqi / var(--size) * 0.26 * var(--number-scale));
     font-weight: 500;
   }
 

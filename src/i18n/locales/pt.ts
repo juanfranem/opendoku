@@ -19,6 +19,9 @@ export const pt: Messages = {
   'variant.diagonal': 'Diagonal',
   'variant.classic.description': 'Linhas, colunas e blocos têm 1 a 9 uma vez.',
   'variant.diagonal.description': 'As duas diagonais principais também têm 1 a 9 uma vez.',
+  'variant.six': '6 × 6',
+  'variant.six.description':
+    'Um tabuleiro mais pequeno para crianças: 1 a 6 uma vez em cada linha, coluna e bloco. Não conta nas estatísticas.',
   'home.learn': 'Aprender técnicas',
   'home.settings': 'Opções',
   'home.backupReminder':

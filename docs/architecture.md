@@ -111,7 +111,7 @@ opendoku/
 
 ## 4. Domain model
 
-Grids are plain `number[]` of 81 cells (row-major, `0` = empty) so state serialises to JSON as-is. Digit sets (notes, candidates) are bitmasks where bit `d` means digit `d`. The solver uses typed arrays internally for speed.
+Grids are plain `number[]` of 81 cells (36 on a 6 × 6 board; row-major, `0` = empty) so state serialises to JSON as-is. The board's shape (size, boxes, digits, units, peers) comes from the puzzle's variant through one `Geometry` per variant (D-019, D-020); nothing outside `board.ts` assumes 9 × 9. Digit sets (notes, candidates) are bitmasks where bit `d` means digit `d`. The solver uses typed arrays internally for speed.
 
 ```ts
 interface Puzzle {

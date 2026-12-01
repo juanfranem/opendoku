@@ -18,6 +18,9 @@ export const en = {
   'variant.diagonal': 'Diagonal',
   'variant.classic.description': 'Rows, columns and boxes hold 1–9 once each.',
   'variant.diagonal.description': 'The two main diagonals also hold 1–9 once each.',
+  'variant.six': '6 × 6',
+  'variant.six.description':
+    'A smaller board for children: 1–6 once in each row, column and box. Not counted in statistics.',
   'home.learn': 'Learn techniques',
   'home.settings': 'Settings',
   'home.backupReminder':

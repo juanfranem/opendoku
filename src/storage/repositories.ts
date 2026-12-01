@@ -1,4 +1,3 @@
-import { CELL_COUNT } from '../domain/board';
 import type { Difficulty } from '../domain/difficulty';
 import { DEFAULT_RULES, type GameState } from '../domain/game';
 import { GENERATOR_VERSION, type Puzzle } from '../domain/generator';
@@ -23,7 +22,7 @@ export async function loadCurrentGame(): Promise<GameState | null> {
   return {
     ...game,
     rules: { ...DEFAULT_RULES, ...game.rules },
-    colors: game.colors ?? new Array<number>(CELL_COUNT).fill(0),
+    colors: game.colors ?? new Array<number>(game.values.length).fill(0),
   };
 }
 

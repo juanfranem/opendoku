@@ -1,10 +1,10 @@
 /**
  * Puzzles entered by the player or opened from a share link: an 81-digit
- * string of givens (0 or . for empty). They must have exactly one solution;
+ * (36 on a 6 × 6 board) string of givens (0 or . for empty). They must have exactly one solution;
  * difficulty is graded like generated puzzles.
  */
-import { CELL_COUNT, GEOMETRY, isVariant, type Variant } from './board';
-import { DIFFICULTIES, LEVELS, type Difficulty } from './difficulty';
+import { GEOMETRY, isVariant, type Variant } from './board';
+import { difficultiesFor, levelsFor, type Difficulty } from './difficulty';
 import { GENERATOR_VERSION, type Puzzle } from './generator';
 import { countSolutions, solve } from './solver/bruteforce';
 import { grade } from './solver/logical';
@@ -19,12 +19,14 @@ export const SHARE_KEY = 'puzzle';
 
 /**
  * Reads givens from pasted text: a bare grid (whitespace and line breaks
- * allowed) or a share link. Returns null when it is not 81 cells.
+ * allowed) or a share link. Returns null when it does not have the variant's
+ * cell count (81, or 36 on a 6 × 6 board).
  */
-export function readGivens(text: string): number[] | null {
-  const fromLink = new RegExp(`${SHARE_KEY}=([0-9.]{${CELL_COUNT}})`).exec(text)?.[1];
+export function readGivens(text: string, variant: Variant = 'classic'): number[] | null {
+  const cells = GEOMETRY[variant].cellCount;
+  const fromLink = new RegExp(`${SHARE_KEY}=([0-9.]{${cells}})(?![0-9.])`).exec(text)?.[1];
   const clean = fromLink ?? text.replace(/\s/g, '');
-  if (!new RegExp(`^[0-9.]{${CELL_COUNT}}$`).test(clean)) return null;
+  if (!new RegExp(`^[0-9.]{${cells}}$`).test(clean)) return null;
   return [...clean].map((ch) => (ch === '.' ? 0 : Number(ch)));
 }
 
@@ -33,10 +35,14 @@ export function customPuzzle(
   givens: readonly number[],
   variant: Variant = 'classic',
 ): CustomPuzzleResult {
-  if (givens.length !== CELL_COUNT || givens.every((v) => v !== 0)) {
+  const geometry = GEOMETRY[variant];
+  if (
+    givens.length !== geometry.cellCount ||
+    givens.every((v) => v !== 0) ||
+    givens.some((v) => v > geometry.size)
+  ) {
     return { ok: false, error: 'format' };
   }
-  const geometry = GEOMETRY[variant];
   const clash = givens.some(
     (v, cell) => v !== 0 && geometry.peers[cell]!.some((p) => givens[p] === v),
   );
@@ -48,9 +54,11 @@ export function customPuzzle(
 
   const graded = grade(givens, geometry);
   // Puzzles beyond the implemented techniques count as the hardest level.
+  const offered = difficultiesFor(variant);
+  const hardest = offered.at(-1)!;
   const difficulty: Difficulty = graded.solved
-    ? (DIFFICULTIES.find((d) => LEVELS[d].tier >= graded.maxTier) ?? 'extreme')
-    : 'extreme';
+    ? (offered.find((d) => levelsFor(variant)[d]!.tier >= graded.maxTier) ?? hardest)
+    : hardest;
   return {
     ok: true,
     puzzle: {

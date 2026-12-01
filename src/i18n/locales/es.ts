@@ -20,6 +20,9 @@ export const es: Messages = {
   'variant.classic.description': 'Filas, columnas y bloques llevan del 1 al 9 una vez.',
   'variant.diagonal.description':
     'Las dos diagonales principales también llevan del 1 al 9 una vez.',
+  'variant.six': '6 × 6',
+  'variant.six.description':
+    'Un tablero más pequeño para niños: del 1 al 6 una vez en cada fila, columna y bloque. No cuenta en las estadísticas.',
   'home.learn': 'Aprende técnicas',
   'home.settings': 'Ajustes',
   'home.backupReminder':

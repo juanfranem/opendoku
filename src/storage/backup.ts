@@ -3,7 +3,7 @@
  * Imported files are untrusted: everything is validated and rebuilt field by
  * field before it can reach storage.
  */
-import { CELL_COUNT, ALL_DIGITS_MASK, VARIANTS } from '../domain/board';
+import { GEOMETRY, VARIANTS, geometryOf, type Geometry } from '../domain/board';
 import { isDifficulty } from '../domain/difficulty';
 import {
   COLOR_MARKS,
@@ -93,8 +93,9 @@ function list<T>(v: unknown, read: (item: unknown) => T, maxLength: number): T[]
   return Array.isArray(v) && v.length <= maxLength ? v.map(read) : fail();
 }
 
-const grid = (v: unknown, max: number): number[] =>
-  list(v, (x) => int(x, 0, max), CELL_COUNT).length === CELL_COUNT ? (v as number[]) : fail();
+/** One value per cell of the board (81, or 36 on a 6 × 6 board), each from 0 to `max`. */
+const grid = (v: unknown, max: number, cells: number): number[] =>
+  list(v, (x) => int(x, 0, max), cells).length === cells ? (v as number[]) : fail();
 
 const limit = (v: unknown): number | null => (v === null ? null : int(v, 1, 99));
 
@@ -162,8 +163,11 @@ function readRecord(v: unknown): GameRecord {
 
 function readPuzzle(v: unknown): Puzzle {
   const p = obj(v);
-  const givens = grid(p.givens, 9);
-  const solution = grid(p.solution, 9);
+  // Puzzles without a variant are classic (D-019).
+  const variant = p.variant === undefined ? 'classic' : oneOf(p.variant, VARIANTS);
+  const { size, cellCount } = GEOMETRY[variant];
+  const givens = grid(p.givens, size, cellCount);
+  const solution = grid(p.solution, size, cellCount);
   if (solution.some((d) => d === 0) || givens.some((d, i) => d !== 0 && d !== solution[i])) fail();
   return {
     givens: [...givens],
@@ -172,10 +176,7 @@ function readPuzzle(v: unknown): Puzzle {
     seed: str(p.seed),
     generatorVersion: int(p.generatorVersion, 1, 10_000),
     steps: int(p.steps, 0, 10_000),
-    // Puzzles without a variant are classic (D-019).
-    ...(p.variant === undefined || p.variant === 'classic'
-      ? {}
-      : { variant: oneOf(p.variant, VARIANTS) }),
+    ...(variant === 'classic' ? {} : { variant }),
   };
 }
 
@@ -190,7 +191,7 @@ function readRules(v: unknown): GameRules {
   };
 }
 
-function readMove(v: unknown): Move {
+function readMove(v: unknown, geometry: Geometry): Move {
   const m = obj(v);
   const snapshots = (s: unknown) =>
     list(
@@ -198,12 +199,12 @@ function readMove(v: unknown): Move {
       (x) => {
         const c = obj(x);
         return {
-          cell: int(c.cell, 0, CELL_COUNT - 1),
-          value: int(c.value, 0, 9),
-          notes: int(c.notes, 0, ALL_DIGITS_MASK),
+          cell: int(c.cell, 0, geometry.cellCount - 1),
+          value: int(c.value, 0, geometry.size),
+          notes: int(c.notes, 0, geometry.allDigitsMask),
         };
       },
-      CELL_COUNT,
+      geometry.cellCount,
     );
   const before = snapshots(m.before);
   const after = snapshots(m.after);
@@ -214,28 +215,30 @@ function readMove(v: unknown): Move {
 function readGame(v: unknown): GameState {
   const g = obj(v);
   const puzzle = readPuzzle(g.puzzle);
-  const values = grid(g.values, 9);
+  const geometry = geometryOf(puzzle);
+  const { size, cellCount, allDigitsMask } = geometry;
+  const values = grid(g.values, size, cellCount);
   if (puzzle.givens.some((d, i) => d !== 0 && values[i] !== d)) fail();
-  const hintCells = list(g.hintCells, (c) => int(c, 0, CELL_COUNT - 1), CELL_COUNT);
+  const hintCells = list(g.hintCells, (c) => int(c, 0, cellCount - 1), cellCount);
   return {
     id: str(g.id),
     puzzle,
     rules: readRules(g.rules),
     source: readSource(g.source),
     values: [...values],
-    notes: [...grid(g.notes, ALL_DIGITS_MASK)],
+    notes: [...grid(g.notes, allDigitsMask, cellCount)],
     hintCells: [...hintCells],
     // Games saved before colour marks existed have none.
     colors:
       g.colors === undefined
-        ? new Array<number>(CELL_COUNT).fill(0)
-        : [...grid(g.colors, COLOR_MARKS)],
+        ? new Array<number>(cellCount).fill(0)
+        : [...grid(g.colors, COLOR_MARKS, cellCount)],
     mistakes: int(g.mistakes, 0, 10_000),
-    hintsUsed: int(g.hintsUsed, 0, CELL_COUNT),
+    hintsUsed: int(g.hintsUsed, 0, cellCount),
     elapsedMs: num(g.elapsedMs, 0),
     status: oneOf(g.status, ['playing'] as const),
-    undo: list(g.undo, readMove, 10_000),
-    redo: list(g.redo, readMove, 10_000),
+    undo: list(g.undo, (m) => readMove(m, geometry), 10_000),
+    redo: list(g.redo, (m) => readMove(m, geometry), 10_000),
     startedAt: date(g.startedAt),
     updatedAt: date(g.updatedAt),
   };

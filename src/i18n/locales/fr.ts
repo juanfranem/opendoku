@@ -19,6 +19,9 @@ export const fr: Messages = {
   'variant.diagonal': 'Diagonale',
   'variant.classic.description': 'Lignes, colonnes et blocs contiennent 1 à 9 une fois.',
   'variant.diagonal.description': 'Les deux grandes diagonales contiennent aussi 1 à 9 une fois.',
+  'variant.six': '6 × 6',
+  'variant.six.description':
+    'Une grille plus petite pour les enfants : 1 à 6 une fois par ligne, colonne et bloc. Non comptée dans les statistiques.',
   'home.learn': 'Apprendre les techniques',
   'home.settings': 'Réglages',
   'home.backupReminder':

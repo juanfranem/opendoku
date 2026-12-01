@@ -40,7 +40,7 @@
    */
   function openSharedLink(): void {
     if (!location.hash.startsWith(`#${SHARE_KEY}=`)) return;
-    const givens = readGivens(location.hash);
+    const givens = readGivens(location.hash, readVariant(location.hash));
     sharedTarget = readTargetTime(location.hash);
     history.replaceState(history.state, '', location.pathname + location.search);
     const result = givens ? customPuzzle(givens, readVariant(location.hash)) : null;

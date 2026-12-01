@@ -2,21 +2,7 @@
  * Human solving techniques, used to grade puzzles and to pick hints.
  * Each finder returns the first step that makes progress, or null.
  */
-import {
-  BOXES,
-  CELL_COUNT,
-  COLS,
-  ROWS,
-  bitCount,
-  boxOf,
-  colOf,
-  digitBit,
-  digitsOf,
-  hasDigit,
-  rowOf,
-  type Digit,
-  DIGITS,
-} from '../board';
+import { bitCount, digitBit, digitsOf, hasDigit, type Digit } from '../board';
 import type { CandidateGrid } from './candidates';
 
 export type Technique =
@@ -94,7 +80,7 @@ function step(
 }
 
 const nakedSingle: Finder = (g) => {
-  for (let cell = 0; cell < CELL_COUNT; cell++) {
+  for (let cell = 0; cell < g.values.length; cell++) {
     const mask = g.cands[cell]!;
     if (isEmpty(g, cell) && bitCount(mask) === 1) {
       return step('nakedSingle', [{ cell, digit: digitsOf(mask)[0]! }], [], [cell]);
@@ -105,7 +91,7 @@ const nakedSingle: Finder = (g) => {
 
 const hiddenSingle: Finder = (g) => {
   for (const unit of g.geometry.units) {
-    for (const digit of DIGITS) {
+    for (const digit of g.geometry.digits) {
       const cells = cellsWith(g, unit, digit);
       if (cells.length === 1)
         return step('hiddenSingle', [{ cell: cells[0]!, digit }], [], [...unit]);
@@ -121,28 +107,29 @@ const lockedCandidates: Finder = (g) => {
       .filter((cell) => !keep.includes(cell))
       .map((cell) => ({ cell, digit }));
 
-  for (const box of BOXES) {
-    for (const digit of DIGITS) {
+  const { rows, cols, boxes, rowOf, colOf, boxOf } = g.geometry;
+  for (const box of boxes) {
+    for (const digit of g.geometry.digits) {
       const cells = cellsWith(g, box, digit);
       if (cells.length < 2) continue;
       const row = rowOf(cells[0]!);
       const col = colOf(cells[0]!);
       const line = cells.every((c) => rowOf(c) === row)
-        ? ROWS[row]
+        ? rows[row]
         : cells.every((c) => colOf(c) === col)
-          ? COLS[col]
+          ? cols[col]
           : null;
       const found = line && step('lockedCandidates', [], eliminate(line, box, digit), cells);
       if (found) return found;
     }
   }
-  for (const line of [...ROWS, ...COLS]) {
-    for (const digit of DIGITS) {
+  for (const line of [...rows, ...cols]) {
+    for (const digit of g.geometry.digits) {
       const cells = cellsWith(g, line, digit);
       if (cells.length < 2) continue;
       const box = boxOf(cells[0]!);
       if (!cells.every((c) => boxOf(c) === box)) continue;
-      const found = step('lockedCandidates', [], eliminate(BOXES[box]!, line, digit), cells);
+      const found = step('lockedCandidates', [], eliminate(boxes[box]!, line, digit), cells);
       if (found) return found;
     }
   }
@@ -173,7 +160,7 @@ function nakedSubset(size: number, technique: Technique): Finder {
 function hiddenSubset(size: number, technique: Technique): Finder {
   return (g) => {
     for (const unit of g.geometry.units) {
-      const pool = DIGITS.filter((d) => {
+      const pool = g.geometry.digits.filter((d) => {
         const n = cellsWith(g, unit, d).length;
         return n >= 2 && n <= size;
       });
@@ -194,12 +181,13 @@ function hiddenSubset(size: number, technique: Technique): Finder {
 
 /** X-Wing (size 2) and Swordfish (size 3), in both orientations. */
 function fish(size: number, technique: Technique): Finder {
-  const orientations = [
-    { base: ROWS, cover: COLS, coverIndex: colOf },
-    { base: COLS, cover: ROWS, coverIndex: rowOf },
-  ];
   return (g) => {
-    for (const digit of DIGITS) {
+    const { rows, cols, rowOf, colOf } = g.geometry;
+    const orientations = [
+      { base: rows, cover: cols, coverIndex: colOf },
+      { base: cols, cover: rows, coverIndex: rowOf },
+    ];
+    for (const digit of g.geometry.digits) {
       for (const { base, cover, coverIndex } of orientations) {
         const lines = base
           .map((line) => cellsWith(g, line, digit))
@@ -223,7 +211,7 @@ function fish(size: number, technique: Technique): Finder {
 
 const xyWing: Finder = (g) => {
   const bivalue = (cell: number) => isEmpty(g, cell) && bitCount(g.cands[cell]!) === 2;
-  for (let pivot = 0; pivot < CELL_COUNT; pivot++) {
+  for (let pivot = 0; pivot < g.values.length; pivot++) {
     if (!bivalue(pivot)) continue;
     const pivotMask = g.cands[pivot]!;
     const wings = g.geometry.peers[pivot]!.filter(
@@ -258,7 +246,7 @@ const xyWing: Finder = (g) => {
  * goes from every cell that sees all three.
  */
 const xyzWing: Finder = (g) => {
-  for (let pivot = 0; pivot < CELL_COUNT; pivot++) {
+  for (let pivot = 0; pivot < g.values.length; pivot++) {
     const pivotMask = g.cands[pivot]!;
     if (!isEmpty(g, pivot) || bitCount(pivotMask) !== 3) continue;
     const wings = g.geometry.peers[pivot]!.filter((cell) => {
@@ -292,7 +280,7 @@ const xyzWing: Finder = (g) => {
  * digit (trap).
  */
 const simpleColoring: Finder = (g) => {
-  for (const digit of DIGITS) {
+  for (const digit of g.geometry.digits) {
     const links = new Map<number, number[]>();
     for (const unit of g.geometry.units) {
       const cells = cellsWith(g, unit, digit);
@@ -332,7 +320,7 @@ const simpleColoring: Finder = (g) => {
         if (found) return { ...found, colors: [groups[0]!, groups[1]!] };
       }
       const eliminations = [];
-      for (let cell = 0; cell < CELL_COUNT; cell++) {
+      for (let cell = 0; cell < g.values.length; cell++) {
         if (!isEmpty(g, cell) || !hasDigit(g.cands[cell]!, digit) || colour.has(cell)) continue;
         const sees = (group: number[]) => group.some((c) => g.geometry.peers[cell]!.includes(c));
         if (sees(groups[0]!) && sees(groups[1]!)) eliminations.push({ cell, digit });

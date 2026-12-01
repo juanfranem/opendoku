@@ -310,6 +310,43 @@ test('marks cells with colours that survive a reload', async ({ page }) => {
   await expect(cell(page, index)).not.toHaveAccessibleName(/colour/);
 });
 
+test('plays a 6 × 6 puzzle that is not recorded in statistics', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^(Play|New game)$/ }).click();
+  await page.getByText('6 × 6', { exact: true }).click();
+  await expect(page.locator('.level')).toHaveCount(3);
+  await page.getByRole('button', { name: /^Novice/ }).click();
+  await expect(page.getByRole('heading', { name: 'Novice · 6 × 6' })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.locator('[data-cell]')).toHaveCount(36);
+  await expect(page.locator('.pad .key')).toHaveCount(6);
+
+  const game = await waitForSavedGame(page);
+  // Digits beyond 6 do nothing.
+  const first = emptyCells(game)[0]!;
+  await cell(page, first).click();
+  await page.keyboard.press('7');
+  await expect(cell(page, first)).toHaveAccessibleName(/empty/);
+
+  for (const index of emptyCells(game)) {
+    await cell(page, index).click();
+    await page.keyboard.press(String(game.puzzle.solution[index]));
+  }
+  await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
+  const records = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const open = indexedDB.open('opendoku');
+        open.onsuccess = () => {
+          const request = open.result.transaction('records').objectStore('records').count();
+          request.onsuccess = () => resolve(request.result);
+        };
+      }),
+  );
+  expect(records).toBe(0);
+});
+
 test('plays a diagonal puzzle', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^(Play|New game)$/ }).click();

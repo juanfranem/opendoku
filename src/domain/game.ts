@@ -3,15 +3,7 @@
  * (or the same object when the action does not apply), which keeps undo/redo,
  * persistence and tests simple.
  */
-import {
-  ALL_DIGITS_MASK,
-  CELL_COUNT,
-  DIGITS,
-  digitBit,
-  geometryOf,
-  isDigit,
-  type Digit,
-} from './board';
+import { DIGITS, digitBit, geometryOf, isDigit, type Digit } from './board';
 import type { Puzzle } from './generator';
 import { findHint, type Hint, type HintReason } from './hints';
 
@@ -108,9 +100,9 @@ export function createGame({
     rules,
     source,
     values: [...puzzle.givens],
-    notes: new Array<number>(CELL_COUNT).fill(0),
+    notes: new Array<number>(puzzle.givens.length).fill(0),
     hintCells: [],
-    colors: new Array<number>(CELL_COUNT).fill(0),
+    colors: new Array<number>(puzzle.givens.length).fill(0),
     mistakes: 0,
     hintsUsed: 0,
     elapsedMs: 0,
@@ -129,10 +121,14 @@ export function restartGame(state: GameState, id: string, now: string): GameStat
 
 export const isGiven = (state: GameState, cell: number): boolean => state.puzzle.givens[cell] !== 0;
 
+/** Whether a digit exists on the puzzle's board (1–9, or 1–6 on a 6 × 6 board). */
+const fitsBoard = (state: GameState, digit: number): boolean =>
+  digit <= geometryOf(state.puzzle).size;
+
 export const isEditable = (state: GameState, cell: number): boolean =>
   state.status === 'playing' &&
   cell >= 0 &&
-  cell < CELL_COUNT &&
+  cell < state.values.length &&
   !isGiven(state, cell) &&
   !state.hintCells.includes(cell);
 
@@ -143,7 +139,8 @@ export const hintsRemaining = (state: GameState): number | null =>
   state.rules.hintLimit === null ? null : Math.max(0, state.rules.hintLimit - state.hintsUsed);
 
 /**
- * How many placements each digit has (index 1..9). A digit is complete at 9.
+ * How many placements each digit has (index 1..9; 7..9 stay 0 on a 6 × 6 board).
+ * A digit is complete when it fills the board's size (9, or 6).
  * Immediate validation counts only correct placements; on-completion counts every
  * placement so the number pad does not reveal mistakes.
  */
@@ -163,7 +160,7 @@ export function digitProgress(state: GameState): Record<Digit, number> {
 export function progressRatio(state: GameState): number {
   const givens = state.puzzle.givens.filter((v) => v !== 0).length;
   const placed = Object.values(digitProgress(state)).reduce((a, b) => a + b, 0);
-  return (placed - givens) / (CELL_COUNT - givens);
+  return (placed - givens) / (state.values.length - givens);
 }
 
 export const isBoardFull = (state: GameState): boolean => state.values.every((v) => v !== 0);
@@ -177,7 +174,7 @@ export const COLOR_MARKS = 2;
 
 /** Cycles a cell's colour mark: none → A → B → none. */
 export function cycleColor(state: GameState, cell: number): GameState {
-  if (state.status !== 'playing' || cell < 0 || cell >= CELL_COUNT) return state;
+  if (state.status !== 'playing' || cell < 0 || cell >= state.colors.length) return state;
   const colors = [...state.colors];
   colors[cell] = (colors[cell]! + 1) % (COLOR_MARKS + 1);
   return { ...state, colors };
@@ -187,7 +184,7 @@ export const hasColors = (state: GameState): boolean => state.colors.some((c) =>
 
 export function clearColors(state: GameState): GameState {
   if (!hasColors(state)) return state;
-  return { ...state, colors: new Array<number>(CELL_COUNT).fill(0) };
+  return { ...state, colors: new Array<number>(state.colors.length).fill(0) };
 }
 
 export interface NotesCheck {
@@ -202,7 +199,7 @@ export interface NotesCheck {
  * placed digit, right or wrong, so the check never reveals a hidden mistake.
  */
 export function checkNotes(state: GameState): NotesCheck {
-  const impossible = new Array<number>(CELL_COUNT).fill(0);
+  const impossible = new Array<number>(state.notes.length).fill(0);
   const missing: number[] = [];
   state.notes.forEach((notes, cell) => {
     if (notes === 0 || state.values[cell] !== 0) return;
@@ -270,7 +267,7 @@ function finish(state: GameState, now: string): GameState {
 
 /** Places `digit`, or clears the cell when it already holds that digit. Wrong digits count as mistakes. */
 export function enterDigit(state: GameState, cell: number, digit: Digit, now: string): GameState {
-  if (!isEditable(state, cell)) return state;
+  if (!isEditable(state, cell) || !fitsBoard(state, digit)) return state;
   if (state.values[cell] === digit) return eraseCell(state, cell, now);
 
   const { values, notes, move } = writeDigit(state, cell, digit, 'value');
@@ -303,6 +300,7 @@ export function toggleNotes(
   digit: Digit,
   now: string,
 ): GameState {
+  if (!fitsBoard(state, digit)) return state;
   const targets = cells.filter((c) => isEditable(state, c) && state.values[c] === 0);
   const bit = digitBit(digit);
   const add = targets.some((c) => (state.notes[c]! & bit) === 0);
@@ -356,11 +354,12 @@ export function autoFillNotes(state: GameState, now: string): GameState {
   const notes = [...state.notes];
   const before: CellSnapshot[] = [];
   const after: CellSnapshot[] = [];
-  for (let cell = 0; cell < CELL_COUNT; cell++) {
+  const geometry = geometryOf(state.puzzle);
+  for (let cell = 0; cell < geometry.cellCount; cell++) {
     if (state.values[cell] !== 0) continue;
     let used = 0;
     for (const peer of geometryOf(state.puzzle).peers[cell]!) used |= digitBit(state.values[peer]!);
-    const candidates = ALL_DIGITS_MASK & ~used;
+    const candidates = geometry.allDigitsMask & ~used;
     if (candidates === notes[cell]) continue;
     before.push(snapshot(state.values, notes, cell));
     notes[cell] = candidates;

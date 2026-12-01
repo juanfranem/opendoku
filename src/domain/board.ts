@@ -1,8 +1,10 @@
 /**
  * Board geometry and digit bitmasks.
  *
- * Cells are indexed 0..80 in row-major order. Digit sets are bitmasks where
- * bit `d` (1 << d) represents digit d (1..9); bit 0 is unused.
+ * Cells are indexed 0..80 in row-major order (0..35 on a 6 × 6 board). Digit
+ * sets are bitmasks where bit `d` (1 << d) represents digit d; bit 0 is unused.
+ * The constants below describe the classic 9 × 9 board; code that must work on
+ * every variant reads them from the puzzle's `Geometry`.
  */
 
 export type Digit = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
@@ -36,8 +38,11 @@ export const PEERS: readonly (readonly number[])[] = Array.from(
   },
 );
 
-/** Classic Sudoku, or diagonal (X-Sudoku): both main diagonals also hold 1–9 once (D-019). */
-export const VARIANTS = ['classic', 'diagonal'] as const;
+/**
+ * Classic Sudoku; diagonal (X-Sudoku): both main diagonals also hold 1–9 once
+ * (D-019); six: a 6 × 6 board with 2 × 3 boxes and digits 1–6 (D-020).
+ */
+export const VARIANTS = ['classic', 'diagonal', 'six'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 /** Main diagonal (top-left to bottom-right), then the anti-diagonal. */
@@ -46,26 +51,106 @@ export const DIAGONALS: readonly (readonly number[])[] = [
   range9.map((i) => i * 9 + (8 - i)),
 ];
 
-/** Which cells must differ: the units of a variant and the peers of each cell. */
+/** The board of a variant: its size, its units and which cells must differ. */
 export interface Geometry {
   variant: Variant;
+  /** Rows, columns and digits: 9, or 6 for the 6 × 6 board. */
+  size: number;
+  cellCount: number;
+  /** Rows and columns of one box: 3 × 3, or 2 × 3 on the 6 × 6 board. */
+  boxRows: number;
+  boxCols: number;
+  digits: readonly Digit[];
+  allDigitsMask: number;
+  rows: readonly (readonly number[])[];
+  cols: readonly (readonly number[])[];
+  boxes: readonly (readonly number[])[];
+  /** Diagonals that must hold every digit (diagonal variant only). */
+  diagonals: readonly (readonly number[])[];
+  /** Every unit: rows, columns, boxes, then diagonals. */
   units: readonly (readonly number[])[];
   peers: readonly (readonly number[])[];
+  rowOf: (cell: number) => number;
+  colOf: (cell: number) => number;
+  boxOf: (cell: number) => number;
 }
 
-const diagonalUnits = [...UNITS, ...DIAGONALS];
+const CLASSIC: Geometry = {
+  // Exactly the classic constants, so classic puzzles never change.
+  variant: 'classic',
+  size: 9,
+  cellCount: CELL_COUNT,
+  boxRows: 3,
+  boxCols: 3,
+  digits: DIGITS,
+  allDigitsMask: ALL_DIGITS_MASK,
+  rows: ROWS,
+  cols: COLS,
+  boxes: BOXES,
+  diagonals: [],
+  units: UNITS,
+  peers: PEERS,
+  rowOf,
+  colOf,
+  boxOf,
+};
+
+const peersFrom = (units: readonly (readonly number[])[], cellCount: number) =>
+  Array.from({ length: cellCount }, (_, cell) => [
+    ...new Set(
+      units
+        .filter((u) => u.includes(cell))
+        .flat()
+        .filter((c) => c !== cell),
+    ),
+  ]);
+
+/** A 6 × 6 board: six rows and columns, boxes of 2 rows × 3 columns. */
+function sixGeometry(): Geometry {
+  const size = 6;
+  const range = [0, 1, 2, 3, 4, 5];
+  const row = (cell: number) => Math.floor(cell / size);
+  const col = (cell: number) => cell % size;
+  const box = (cell: number) => Math.floor(row(cell) / 2) * 2 + Math.floor(col(cell) / 3);
+  const rows = range.map((r) => range.map((c) => r * size + c));
+  const cols = range.map((c) => range.map((r) => r * size + c));
+  const boxes = range.map((b) =>
+    range.map((i) => (Math.floor(b / 2) * 2 + Math.floor(i / 3)) * size + (b % 2) * 3 + (i % 3)),
+  );
+  const units = [...rows, ...cols, ...boxes];
+  return {
+    variant: 'six',
+    size,
+    cellCount: size * size,
+    boxRows: 2,
+    boxCols: 3,
+    digits: DIGITS.slice(0, size),
+    allDigitsMask: 0b111_1110,
+    rows,
+    cols,
+    boxes,
+    diagonals: [],
+    units,
+    peers: peersFrom(units, size * size),
+    rowOf: row,
+    colOf: col,
+    boxOf: box,
+  };
+}
 
 export const GEOMETRY: Readonly<Record<Variant, Geometry>> = {
-  // Exactly the classic constants, so classic puzzles never change.
-  classic: { variant: 'classic', units: UNITS, peers: PEERS },
+  classic: CLASSIC,
   diagonal: {
+    ...CLASSIC,
     variant: 'diagonal',
-    units: diagonalUnits,
+    diagonals: DIAGONALS,
+    units: [...UNITS, ...DIAGONALS],
     peers: Array.from({ length: CELL_COUNT }, (_, cell) => {
       const extra = DIAGONALS.filter((d) => d.includes(cell)).flat();
       return [...new Set([...PEERS[cell]!, ...extra])].filter((c) => c !== cell);
     }),
   },
+  six: sixGeometry(),
 };
 
 export const isVariant = (value: unknown): value is Variant =>

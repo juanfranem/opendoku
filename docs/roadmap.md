@@ -85,7 +85,7 @@ Gameplay
 - ☑ Learn techniques: a screen that explains each technique with an example generated on the device by the existing solver.
 - ☑ "Beat my time": the share-a-puzzle link can carry the sharer's time, still only in the URL hash (D-014).
 - ☑ Variant: diagonal (X-Sudoku) (D-019).
-- ☐ Variant: 6 × 6 for children. Needs a different board size throughout the app (board, pad, layout, generator, backups).
+- ☑ Variant: 6 × 6 for children (D-020). Needs a different board size throughout the app (board, pad, layout, generator, backups).
 
 Usability
 

@@ -130,4 +130,12 @@ A puzzle may carry `variant: 'diagonal'` (absent means classic). The solvers, th
 
 - **Why:** a diagonal Sudoku is the classic grid plus two units, so one shared description of "which cells see each other" keeps every rule (validation, notes removal, hints, techniques, uniqueness) consistent without a second code path.
 - **Alternatives:** a separate diagonal solver (duplicated logic that drifts); storing the variant in settings only (old games and shared links would lose it).
-- **Consequences:** classic geometry is exactly the previous constants, so classic puzzles and daily challenges are unchanged (checked by the puzzle snapshot test, GENERATOR_VERSION stays 1). Saved games, backups and share links without a variant are classic. 6 × 6 is a different board size, not just more units, and is left for a separate change.
+- **Consequences:** classic geometry is exactly the previous constants, so classic puzzles and daily challenges are unchanged (checked by the puzzle snapshot test, GENERATOR_VERSION stays 1). Saved games, backups and share links without a variant are classic. 6 × 6 is a different board size, not just more units, and is left for a separate change (done in D-020).
+
+## D-020 — 6 × 6 is a geometry with its own size; its games are not recorded
+
+A puzzle may carry `variant: 'six'`: a 6 × 6 board with 2 × 3 boxes and digits 1–6. The geometry now also holds the board size, cell count, box shape, digits, rows, columns and boxes, and every part of the app reads them from the puzzle's geometry instead of 9 × 9 constants.
+
+- **Why:** it reuses the D-019 design: one description of the board feeds the solvers, the generator, the rules, the board, the pad, backups and share links, so there is no second implementation for children.
+- **Alternatives:** a separate small-board mode with its own components (duplicated logic); recording 6 × 6 games with a variant field and filtering them in every statistic (more surface for little value).
+- **Consequences:** classic and diagonal geometries keep exactly their previous values and the brute-force search keeps its order, so their puzzles are unchanged (puzzle snapshot test; GENERATOR_VERSION stays 1). Only Novice, Easy and Medium exist for 6 × 6 (Medium: same techniques as Easy, fewer clues), because harder techniques hardly ever apply on a 6 × 6 board and searching for them is slow. 6 × 6 games are not recorded, so statistics, streaks, personal bests and achievements stay about 9 × 9 play. 6 × 6 puzzles are not pre-generated (they take milliseconds).

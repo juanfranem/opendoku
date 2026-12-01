@@ -19,6 +19,9 @@ export const de: Messages = {
   'variant.diagonal': 'Diagonal',
   'variant.classic.description': 'Zeilen, Spalten und Blöcke enthalten 1–9 je einmal.',
   'variant.diagonal.description': 'Auch die beiden Hauptdiagonalen enthalten 1–9 je einmal.',
+  'variant.six': '6 × 6',
+  'variant.six.description':
+    'Ein kleineres Brett für Kinder: 1–6 je einmal in jeder Zeile, Spalte und jedem Block. Zählt nicht für die Statistik.',
   'home.learn': 'Techniken lernen',
   'home.settings': 'Einstellungen',
   'home.backupReminder':

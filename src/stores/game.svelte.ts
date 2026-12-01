@@ -3,7 +3,7 @@
  * The domain decides what a move does; this module decides when to save,
  * when time runs and what happens when a game ends.
  */
-import { bitCount, colOf, rowOf, type Digit, type Variant } from '../domain/board';
+import { bitCount, geometryOf, type Digit, type Variant } from '../domain/board';
 import { dailyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
@@ -265,18 +265,20 @@ async function finish(game: GameState): Promise<void> {
     source: $state.snapshot(game.source),
     finishedAt: game.updatedAt,
   };
+  // 6 × 6 games are not recorded: their times and wins would mix with 9 × 9 ones (D-020).
+  const recorded = game.puzzle.variant !== 'six';
   const previous = await allRecords();
   const bestBefore = Math.min(
     ...previous
       .filter((r) => r.result === 'won' && r.difficulty === record.difficulty)
       .map((r) => r.elapsedMs),
   );
-  await addRecord(record);
+  if (recorded) await addRecord(record);
   await deleteCurrentGame();
   session.lastResult = {
     record,
-    personalBest: record.result === 'won' && record.elapsedMs < bestBefore,
-    achievements: newlyUnlocked(previous, record),
+    personalBest: recorded && record.result === 'won' && record.elapsedMs < bestBefore,
+    achievements: recorded ? newlyUnlocked(previous, record) : [],
     givens: [...game.puzzle.givens],
     variant: game.puzzle.variant ?? 'classic',
   };
@@ -345,11 +347,18 @@ export function extendSelection(dRow: number, dCol: number): void {
   ]);
 }
 
-const neighbour = (cell: number, dRow: number, dCol: number): number =>
-  ((rowOf(cell) + dRow + 9) % 9) * 9 + ((colOf(cell) + dCol + 9) % 9);
+/** The next cell in a direction, wrapping at the edges of the board. */
+function neighbour(cell: number, dRow: number, dCol: number): number {
+  const { size, rowOf, colOf } = session.game ? geometryOf(session.game.puzzle) : CLASSIC_BOARD;
+  return ((rowOf(cell) + dRow + size) % size) * size + ((colOf(cell) + dCol + size) % size);
+}
+
+const CLASSIC_BOARD = geometryOf({});
 
 export function moveSelection(dRow: number, dCol: number): void {
-  select(neighbour(session.selected ?? 40, dRow, dCol));
+  const cells = session.game?.values.length ?? CLASSIC_BOARD.cellCount;
+  // With nothing selected, start from the centre of the board.
+  select(neighbour(session.selected ?? Math.floor(cells / 2), dRow, dCol));
 }
 
 export function toggleNotesMode(): void {

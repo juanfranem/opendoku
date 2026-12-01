@@ -9,7 +9,7 @@
     readVariant,
     type CustomPuzzleError,
   } from '../../domain/custom';
-  import { DIFFICULTIES, LEVELS, type Difficulty } from '../../domain/difficulty';
+  import { difficultiesFor, type Difficulty } from '../../domain/difficulty';
   import { t } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
   import { session, startCustomGame, startNewGame } from '../../stores/game.svelte';
@@ -32,9 +32,9 @@
 
   function playEntered(event: SubmitEvent): void {
     event.preventDefault();
-    const givens = readGivens(text);
     // A pasted link says its own variant; plain digits follow the chosen one.
     const variant = text.includes(`${VARIANT_KEY}=`) ? readVariant(text) : settings.variant;
+    const givens = readGivens(text, variant);
     const result = givens
       ? customPuzzle(givens, variant)
       : ({ ok: false, error: 'format' } as const);
@@ -46,6 +46,9 @@
     // A pasted "Beat my time" link keeps its time to beat.
     void startCustomGame(result.puzzle, readTargetTime(text));
   }
+
+  /** Levels of the chosen variant (fewer on the 6 × 6 board), easiest first. */
+  const levels = $derived(difficultiesFor(settings.variant));
 
   function choose(difficulty: Difficulty): void {
     if (session.loading) return;
@@ -72,7 +75,7 @@
   />
 
   <ul class="levels" aria-busy={session.loading}>
-    {#each DIFFICULTIES as difficulty (difficulty)}
+    {#each levels as difficulty, index (difficulty)}
       <li>
         <button
           type="button"
@@ -81,8 +84,8 @@
           onclick={() => choose(difficulty)}
         >
           <span class="bars" aria-hidden="true">
-            {#each DIFFICULTIES.map((d) => LEVELS[d].tier) as bar (bar)}
-              <span class:on={bar <= LEVELS[difficulty].tier}></span>
+            {#each levels as level, bar (level)}
+              <span class:on={bar <= index}></span>
             {/each}
           </span>
           <span class="text">

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DIAGONALS, ROWS, colOf } from '../../domain/board';
+  import { geometryOf } from '../../domain/board';
   import type { Puzzle } from '../../domain/generator';
 
   interface Props {
@@ -9,9 +9,11 @@
 
   let { puzzle, title }: Props = $props();
 
-  const diagonal = $derived(
-    puzzle.variant === 'diagonal' ? new Set(DIAGONALS.flat()) : new Set<number>(),
-  );
+  const geometry = $derived(geometryOf(puzzle));
+  const diagonal = $derived(new Set(geometry.diagonals.flat()));
+  /** Whether a row or column closes a box (but not the board's outer edge). */
+  const isBoxEnd = (line: number, boxSize: number) =>
+    line % boxSize === boxSize - 1 && line !== geometry.size - 1;
 </script>
 
 <!--
@@ -22,12 +24,12 @@
   <h1>{title}</h1>
   <table>
     <tbody>
-      {#each ROWS as row, r (r)}
+      {#each geometry.rows as row, r (r)}
         <tr>
           {#each row as cell (cell)}
             <td
-              class:box-right={colOf(cell) % 3 === 2 && colOf(cell) !== 8}
-              class:box-bottom={r % 3 === 2 && r !== 8}
+              class:box-right={isBoxEnd(geometry.colOf(cell), geometry.boxCols)}
+              class:box-bottom={isBoxEnd(r, geometry.boxRows)}
               class:diagonal={diagonal.has(cell)}
             >
               {puzzle.givens[cell] || ''}

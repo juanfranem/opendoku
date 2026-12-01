@@ -1,17 +1,4 @@
-import {
-  BOXES,
-  CELL_COUNT,
-  COLS,
-  DIAGONALS,
-  GEOMETRY,
-  ROWS,
-  bitCount,
-  boxOf,
-  colOf,
-  hasDigit,
-  rowOf,
-  type Geometry,
-} from './board';
+import { GEOMETRY, bitCount, hasDigit, type Geometry } from './board';
 import { createCandidateGrid, type CandidateGrid } from './solver/candidates';
 import { applyStep, nextStep } from './solver/logical';
 import { TECHNIQUE_TIER, type Technique } from './solver/techniques';
@@ -38,15 +25,14 @@ export interface Hint {
 
 /** The units of a cell in the order people usually scan: box, row, column, then diagonals. */
 function unitsOf(cell: number, geometry: Geometry): [HintUnit, readonly number[]][] {
+  const { boxes, rows, cols, boxOf, rowOf, colOf } = geometry;
   const units: [HintUnit, readonly number[]][] = [
-    ['box', BOXES[boxOf(cell)]!],
-    ['row', ROWS[rowOf(cell)]!],
-    ['column', COLS[colOf(cell)]!],
+    ['box', boxes[boxOf(cell)]!],
+    ['row', rows[rowOf(cell)]!],
+    ['column', cols[colOf(cell)]!],
   ];
-  if (geometry.variant === 'diagonal') {
-    for (const diagonal of DIAGONALS)
-      if (diagonal.includes(cell)) units.push(['diagonal', diagonal]);
-  }
+  for (const diagonal of geometry.diagonals)
+    if (diagonal.includes(cell)) units.push(['diagonal', diagonal]);
   return units;
 }
 
@@ -89,7 +75,7 @@ export function findHint(
     if (!after || TECHNIQUE_TIER[step.technique] > TECHNIQUE_TIER[after]) after = step.technique;
     applyStep(g, step);
   }
-  for (let c = 0; c < CELL_COUNT; c++) {
+  for (let c = 0; c < correct.length; c++) {
     if (correct[c] === 0) return hint(c, { single: null, after: null });
   }
   return null;

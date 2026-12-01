@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Heart, Pause, Timer } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
-  import { isDigit } from '../../domain/board';
+  import { geometryOf, isDigit } from '../../domain/board';
   import {
     digitProgress,
     hasColors,
@@ -60,11 +60,13 @@
   let shortcutsFromKey = $state(false);
 
   /** Key caps stay as printed on most keyboards; only the actions are translated. */
+  /** Digit keys of the board: 1–9, or 1–6 on a 6 × 6 board. */
+  const digitKeys = $derived(`1–${session.game ? geometryOf(session.game.puzzle).size : 9}`);
   const shortcuts = $derived([
     { keys: ['↑ ↓ ← →', 'W A S D'], action: t('shortcuts.move') },
     { keys: ['Shift + ↑ ↓ ← →'], action: t('shortcuts.select') },
-    { keys: ['1–9'], action: t('shortcuts.digit') },
-    { keys: ['Shift + 1–9'], action: t('shortcuts.note') },
+    { keys: [digitKeys], action: t('shortcuts.digit') },
+    { keys: [`Shift + ${digitKeys}`], action: t('shortcuts.note') },
     { keys: ['N'], action: t('shortcuts.notesMode') },
     { keys: ['Backspace', 'Delete', '0'], action: t('shortcuts.erase') },
     { keys: ['H'], action: t('shortcuts.hint') },
@@ -315,6 +317,7 @@
       />
       <NumberPad
         {progress}
+        digits={geometryOf(game.puzzle).digits}
         {current}
         disabled={!numberFirst && !selectedIsEditable()}
         picking={numberFirst}

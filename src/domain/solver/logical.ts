@@ -1,4 +1,4 @@
-import { CELL_COUNT, GEOMETRY, type Geometry } from '../board';
+import { GEOMETRY, type Geometry } from '../board';
 import { createCandidateGrid, eliminateDigit, placeDigit, type CandidateGrid } from './candidates';
 import { TECHNIQUES, TECHNIQUE_TIER, type Step, type Technique } from './techniques';
 
@@ -38,6 +38,6 @@ export function grade(values: ArrayLike<number>, geometry: Geometry = GEOMETRY.c
     techniques[s.technique] = (techniques[s.technique] ?? 0) + 1;
     maxTier = Math.max(maxTier, TECHNIQUE_TIER[s.technique]);
   }
-  const solved = g.values.every((v) => v !== 0) && g.values.length === CELL_COUNT;
+  const solved = g.values.every((v) => v !== 0) && g.values.length === geometry.cellCount;
   return { solved, maxTier, steps, techniques, values: Array.from(g.values) };
 }

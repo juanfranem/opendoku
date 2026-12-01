@@ -1,4 +1,4 @@
-import { ALL_DIGITS_MASK, CELL_COUNT, GEOMETRY, type Geometry } from '../board';
+import { GEOMETRY, type Geometry } from '../board';
 
 /** Working state for the logical solver: placed values plus pencil-mark candidates. */
 export interface CandidateGrid {
@@ -15,14 +15,14 @@ export function createCandidateGrid(
 ): CandidateGrid {
   const g: CandidateGrid = {
     values: Uint8Array.from(values),
-    cands: new Uint16Array(CELL_COUNT),
+    cands: new Uint16Array(geometry.cellCount),
     geometry,
   };
-  for (let cell = 0; cell < CELL_COUNT; cell++) {
+  for (let cell = 0; cell < geometry.cellCount; cell++) {
     if (g.values[cell] !== 0) continue;
     let used = 0;
     for (const peer of geometry.peers[cell]!) used |= 1 << g.values[peer]!;
-    g.cands[cell] = ALL_DIGITS_MASK & ~used;
+    g.cands[cell] = geometry.allDigitsMask & ~used;
   }
   return g;
 }

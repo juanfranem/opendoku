@@ -19,6 +19,9 @@ export const it: Messages = {
   'variant.diagonal': 'Diagonale',
   'variant.classic.description': 'Righe, colonne e riquadri contengono 1–9 una volta.',
   'variant.diagonal.description': 'Anche le due diagonali principali contengono 1–9 una volta.',
+  'variant.six': '6 × 6',
+  'variant.six.description':
+    'Una griglia più piccola per bambini: 1–6 una volta in ogni riga, colonna e riquadro. Non conta nelle statistiche.',
   'home.learn': 'Impara le tecniche',
   'home.settings': 'Impostazioni',
   'home.backupReminder':

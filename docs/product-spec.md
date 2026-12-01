@@ -96,12 +96,15 @@ One card per level, each with icon, name, short description and selected state. 
 | Expert             | For the most skilled      | + Swordfish, XY-Wing                          |
 | Extreme [P4, done] | Needs chains of reasoning | + XYZ-Wing, simple colouring                  |
 
-**Variant** [P5, done]: above the cards, a choice between **Classic** (default) and **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
+**Variant** [P5, done]: above the cards, a choice between **Classic** (default), **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each) and **6 × 6** (for children). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
 
 - Diagonal games show the diagonal cells with a light tint and the header says "Expert · Diagonal". Highlights, notes removal, auto-fill, check notes and hints all treat each diagonal as one more unit (hints can say "only place in this diagonal").
 - Diagonal puzzles are graded with the same techniques and levels; they are not pre-generated, so starting one may take a moment on slow devices.
-- Share links carry `&variant=diagonal`. Daily challenges and the Learn techniques examples stay classic. Statistics and achievements count every variant together.
-- 6 × 6 for children needs a different board size throughout the app and is planned separately (roadmap).
+- Share links carry `&variant=diagonal`. Daily challenges and the Learn techniques examples stay classic. Statistics and achievements count classic and diagonal games together.
+- **6 × 6** (D-020): six rows, columns and boxes of 2 rows × 3 columns, digits 1–6. The board, number pad (six keys), notes (six per cell), keyboard (1–6), selection, print sheet and share links (`&variant=six`, 36 digits) follow the smaller board.
+  - Only Novice, Easy and Medium are offered, graded on the same scale: Novice needs naked singles (at least 18 clues), Easy also hidden singles (at least 14), Medium the same techniques with fewer clues (at least 10). Harder techniques hardly ever apply on so small a board.
+  - 6 × 6 games are not recorded: they do not count in statistics, streaks, personal bests or achievements, so a child's quick games do not mix with 9 × 9 times. The results screen still shows the time, mistakes and hints.
+  - Entered puzzles with 6 × 6 chosen take 36 digits (1–6, 0 or . for empty).
 
 Difficulty is defined by the techniques needed to solve the puzzle without guessing, not only by the number of empty cells. Exact grading rules are in [architecture.md](architecture.md#puzzle-generation).
 

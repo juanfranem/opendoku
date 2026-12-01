@@ -1,66 +1,55 @@
-import {
-  ALL_DIGITS_MASK,
-  CELL_COUNT,
-  bitCount,
-  boxOf,
-  colOf,
-  digitsOf,
-  rowOf,
-  type Variant,
-} from '../board';
+import { GEOMETRY, bitCount, digitsOf, type Geometry, type Variant } from '../board';
 import type { Rng } from '../random';
 
 interface Search {
   grid: Uint8Array;
-  rows: Uint16Array;
-  cols: Uint16Array;
-  boxes: Uint16Array;
-  /** Main and anti-diagonal; only used by the diagonal variant. */
-  diagonals: Uint16Array;
-  diagonal: boolean;
+  /** Digits already used in each unit of the geometry (rows, columns, boxes, diagonals). */
+  used: Uint16Array;
+  /** The units each cell belongs to. */
+  cellUnits: readonly (readonly number[])[];
+  allDigitsMask: number;
 }
 
-/** Bits of the diagonals a cell lies on (0 for classic, so classic search is unchanged). */
-function diagonalMask(s: Search, cell: number): number {
-  if (!s.diagonal) return 0;
-  const r = rowOf(cell);
-  const c = colOf(cell);
-  return (r === c ? s.diagonals[0]! : 0) | (r + c === 8 ? s.diagonals[1]! : 0);
+const cellUnitsCache = new Map<Geometry, number[][]>();
+
+function cellUnitsOf(geometry: Geometry): number[][] {
+  let cellUnits = cellUnitsCache.get(geometry);
+  if (!cellUnits) {
+    cellUnits = Array.from({ length: geometry.cellCount }, () => []);
+    geometry.units.forEach((unit, u) => unit.forEach((cell) => cellUnits![cell]!.push(u)));
+    cellUnitsCache.set(geometry, cellUnits);
+  }
+  return cellUnits;
 }
 
-function markDiagonals(s: Search, cell: number, bit: number, on: boolean): void {
-  if (!s.diagonal) return;
-  const r = rowOf(cell);
-  const c = colOf(cell);
-  for (const [i, onLine] of [r === c, r + c === 8].entries()) {
-    if (!onLine) continue;
-    if (on) s.diagonals[i]! |= bit;
-    else s.diagonals[i]! &= ~bit;
+const usedBy = (s: Search, cell: number): number => {
+  let mask = 0;
+  for (const u of s.cellUnits[cell]!) mask |= s.used[u]!;
+  return mask;
+};
+
+function mark(s: Search, cell: number, bit: number, on: boolean): void {
+  for (const u of s.cellUnits[cell]!) {
+    if (on) s.used[u]! |= bit;
+    else s.used[u]! &= ~bit;
   }
 }
 
 /** Builds the search state, or returns null if the givens already conflict. */
 function init(grid: ArrayLike<number>, variant: Variant): Search | null {
+  const geometry = GEOMETRY[variant];
   const s: Search = {
     grid: Uint8Array.from(grid),
-    rows: new Uint16Array(9),
-    cols: new Uint16Array(9),
-    boxes: new Uint16Array(9),
-    diagonals: new Uint16Array(2),
-    diagonal: variant === 'diagonal',
+    used: new Uint16Array(geometry.units.length),
+    cellUnits: cellUnitsOf(geometry),
+    allDigitsMask: geometry.allDigitsMask,
   };
-  for (let cell = 0; cell < CELL_COUNT; cell++) {
+  for (let cell = 0; cell < s.grid.length; cell++) {
     const d = s.grid[cell]!;
     if (d === 0) continue;
     const bit = 1 << d;
-    const r = rowOf(cell);
-    const c = colOf(cell);
-    const b = boxOf(cell);
-    if ((s.rows[r]! | s.cols[c]! | s.boxes[b]! | diagonalMask(s, cell)) & bit) return null;
-    s.rows[r]! |= bit;
-    s.cols[c]! |= bit;
-    s.boxes[b]! |= bit;
-    markDiagonals(s, cell, bit, true);
+    if (usedBy(s, cell) & bit) return null;
+    mark(s, cell, bit, true);
   }
   return s;
 }
@@ -70,16 +59,9 @@ function search(s: Search, rng: Rng | undefined, onSolution: () => boolean): boo
   let best = -1;
   let bestMask = 0;
   let bestCount = 10;
-  for (let cell = 0; cell < CELL_COUNT; cell++) {
+  for (let cell = 0; cell < s.grid.length; cell++) {
     if (s.grid[cell] !== 0) continue;
-    const mask =
-      ALL_DIGITS_MASK &
-      ~(
-        s.rows[rowOf(cell)]! |
-        s.cols[colOf(cell)]! |
-        s.boxes[boxOf(cell)]! |
-        diagonalMask(s, cell)
-      );
+    const mask = s.allDigitsMask & ~usedBy(s, cell);
     const count = bitCount(mask);
     if (count === 0) return false;
     if (count < bestCount) {
@@ -91,22 +73,13 @@ function search(s: Search, rng: Rng | undefined, onSolution: () => boolean): boo
   }
   if (best === -1) return onSolution();
 
-  const r = rowOf(best);
-  const c = colOf(best);
-  const b = boxOf(best);
   const digits = rng ? rng.shuffle(digitsOf(bestMask)) : digitsOf(bestMask);
   for (const d of digits) {
     const bit = 1 << d;
     s.grid[best] = d;
-    s.rows[r]! |= bit;
-    s.cols[c]! |= bit;
-    s.boxes[b]! |= bit;
-    markDiagonals(s, best, bit, true);
+    mark(s, best, bit, true);
     if (search(s, rng, onSolution)) return true;
-    s.rows[r]! &= ~bit;
-    s.cols[c]! &= ~bit;
-    s.boxes[b]! &= ~bit;
-    markDiagonals(s, best, bit, false);
+    mark(s, best, bit, false);
   }
   s.grid[best] = 0;
   return false;

@@ -4,8 +4,10 @@
   import { t } from '../../i18n/index.svelte';
 
   interface Props {
-    /** Placements per digit (see digitProgress); 9 means complete. */
+    /** Placements per digit (see digitProgress); a digit is complete at `digits.length`. */
     progress: Record<Digit, number>;
+    /** Digits of the board: 1–9, or 1–6 on a 6 × 6 board. */
+    digits?: readonly Digit[];
     /** Digit in the selected cell, if any. */
     current: number;
     disabled: boolean;
@@ -14,7 +16,7 @@
     ondigit: (digit: Digit) => void;
   }
 
-  let { progress, current, disabled, picking = false, ondigit }: Props = $props();
+  let { progress, digits = DIGITS, current, disabled, picking = false, ondigit }: Props = $props();
 
   function label(digit: Digit, completed: boolean): string {
     if (completed) return t('game.pad.completed', { digit });
@@ -22,9 +24,9 @@
   }
 </script>
 
-<div class="pad">
-  {#each DIGITS as digit (digit)}
-    {@const completed = progress[digit] >= 9}
+<div class="pad" style:--pad-keys={digits.length}>
+  {#each digits as digit (digit)}
+    {@const completed = progress[digit] >= digits.length}
     <button
       type="button"
       class="key"
@@ -39,7 +41,7 @@
       {#if completed}
         <span class="corner check" aria-hidden="true"><Check size={12} /></span>
       {:else}
-        <span class="corner remaining" aria-hidden="true">{9 - progress[digit]}</span>
+        <span class="corner remaining" aria-hidden="true">{digits.length - progress[digit]}</span>
       {/if}
     </button>
   {/each}
@@ -48,7 +50,7 @@
 <style>
   .pad {
     display: grid;
-    grid-template-columns: repeat(var(--pad-columns, 9), 1fr);
+    grid-template-columns: repeat(var(--pad-columns, var(--pad-keys)), 1fr);
     gap: var(--space-2);
   }
 
