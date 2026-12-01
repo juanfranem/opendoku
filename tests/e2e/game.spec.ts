@@ -362,9 +362,28 @@ test('plays a diagonal puzzle', async ({ page }) => {
   };
   expect(game.puzzle.variant).toBe('diagonal');
   // 17 cells lie on a diagonal (the centre is on both).
-  await expect(page.locator('.cell.diagonal')).toHaveCount(17);
+  await expect(page.locator('.cell.extra')).toHaveCount(17);
   await expect(cell(page, 0)).toHaveAccessibleName(/on a diagonal/);
   await expect(cell(page, 1)).not.toHaveAccessibleName(/on a diagonal/);
+});
+
+test('plays a Windoku puzzle', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^(Play|New game)$/ }).click();
+  await page.getByText('Windoku', { exact: true }).click();
+  await expect(page.getByText(/Four extra shaded 3 × 3 windows/)).toBeVisible();
+  await page.getByRole('button', { name: /^Novice/ }).click();
+  await expect(page.getByRole('heading', { name: 'Novice · Windoku' })).toBeVisible({
+    timeout: 15_000,
+  });
+  const game = (await waitForSavedGame(page)) as Awaited<ReturnType<typeof waitForSavedGame>> & {
+    puzzle: { variant?: string };
+  };
+  expect(game.puzzle.variant).toBe('windoku');
+  // Four windows of nine cells.
+  await expect(page.locator('.cell.extra')).toHaveCount(36);
+  await expect(cell(page, 10)).toHaveAccessibleName(/in a window/);
+  await expect(cell(page, 0)).not.toHaveAccessibleName(/in a window/);
 });
 
 test('shows keyboard shortcuts with ? and from the pause menu', async ({ page }) => {

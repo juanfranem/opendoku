@@ -10,7 +10,7 @@
   let { puzzle, title }: Props = $props();
 
   const geometry = $derived(geometryOf(puzzle));
-  const diagonal = $derived(new Set(geometry.diagonals.flat()));
+  const extra = $derived(new Set([...geometry.diagonals, ...geometry.windows].flat()));
   /** Whether a row or column closes a box (but not the board's outer edge). */
   const isBoxEnd = (line: number, boxSize: number) =>
     line % boxSize === boxSize - 1 && line !== geometry.size - 1;
@@ -30,7 +30,7 @@
             <td
               class:box-right={isBoxEnd(geometry.colOf(cell), geometry.boxCols)}
               class:box-bottom={isBoxEnd(r, geometry.boxRows)}
-              class:diagonal={diagonal.has(cell)}
+              class:extra={extra.has(cell)}
             >
               {puzzle.givens[cell] || ''}
             </td>
@@ -98,7 +98,7 @@
       border-bottom: 2px solid var(--color-border-strong);
     }
 
-    td.diagonal {
+    td.extra {
       background: var(--print-shade);
       /* Browsers leave backgrounds out of prints unless asked. */
       print-color-adjust: exact;

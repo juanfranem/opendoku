@@ -102,11 +102,12 @@ Personal record [P6]: once a level has been won, its card adds the best time and
 | Expert             | For the most skilled      | + Swordfish, XY-Wing                          |
 | Extreme [P4, done] | Needs chains of reasoning | + XYZ-Wing, simple colouring                  |
 
-**Variant** [P5, done]: above the cards, a choice between **Classic** (default), **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each) and **6 × 6** (for children). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
+**Variant** [P5, done]: above the cards, a choice between **Classic** (default), **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each), **6 × 6** (for children) and **Windoku** [P8] (four extra 3 × 3 windows must also hold 1–9 once each). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
 
 - Diagonal games show the diagonal cells with a light tint and the header says "Expert · Diagonal". Highlights, notes removal, auto-fill, check notes and hints all treat each diagonal as one more unit (hints can say "only place in this diagonal").
 - Diagonal puzzles are graded with the same techniques and levels; they are not pre-generated, so starting one may take a moment on slow devices.
 - Share links carry `&variant=diagonal`. Daily challenges and the Learn techniques examples stay classic. Statistics and achievements count classic and diagonal games together.
+- **Windoku** (D-022): the windows start at the second and sixth rows and columns. They are tinted like the diagonals, every rule treats each window as one more unit (hints can say "only place in this window"), and screen readers say "in a window". Graded, recorded and shared (`&variant=windoku`) like diagonal games.
 - **6 × 6** (D-020): six rows, columns and boxes of 2 rows × 3 columns, digits 1–6. The board, number pad (six keys), notes (six per cell), keyboard (1–6), selection, print sheet and share links (`&variant=six`, 36 digits) follow the smaller board.
   - Only Novice, Easy and Medium are offered, graded on the same scale: Novice needs naked singles (at least 18 clues), Easy also hidden singles (at least 14), Medium the same techniques with fewer clues (at least 10). Harder techniques hardly ever apply on so small a board.
   - 6 × 6 games are not recorded: they do not count in statistics, streaks, personal bests or achievements, so a child's quick games do not mix with 9 × 9 times. The results screen still shows the time, mistakes and hints.
@@ -338,14 +339,19 @@ The game tools (fill in notes, check notes, check board, clear colours) moved fr
 ## 9. Results [MVP]
 
 Shows: success message · time · difficulty · mistakes · hints used · personal best badge when applicable.
-Actions: **New game** · **Home** · **Share**.
+Actions: **New game** · **Home** · **Share** · **Watch replay** [P8].
 
 ### 9.1 Share [MVP]
 
 - Text, e.g. `Opendoku · Expert · 12:34 · 0 mistakes · 1 hint`.
+- Daily challenge [P8]: the text carries the challenge number instead of the level, the same for every player (the first challenge, 29 November 2026, is #1), and ✅ or ❌, e.g. `Opendoku · Daily #123 · ✅ 8:12 · 0 mistakes · 0 hints`.
 - Image: a result card (logo, difficulty, time, mistakes, hints, optional abstract board pattern without digits) rendered on the device.
 - Order of attempts: share image + text → share text → copy text to clipboard (with a toast).
 - No personal data, no URLs to the instance unless the user adds them.
+
+### 9.2 Solve replay [P8]
+
+**Watch replay** plays the finished game in fast motion in a dialog: from the givens, the board after each move kept in the history (moves taken back are left out), about eight seconds in all, with "Move 12 of 48" below and **Play again** / **Close**. Colour marks are not shown. Only offered on the results screen, right after the game: finished games keep their record, not their moves.
 
 ---
 
@@ -500,7 +506,7 @@ Shown at the end of the Statistics screen ("N of 14"), for all games whatever th
 - **Enter a puzzle** (difficulty screen): paste 81 digits row by row, with `0` or `.` for empty cells; spaces and line breaks are ignored, and a share link is accepted too (keeping its time to beat, if any).
 - The puzzle must have at least one empty cell, no repeated number in a row, column or box, and **exactly one solution**; otherwise a clear message says which rule fails.
 - Its difficulty is graded like generated puzzles (hardest technique needed); puzzles beyond the implemented techniques count as Extreme. It is played and recorded like any game, with source "custom".
-- **Print puzzle** (pause menu) [P5, done] opens the browser's print dialog with a clean sheet: the title (difficulty, and variant if any) and the board with the givens only, no values, notes or colours of the game in progress. Diagonal cells of a diagonal puzzle are shaded. The sheet is always black on white, whatever the theme. The browser's own Print command on the game screen prints the same sheet. Hidden where the browser has no print dialog.
+- **Print puzzle** (pause menu) [P5, done] opens the browser's print dialog with a clean sheet: the title (difficulty, and variant if any) and the board with the givens only, no values, notes or colours of the game in progress. Diagonal cells of a diagonal puzzle and window cells of a Windoku puzzle are shaded. The sheet is always black on white, whatever the theme. The browser's own Print command on the game screen prints the same sheet. Hidden where the browser has no print dialog.
 - **Share puzzle** (pause menu) shares a link `…/#puzzle=<81 digits>` (0 = empty) with the system share sheet, or copies it.
 - Opening a link asks "Play a shared puzzle?" with its difficulty (and warns when an unfinished entered or shared puzzle would be lost). The link part is removed from the address afterwards; invalid links show a message.
 - **Beat my time** [P5, done]: after winning any game, the results screen offers **Challenge a friend**, which shares the puzzle link with the winning time added (`…/#puzzle=<81 digits>&time=<seconds>`) and the text "Can you beat my time of 12:34?".

@@ -56,8 +56,9 @@
       ? new Set<number>()
       : new Set(geometryOf(game.puzzle).peers[selected]),
   );
-  /** Diagonal cells of a diagonal puzzle, tinted so the extra rule is visible. */
+  /** Cells of the extra units (diagonals, windows), tinted so the extra rule is visible. */
   const diagonalCells = $derived(new Set(geometry.diagonals.flat()));
+  const windowCells = $derived(new Set(geometry.windows.flat()));
 
   // Keep keyboard focus on the selected cell while the board has focus.
   $effect(() => {
@@ -85,6 +86,7 @@
       else if (showMistakes && isMistake(game, cell)) parts.push(t('game.cell.wrong'));
     }
     if (diagonalCells.has(cell)) parts.push(t('game.cell.diagonal'));
+    if (windowCells.has(cell)) parts.push(t('game.cell.window'));
     const mark = game.colors[cell];
     if (mark === 1) parts.push(t('game.cell.colorA'));
     else if (mark === 2) parts.push(t('game.cell.colorB'));
@@ -168,7 +170,7 @@
           class:wrong={showMistakes && isMistake(game, cell)}
           class:area={area?.includes(cell)}
           class:missing={notesCheck?.missing.includes(cell)}
-          class:diagonal={diagonalCells.has(cell)}
+          class:extra={diagonalCells.has(cell) || windowCells.has(cell)}
           class:mark-a={game.colors[cell] === 1}
           class:mark-b={game.colors[cell] === 2}
           onclick={() => tap(cell)}
@@ -259,9 +261,9 @@
     border-bottom: 2px solid var(--color-border-strong);
   }
 
-  /* Precedence: selected > error > same number > peer > colour mark > diagonal > normal. */
-  .cell.diagonal {
-    background: var(--color-cell-diagonal);
+  /* Precedence: selected > error > same number > peer > colour mark > extra unit > normal. */
+  .cell.extra {
+    background: var(--color-cell-extra);
   }
 
   .cell.mark-a {

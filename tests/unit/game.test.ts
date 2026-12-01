@@ -27,7 +27,7 @@ import {
   type GameRules,
   type GameState,
 } from '../../src/domain/game';
-import { BOXES, COLS, DIAGONALS, GEOMETRY, ROWS } from '../../src/domain/board';
+import { BOXES, COLS, DIAGONALS, GEOMETRY, ROWS, WINDOWS } from '../../src/domain/board';
 import { generate } from '../../src/domain/generator';
 import { findHint } from '../../src/domain/hints';
 import { countSolutions } from '../../src/domain/solver/bruteforce';
@@ -322,6 +322,27 @@ describe('diagonal variant', () => {
   it('keeps classic puzzles free of a variant', () => {
     expect(classicPuzzle().variant).toBeUndefined();
     expect(generate('novice', 'test:classic').variant).toBeUndefined();
+  });
+});
+
+describe('windoku variant', () => {
+  const windoku = generate('easy', 'test:windoku', 'windoku');
+
+  it('generates a unique puzzle whose four windows hold 1–9 once', () => {
+    expect(windoku.variant).toBe('windoku');
+    expect(WINDOWS).toHaveLength(4);
+    for (const window of WINDOWS) {
+      expect(new Set(window.map((c) => windoku.solution[c])).size).toBe(9);
+    }
+    expect(countSolutions(windoku.givens, 2, 'windoku')).toBe(1);
+  });
+
+  it('makes cells of one window see each other', () => {
+    // Cells 10 (row 2, column 2) and 30 (row 4, column 4) share only the first window.
+    expect(WINDOWS[0]).toEqual([10, 11, 12, 19, 20, 21, 28, 29, 30]);
+    expect(GEOMETRY.classic.peers[10]).not.toContain(30);
+    expect(GEOMETRY.windoku.peers[10]).toContain(30);
+    expect(GEOMETRY.windoku.units).toHaveLength(31);
   });
 });
 

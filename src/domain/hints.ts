@@ -3,7 +3,7 @@ import { createCandidateGrid, type CandidateGrid } from './solver/candidates';
 import { applyStep, nextStep } from './solver/logical';
 import { TECHNIQUE_TIER, type Technique } from './solver/techniques';
 
-export type HintUnit = 'box' | 'row' | 'column' | 'diagonal';
+export type HintUnit = 'box' | 'row' | 'column' | 'diagonal' | 'window';
 
 /** Why a hinted digit goes in its cell, in terms a player can check. */
 export interface HintReason {
@@ -23,7 +23,7 @@ export interface Hint {
   reason: HintReason;
 }
 
-/** The units of a cell in the order people usually scan: box, row, column, then diagonals. */
+/** The units of a cell in the order people usually scan: box, row, column, then diagonals and windows. */
 function unitsOf(cell: number, geometry: Geometry): [HintUnit, readonly number[]][] {
   const { boxes, rows, cols, boxOf, rowOf, colOf } = geometry;
   const units: [HintUnit, readonly number[]][] = [
@@ -33,10 +33,11 @@ function unitsOf(cell: number, geometry: Geometry): [HintUnit, readonly number[]
   ];
   for (const diagonal of geometry.diagonals)
     if (diagonal.includes(cell)) units.push(['diagonal', diagonal]);
+  for (const window of geometry.windows) if (window.includes(cell)) units.push(['window', window]);
   return units;
 }
 
-/** Hidden single (box, row, column, diagonal) or naked single. */
+/** Hidden single (box, row, column, diagonal, window) or naked single. */
 function singleReason(g: CandidateGrid, cell: number, digit: number): HintReason['single'] {
   for (const [unit, cells] of unitsOf(cell, g.geometry)) {
     const places = cells.filter((c) => g.values[c] === 0 && hasDigit(g.cands[c]!, digit));

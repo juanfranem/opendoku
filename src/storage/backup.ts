@@ -34,7 +34,7 @@ import {
 export const BACKUP_APP = 'opendoku';
 /** 2: `savedGames` (one per slot, D-021) instead of version 1's single `currentGame`. */
 export const BACKUP_SCHEMA_VERSION = 2;
-/** More than every slot there is (6 levels × 3 variants + daily, practice and custom). */
+/** More than every slot there is (6 levels × 4 variants + daily, practice and custom). */
 const MAX_SAVED_GAMES = 50;
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 

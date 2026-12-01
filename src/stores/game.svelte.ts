@@ -3,7 +3,7 @@
  * The domain decides what a move does; this module decides when to save,
  * when time runs and what happens when a game ends.
  */
-import { bitCount, geometryOf, type Digit, type Variant } from '../domain/board';
+import { bitCount, geometryOf, type Digit } from '../domain/board';
 import { dailyChallenge } from '../domain/daily';
 import type { Difficulty } from '../domain/difficulty';
 import {
@@ -62,9 +62,8 @@ export interface GameResult {
   personalBest: boolean;
   /** Achievements this game unlocked. */
   achievements: AchievementId[];
-  /** The puzzle, for "Challenge a friend". */
-  givens: number[];
-  variant: Variant;
+  /** The finished game: its puzzle for "Challenge a friend", its moves for the replay. */
+  game: GameState;
 }
 
 interface Session {
@@ -330,8 +329,8 @@ async function finish(game: GameState): Promise<void> {
     record,
     personalBest: recorded && record.result === 'won' && record.elapsedMs < bestBefore,
     achievements: recorded ? newlyUnlocked(previous, record) : [],
-    givens: [...game.puzzle.givens],
-    variant: game.puzzle.variant ?? 'classic',
+    // Plain copy: the session's game is a reactive proxy that the next game replaces.
+    game: $state.snapshot(game),
   };
   promoteNext();
   session.paused = false;

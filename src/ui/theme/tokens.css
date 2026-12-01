@@ -37,9 +37,9 @@
   --color-value-error: var(--color-error);
   --color-value-hint: var(--color-hint);
   --color-note: var(--color-text-secondary);
-  /* Diagonal cells of a diagonal (X-Sudoku) puzzle. */
-  --color-cell-diagonal: light-dark(#f6f3fb, #302e40);
-  /* Printed sheet (always light): shade of diagonal cells. */
+  /* Cells of an extra unit: diagonals (X-Sudoku) or windows (Windoku). */
+  --color-cell-extra: light-dark(#f6f3fb, #302e40);
+  /* Printed sheet (always light): shade of extra-unit cells. */
   --print-shade: #d6d6d6;
   /* Colour marks for following chains: tint plus a corner shape in the strong colour. */
   --color-mark-a: light-dark(#fdebd3, #4d3b22);

@@ -512,6 +512,32 @@ export function redo(state: GameState, now: string): GameState {
   );
 }
 
+/**
+ * The board at every point of a game, for a fast replay: the givens, then the
+ * board after each move kept in the history (moves taken back are not shown).
+ * Colour marks are not part of the history, so frames have none.
+ */
+export function replayFrames(game: GameState): GameState[] {
+  const empty = () => new Array<number>(game.puzzle.givens.length).fill(0);
+  let frame: GameState = {
+    ...game,
+    values: [...game.puzzle.givens],
+    notes: empty(),
+    colors: empty(),
+    hintCells: [],
+  };
+  const frames = [frame];
+  for (const move of game.undo) {
+    frame = {
+      ...frame,
+      ...applySnapshots(frame, move.after),
+      hintCells: move.kind === 'hint' ? [...frame.hintCells, move.after[0]!.cell] : frame.hintCells,
+    };
+    frames.push(frame);
+  }
+  return frames;
+}
+
 /** Remembers the current point of the history, replacing any earlier bookmark. */
 export function setBookmark(state: GameState): GameState {
   if (state.status !== 'playing' || state.bookmark === state.undo.length) return state;

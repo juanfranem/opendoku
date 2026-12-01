@@ -40,9 +40,10 @@ export const PEERS: readonly (readonly number[])[] = Array.from(
 
 /**
  * Classic Sudoku; diagonal (X-Sudoku): both main diagonals also hold 1–9 once
- * (D-019); six: a 6 × 6 board with 2 × 3 boxes and digits 1–6 (D-020).
+ * (D-019); six: a 6 × 6 board with 2 × 3 boxes and digits 1–6 (D-020);
+ * windoku: four extra 3 × 3 windows also hold 1–9 once (D-022).
  */
-export const VARIANTS = ['classic', 'diagonal', 'six'] as const;
+export const VARIANTS = ['classic', 'diagonal', 'six', 'windoku'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 /** Main diagonal (top-left to bottom-right), then the anti-diagonal. */
@@ -50,6 +51,11 @@ export const DIAGONALS: readonly (readonly number[])[] = [
   range9.map((i) => i * 9 + i),
   range9.map((i) => i * 9 + (8 - i)),
 ];
+
+/** The four Windoku windows: 3 × 3 areas starting at rows and columns 1 and 5. */
+export const WINDOWS: readonly (readonly number[])[] = [1, 5].flatMap((top) =>
+  [1, 5].map((left) => range9.map((i) => (top + Math.floor(i / 3)) * 9 + left + (i % 3))),
+);
 
 /** The board of a variant: its size, its units and which cells must differ. */
 export interface Geometry {
@@ -67,7 +73,9 @@ export interface Geometry {
   boxes: readonly (readonly number[])[];
   /** Diagonals that must hold every digit (diagonal variant only). */
   diagonals: readonly (readonly number[])[];
-  /** Every unit: rows, columns, boxes, then diagonals. */
+  /** Extra 3 × 3 windows that must hold every digit (windoku variant only). */
+  windows: readonly (readonly number[])[];
+  /** Every unit: rows, columns, boxes, then diagonals or windows. */
   units: readonly (readonly number[])[];
   peers: readonly (readonly number[])[];
   rowOf: (cell: number) => number;
@@ -88,12 +96,28 @@ const CLASSIC: Geometry = {
   cols: COLS,
   boxes: BOXES,
   diagonals: [],
+  windows: [],
   units: UNITS,
   peers: PEERS,
   rowOf,
   colOf,
   boxOf,
 };
+
+/** The classic board plus extra units, each cell also seeing the cells of its extra units. */
+function classicWith(variant: Variant, extra: Pick<Geometry, 'diagonals' | 'windows'>): Geometry {
+  const added = [...extra.diagonals, ...extra.windows];
+  return {
+    ...CLASSIC,
+    ...extra,
+    variant,
+    units: [...UNITS, ...added],
+    peers: Array.from({ length: CELL_COUNT }, (_, cell) => {
+      const seen = added.filter((u) => u.includes(cell)).flat();
+      return [...new Set([...PEERS[cell]!, ...seen])].filter((c) => c !== cell);
+    }),
+  };
+}
 
 const peersFrom = (units: readonly (readonly number[])[], cellCount: number) =>
   Array.from({ length: cellCount }, (_, cell) => [
@@ -130,6 +154,7 @@ function sixGeometry(): Geometry {
     cols,
     boxes,
     diagonals: [],
+    windows: [],
     units,
     peers: peersFrom(units, size * size),
     rowOf: row,
@@ -140,17 +165,9 @@ function sixGeometry(): Geometry {
 
 export const GEOMETRY: Readonly<Record<Variant, Geometry>> = {
   classic: CLASSIC,
-  diagonal: {
-    ...CLASSIC,
-    variant: 'diagonal',
-    diagonals: DIAGONALS,
-    units: [...UNITS, ...DIAGONALS],
-    peers: Array.from({ length: CELL_COUNT }, (_, cell) => {
-      const extra = DIAGONALS.filter((d) => d.includes(cell)).flat();
-      return [...new Set([...PEERS[cell]!, ...extra])].filter((c) => c !== cell);
-    }),
-  },
+  diagonal: classicWith('diagonal', { diagonals: DIAGONALS, windows: [] }),
   six: sixGeometry(),
+  windoku: classicWith('windoku', { diagonals: [], windows: WINDOWS }),
 };
 
 export const isVariant = (value: unknown): value is Variant =>

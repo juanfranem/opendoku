@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test';
 import { cell, emptyCells, waitForSavedGame } from './helpers';
 
 test('plays the daily challenge and shows it as completed', async ({ page }) => {
+  // Record the shared text instead of opening the share sheet.
+  await page.addInitScript(() => {
+    navigator.canShare = () => false;
+    navigator.share = async (data?: ShareData) => {
+      Object.assign(window, { __shared: data?.text });
+    };
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /^Daily challenge/ }).click();
   await expect(page.getByText('Not started')).toBeVisible();
@@ -14,6 +21,10 @@ test('plays the daily challenge and shows it as completed', async ({ page }) => 
     await page.keyboard.press(String(game.puzzle.solution[index]));
   }
   await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Share' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __shared?: string }).__shared))
+    .toMatch(/^Opendoku · Daily #\d+ · ✅ \d+:\d{2} · 0 mistakes · 0 hints$/);
 
   await page.getByRole('button', { name: 'Home' }).click();
   await expect(page.getByRole('button', { name: /Daily challenge.*Done today/ })).toBeVisible();

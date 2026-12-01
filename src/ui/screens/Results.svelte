@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { House, Plus, Share2, Swords, Trophy } from '@lucide/svelte';
+  import { Clapperboard, House, Plus, Share2, Swords, Trophy } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { shareLink as puzzleLink } from '../../domain/custom';
   import { t } from '../../i18n/index.svelte';
@@ -10,11 +10,13 @@
   import Achievement from '../components/Achievement.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
+  import Replay from '../components/Replay.svelte';
   import { formatDuration } from '../format';
 
   const result = $derived(session.lastResult);
   // Rendered ahead of time so sharing starts right inside the tap.
   let card: Blob | null = null;
+  let replaying = $state(false);
 
   onMount(() => {
     if (!session.lastResult) {
@@ -40,11 +42,12 @@
 
   async function challengeFriend(): Promise<void> {
     if (!result) return;
+    const { puzzle } = result.game;
     const url = puzzleLink(
-      result.givens,
+      puzzle.givens,
       location.origin + location.pathname,
       result.record.elapsedMs,
-      result.variant,
+      puzzle.variant ?? 'classic',
     );
     const text = t('share.challengeText', { time: formatDuration(result.record.elapsedMs) });
     const outcome = await shareLink(url, text);
@@ -128,7 +131,14 @@
         {#snippet icon()}<Share2 size={18} />{/snippet}
         {t('results.share')}
       </Button>
+      {#if result.game.undo.length}
+        <Button variant="text" onclick={() => (replaying = true)}>
+          {#snippet icon()}<Clapperboard size={18} />{/snippet}
+          {t('results.replay')}
+        </Button>
+      {/if}
     </nav>
+    <Replay game={result.game} open={replaying} onclose={() => (replaying = false)} />
   </main>
 {/if}
 

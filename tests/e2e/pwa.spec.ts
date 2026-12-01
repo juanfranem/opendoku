@@ -92,4 +92,14 @@ test('shares the result as an image and text', async ({ page }) => {
       text: expect.stringMatching(/^Opendoku · Novice · \d+:\d{2} · 0 mistakes · 0 hints$/),
       files: ['opendoku-result.png:image/png'],
     });
+
+  // Watch the game again in fast motion, up to the solved board.
+  const moves = emptyCells(game).length;
+  await page.getByRole('button', { name: 'Watch replay' }).click();
+  const replay = page.getByRole('dialog', { name: 'Replay' });
+  await expect(replay.getByRole('grid', { name: 'Replay of the solved board' })).toBeVisible();
+  await expect(replay.getByText(`Move ${moves} of ${moves}`)).toBeVisible({ timeout: 15_000 });
+  await expect(replay.getByRole('button', { name: 'Play again' })).toBeEnabled();
+  await replay.getByRole('button', { name: 'Close' }).click();
+  await expect(replay).toBeHidden();
 });

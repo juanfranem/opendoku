@@ -7,11 +7,13 @@ import {
   goToBookmark,
   randomSlot,
   redo,
+  replayFrames,
   rewindToCorrect,
   setBookmark,
   slotOf,
   toggleNote,
   undo,
+  useHint,
   wrongCells,
   type GameState,
 } from '../../src/domain/game';
@@ -92,6 +94,27 @@ describe('bookmark', () => {
     // A new move after the bookmark keeps it.
     const later = enterDigit(setBookmark(newGame()), b!, right(b!), NOW);
     expect(later.bookmark).toBe(0);
+  });
+});
+
+describe('solve replay', () => {
+  it('shows the givens, then the board after each move kept in the history', () => {
+    const [a, b] = emptyCells(newGame());
+    let game = toggleNote(newGame(), a!, 4, NOW);
+    game = enterDigit(game, b!, wrong(b!), NOW);
+    game = undo(game, NOW);
+    game = useHint(game, a!, NOW).state;
+    game = { ...game, colors: game.colors.map(() => 1) };
+
+    const frames = replayFrames(game);
+    expect(frames).toHaveLength(3);
+    expect(frames[0]!.values).toEqual(game.puzzle.givens);
+    expect(frames[1]!.notes[a!]).not.toBe(0);
+    // The undone wrong digit is not replayed.
+    expect(frames.some((f) => f.values[b!] !== 0)).toBe(false);
+    expect(frames[2]!.values).toEqual(game.values);
+    expect(frames[2]!.hintCells).toEqual([a]);
+    expect(frames[2]!.colors.every((c) => c === 0)).toBe(true);
   });
 });
 

@@ -35,6 +35,12 @@ function dayNumber(key: string): number {
   return Date.UTC(y, m - 1, d) / 86_400_000;
 }
 
+/** The day of the first daily challenge, number 1; later days count up from it. */
+const FIRST_DAILY = '2026-11-29';
+
+/** The challenge's number, the same for every player ("Daily #3"), for sharing. */
+export const dailyNumber = (date: string): number => dayNumber(date) - dayNumber(FIRST_DAILY) + 1;
+
 export function dailyChallenge(date: string): DailyChallenge {
   const weekday = new Date(dayNumber(date) * 86_400_000).getUTCDay();
   return { date, difficulty: DIFFICULTY_BY_WEEKDAY[weekday]!, seed: `daily:${date}` };

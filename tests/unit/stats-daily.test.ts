@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   completedDailyDates,
   dailyChallenge,
+  dailyNumber,
   dailyStreak,
   localDateKey,
 } from '../../src/domain/daily';
@@ -112,6 +113,12 @@ describe('statistics charts', () => {
 });
 
 describe('daily challenge', () => {
+  it('numbers the challenges from the first one, the same for everyone', () => {
+    expect(dailyNumber('2026-11-29')).toBe(1);
+    expect(dailyNumber('2026-12-01')).toBe(3);
+    expect(dailyNumber('2027-11-29')).toBe(366);
+  });
+
   it('uses the local calendar date', () => {
     expect(localDateKey(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
   });

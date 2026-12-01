@@ -2,6 +2,7 @@
  * Share a finished game as text and as a PNG result card drawn on the device.
  * Fallbacks: image + text → text only → copy to clipboard.
  */
+import { dailyNumber } from '../domain/daily';
 import { t, tCount } from '../i18n/index.svelte';
 import type { GameRecord } from '../storage/db';
 import { formatDuration } from '../ui/format';
@@ -11,12 +12,19 @@ export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
 const SIZE = 1080;
 
 export function shareText(record: GameRecord): string {
-  return t('share.text', {
-    difficulty: t(`difficulty.${record.difficulty}`),
+  const values = {
     time: formatDuration(record.elapsedMs),
     mistakes: tCount('share.mistakes', record.mistakes),
     hints: tCount('share.hints', record.hintsUsed),
-  });
+  };
+  // The daily challenge is the same for everyone: its number lets friends compare.
+  if (record.source.kind === 'daily')
+    return t('share.daily', {
+      ...values,
+      number: dailyNumber(record.source.date),
+      result: record.result === 'won' ? '✅' : '❌',
+    });
+  return t('share.text', { ...values, difficulty: t(`difficulty.${record.difficulty}`) });
 }
 
 /** Resolves a design token (which may use light-dark()) to a concrete colour for the active theme. */

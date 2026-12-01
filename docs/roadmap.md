@@ -135,7 +135,7 @@ Gameplay
 
 Variants (D-019 geometry)
 
-- ☐ Windoku (hyper sudoku): four extra 3 × 3 regions.
+- ☑ Windoku (hyper sudoku): four extra 3 × 3 regions.
 - ☐ Jigsaw sudoku: irregular boxes.
 - ☐ Killer sudoku: cages with sums; needs a new generator and grading.
 
@@ -143,9 +143,9 @@ Learning and progress
 
 - ☐ Technique drills: puzzles generated so that a chosen technique is needed, beyond the single example of Learn techniques.
 - ☐ "Where I get stuck": statistics of the techniques behind the hints used, linking to their lesson.
-- ☐ Solve replay: watch a finished game in fast motion from its saved move history.
+- ☑ Solve replay: watch a finished game in fast motion from its saved move history.
 
 Sharing (no server)
 
-- ☐ Daily result share text with the day number, e.g. "Opendoku · Daily #123 · ✅ 8:12 · 0 mistakes".
+- ☑ Daily result share text with the day number, e.g. "Opendoku · Daily #123 · ✅ 8:12 · 0 mistakes".
 - ☐ Weekly challenges or puzzle packs from fixed seeds, the same for every player, like the daily challenge.

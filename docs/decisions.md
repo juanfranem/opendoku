@@ -147,3 +147,11 @@ Unfinished games are kept side by side, one per slot: each level of each variant
 - **Why:** starting the daily challenge, or an Expert game on the bus, should not throw away a Hard game in progress. Slots keep the rule simple to explain ("one game per level") and bound the number of saved games.
 - **Alternatives:** an unlimited list of saved games (needs management screens and grows without limit); keeping a single game (the problem this solves).
 - **Consequences:** the `currentGame` store keeps one entry per slot (key = slot), so the database version does not change; the old `'current'` entry moves to its slot on first load. Backups move to schema version 2 with `savedGames` (a list) instead of `currentGame`; version 1 files still import. Older app versions reject version 2 files as too new. Continue on Home resumes the most recently played game.
+
+## D-022 — Windoku is the classic geometry plus four windows
+
+A puzzle may carry `variant: 'windoku'`: the classic board plus four 3 × 3 windows (rows and columns 2–4 and 6–8) that must each hold 1–9 once. The geometry gains a `windows` list beside `diagonals`; both are extra units built the same way.
+
+- **Why:** like the diagonal variant (D-019), every rule, solver, hint and the board read units and peers from the geometry, so the variant needs no other code path. Keeping windows apart from diagonals lets the board, the print sheet, hints and screen readers name them correctly.
+- **Alternatives:** a single generic "extra units" list (hints and labels could no longer say "diagonal" or "window"); jigsaw or Killer first (need new box shapes or a new generator).
+- **Consequences:** classic and diagonal geometries keep their values and unit order, so their puzzles are unchanged (puzzle snapshot test; GENERATOR_VERSION stays 1). Windoku puzzles are generated on demand like diagonal ones, recorded in statistics, and saved in their own slots. The board tint token becomes `cell-extra` (diagonals and windows).
