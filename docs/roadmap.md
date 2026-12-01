@@ -105,9 +105,9 @@ Robustness and scale
 
 Not planned: push notifications for the daily challenge and online leaderboards (both need a server, D-001), and cross-device sync (D-017).
 
-## Phase 6 — Usability review and new ideas (not yet specified)
+## Phase 6 — Fixes and quick usability wins (not yet specified)
 
-From a hands-on review on phone and desktop sizes. Same constraints as Phase 5: static files, data on the device, offline, no third-party requests. Each item needs a spec entry in [product-spec.md](product-spec.md) before it is implemented.
+Phases 6–8 come from a hands-on review on phone and desktop sizes. Same constraints as Phase 5: static files, data on the device, offline, no third-party requests. Each item needs a spec entry in [product-spec.md](product-spec.md) before it is implemented.
 
 Fixes
 
@@ -121,12 +121,14 @@ Usability
 - ☐ Lighter pause menu: move game tools (fill in notes, check notes, clear colours) to a "more" menu in the actions row, hide Keyboard shortcuts on touch-only devices, and style Restart and Quit as destructive.
 - ☐ Difficulty cards show the player's best time and number of wins for that level.
 
-Gameplay
+## Phase 7 — Gameplay (not yet specified)
 
-- ☐ Several unfinished games at once: one saved game per difficulty, plus the daily challenge apart, so starting one no longer discards another.
+- ☐ Several unfinished games at once: one saved game per difficulty, plus the daily challenge apart, so starting one no longer discards another. Changes the saved-game storage and the backup format.
 - ☐ Bookmarks: save a point in the game, try a guess, and go back to that point.
 - ☐ "Back to the last correct state": undo in one step to just before the first wrong digit.
 - ☐ Corner and centre notes as two kinds of notes, as used by advanced players.
+
+## Phase 8 — Ideas (not committed)
 
 Variants (D-019 geometry)
 
