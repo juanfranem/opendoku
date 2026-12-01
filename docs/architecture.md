@@ -132,10 +132,14 @@ interface GameState {
     autoRemoveNotes: boolean;
     validation: 'immediate' | 'onCompletion'; // missing in older saves/backups = 'immediate'
   };
-  source: { kind: 'random' | 'custom' } | { kind: 'daily' | 'dailyPractice'; date: string }; // dailyPractice never counts for streaks
+  source:
+    | { kind: 'random' | 'custom' }
+    | { kind: 'daily' | 'dailyPractice'; date: string } // dailyPractice never counts for streaks
+    | { kind: 'drill'; technique: Technique };
   values: number[]; // current values (incl. givens)
   notes: number[]; // candidate bitmask per cell
   hintCells: number[];
+  hintTechniques: Technique[]; // technique behind each hint used ("Where you get stuck"); [] in older saves
   colors: number[]; // colour mark per cell: 0 none, 1 A, 2 B (not in the undo history)
   mistakes: number;
   hintsUsed: number;

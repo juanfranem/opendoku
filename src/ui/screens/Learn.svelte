@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Dumbbell } from '@lucide/svelte';
+  import { onMount, tick } from 'svelte';
   import { DIFFICULTIES } from '../../domain/difficulty';
   import type { Puzzle } from '../../domain/generator';
   import {
@@ -14,9 +16,13 @@
   import type { Technique } from '../../domain/solver/techniques';
   import { t, tCount } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
+  import { resumeSaved, savedGameIn, session, startDrill } from '../../stores/game.svelte';
+  import { learnTarget } from '../../stores/learn.svelte';
   import { generateInWorker } from '../../workers/generator-client';
   import Board from '../components/Board.svelte';
+  import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
+  import Dialog from '../components/Dialog.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
 
   type Loaded = { example: TechniqueExample; puzzle: Puzzle };
@@ -27,6 +33,22 @@
     level,
     techniques: LEARN_TECHNIQUES.filter((technique) => techniqueLevel(technique) === level),
   })).filter((group) => group.techniques.length > 0);
+
+  /** The lesson to open, when coming from "Where I get stuck" in statistics. */
+  const focus = learnTarget.technique;
+  learnTarget.technique = null;
+  const showFocus = () =>
+    focus && document.getElementById(`technique-${focus}`)?.scrollIntoView({ block: 'start' });
+  onMount(showFocus);
+
+  /** The technique whose drill would replace an unfinished one (asks first). */
+  let replacing: Technique | null = $state(null);
+  const savedDrill = $derived(savedGameIn('drill'));
+
+  function drill(technique: Technique): void {
+    if (savedDrill) replacing = technique;
+    else void startDrill(technique);
+  }
 
   async function load(technique: Technique): Promise<void> {
     if (examples[technique]) return;
@@ -40,6 +62,11 @@
       // Shown as "could not be prepared".
     }
     examples = { ...examples, [technique]: result };
+    // The example makes the lesson taller: bring its start back into view.
+    if (technique === focus) {
+      await tick();
+      showFocus();
+    }
   }
 
   function resultText({ step }: TechniqueExample): string {
@@ -65,7 +92,11 @@
       <Card>
         {#each group.techniques as technique (technique)}
           {@const loaded = examples[technique]}
-          <details ontoggle={(event) => event.currentTarget.open && void load(technique)}>
+          <details
+            id="technique-{technique}"
+            open={technique === focus}
+            ontoggle={(event) => event.currentTarget.open && void load(technique)}
+          >
             <summary><span class="name">{t(`technique.${technique}`)}</span></summary>
             <p>{t(`learn.${technique}`)}</p>
             {#if loaded === 'loading' || loaded === undefined}
@@ -91,12 +122,41 @@
                 {t(step.colors ? 'learn.legend.colors' : 'learn.legend')}
               </p>
             {/if}
+            <Button variant="secondary" disabled={session.loading} onclick={() => drill(technique)}>
+              {#snippet icon()}<Dumbbell size={20} />{/snippet}
+              {t('learn.drill')}
+            </Button>
           </details>
         {/each}
       </Card>
     </section>
   {/each}
 </main>
+
+<Dialog
+  open={replacing !== null}
+  title={t('confirm.slot.title')}
+  description={savedDrill?.source.kind === 'drill'
+    ? t('confirm.replace.drill', { technique: t(`technique.${savedDrill.source.technique}`) })
+    : ''}
+  oncancel={() => (replacing = null)}
+>
+  <Button variant="primary" onclick={() => resumeSaved('drill', { replace: true })}>
+    {t('home.continue')}
+  </Button>
+  <Button
+    variant="danger"
+    disabled={session.loading}
+    onclick={() => {
+      const technique = replacing!;
+      replacing = null;
+      void startDrill(technique);
+    }}
+  >
+    {t('learn.drill.new')}
+  </Button>
+  <Button variant="text" onclick={() => (replacing = null)}>{t('common.cancel')}</Button>
+</Dialog>
 
 <style>
   .screen {

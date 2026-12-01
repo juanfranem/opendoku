@@ -5,6 +5,7 @@ import {
   createGame,
   enterDigit,
   goToBookmark,
+  hintTechnique,
   randomSlot,
   redo,
   replayFrames,
@@ -94,6 +95,29 @@ describe('bookmark', () => {
     // A new move after the bookmark keeps it.
     const later = enterDigit(setBookmark(newGame()), b!, right(b!), NOW);
     expect(later.bookmark).toBe(0);
+  });
+});
+
+describe('techniques behind hints', () => {
+  it('names the technique a hint stands for', () => {
+    const cells = [1, 2];
+    expect(hintTechnique({ single: null, after: 'xWing' })).toBe('xWing');
+    expect(hintTechnique({ single: { kind: 'hidden', unit: 'row', cells }, after: null })).toBe(
+      'hiddenSingle',
+    );
+    expect(hintTechnique({ single: { kind: 'naked' }, after: null })).toBe('nakedSingle');
+    expect(hintTechnique({ single: null, after: null })).toBeNull();
+  });
+
+  it('keeps the technique of every hint used, also after undoing it', () => {
+    let game = useHint(newGame(), null, NOW).state;
+    expect(game.hintTechniques).toHaveLength(1);
+    game = undo(game, NOW);
+    expect(game.hintTechniques).toHaveLength(1);
+  });
+
+  it('gives slot "drill" to technique drills', () => {
+    expect(slotOf({ ...newGame(), source: { kind: 'drill', technique: 'xWing' } })).toBe('drill');
   });
 });
 

@@ -52,6 +52,9 @@ export const TECHNIQUE_TIER: Readonly<Record<Technique, number>> = {
   simpleColoring: 6,
 };
 
+export const isTechnique = (value: unknown): value is Technique =>
+  typeof value === 'string' && Object.hasOwn(TECHNIQUE_TIER, value);
+
 function* combinations<T>(items: readonly T[], k: number, start = 0): Generator<T[]> {
   if (k === 0) {
     yield [];

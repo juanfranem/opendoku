@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { digitsOf, geometryOf, hasDigit } from '../../domain/board';
+  import { boxEndsBelow, boxEndsRight, digitsOf, geometryOf, hasDigit } from '../../domain/board';
   import { isMistake, type GameState, type NotesCheck } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
 
@@ -93,10 +93,6 @@
     return parts.join(', ');
   }
 
-  /** Whether a row or column closes a box (but not the board's outer edge). */
-  const isBoxEnd = (line: number, boxSize: number) =>
-    line % boxSize === boxSize - 1 && line !== geometry.size - 1;
-
   const focusable = (cell: number) => cell === (selected ?? 0);
 
   // Press and drag: the cells crossed so far (pointer events, so mouse, touch and pen alike).
@@ -160,8 +156,8 @@
           aria-selected={isSelected(cell)}
           aria-label={label(cell)}
           class="cell"
-          class:box-right={isBoxEnd(geometry.colOf(cell), geometry.boxCols)}
-          class:box-bottom={isBoxEnd(r, geometry.boxRows)}
+          class:box-right={boxEndsRight(geometry, cell)}
+          class:box-bottom={boxEndsBelow(geometry, cell)}
           class:selected={isSelected(cell)}
           class:peer={peers.has(cell)}
           class:same={selectedValue !== 0 && value === selectedValue}

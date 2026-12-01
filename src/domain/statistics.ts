@@ -1,6 +1,7 @@
 import { localDateKey } from './daily';
 import type { Difficulty } from './difficulty';
 import type { GameRecord } from './records';
+import { TECHNIQUE_TIER, type Technique } from './solver/techniques';
 
 export interface Stats {
   played: number;
@@ -51,6 +52,26 @@ export function computeStats(records: readonly GameRecord[], difficulty?: Diffic
     hintsUsed: sum(games.map((r) => r.hintsUsed)),
     mistakes: sum(games.map((r) => r.mistakes)),
   };
+}
+
+export interface StuckTechnique {
+  technique: Technique;
+  /** Hints used that stood for this technique. */
+  hints: number;
+}
+
+/** "Where I get stuck": the techniques behind the hints used, most hinted first. */
+export function stuckTechniques(
+  records: readonly GameRecord[],
+  difficulty?: Difficulty,
+): StuckTechnique[] {
+  const counts = new Map<Technique, number>();
+  for (const r of chronological(records, difficulty))
+    for (const technique of r.hintTechniques ?? [])
+      counts.set(technique, (counts.get(technique) ?? 0) + 1);
+  return [...counts]
+    .map(([technique, hints]) => ({ technique, hints }))
+    .sort((a, b) => b.hints - a.hints || TECHNIQUE_TIER[a.technique] - TECHNIQUE_TIER[b.technique]);
 }
 
 /** One bar of a statistics chart. */

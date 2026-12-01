@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { geometryOf } from '../../domain/board';
+  import { boxEndsBelow, boxEndsRight, geometryOf } from '../../domain/board';
   import type { Puzzle } from '../../domain/generator';
 
   interface Props {
@@ -11,9 +11,6 @@
 
   const geometry = $derived(geometryOf(puzzle));
   const extra = $derived(new Set([...geometry.diagonals, ...geometry.windows].flat()));
-  /** Whether a row or column closes a box (but not the board's outer edge). */
-  const isBoxEnd = (line: number, boxSize: number) =>
-    line % boxSize === boxSize - 1 && line !== geometry.size - 1;
 </script>
 
 <!--
@@ -28,8 +25,8 @@
         <tr>
           {#each row as cell (cell)}
             <td
-              class:box-right={isBoxEnd(geometry.colOf(cell), geometry.boxCols)}
-              class:box-bottom={isBoxEnd(r, geometry.boxRows)}
+              class:box-right={boxEndsRight(geometry, cell)}
+              class:box-bottom={boxEndsBelow(geometry, cell)}
               class:extra={extra.has(cell)}
             >
               {puzzle.givens[cell] || ''}

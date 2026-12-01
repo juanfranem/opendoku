@@ -23,6 +23,7 @@ const upgradeGame = (game: GameState): GameState => ({
   rules: { ...DEFAULT_RULES, ...game.rules },
   colors: game.colors ?? new Array<number>(game.values.length).fill(0),
   bookmark: game.bookmark ?? null,
+  hintTechniques: game.hintTechniques ?? [],
 });
 
 /** Every unfinished game, one per slot. A game saved by an older version moves to its slot. */

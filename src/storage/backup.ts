@@ -15,6 +15,7 @@ import {
   type Move,
 } from '../domain/game';
 import type { Puzzle } from '../domain/generator';
+import { isTechnique, type Technique } from '../domain/solver/techniques';
 import {
   ACCENTS,
   BOARD_SIZES,
@@ -34,7 +35,7 @@ import {
 export const BACKUP_APP = 'opendoku';
 /** 2: `savedGames` (one per slot, D-021) instead of version 1's single `currentGame`. */
 export const BACKUP_SCHEMA_VERSION = 2;
-/** More than every slot there is (6 levels × 4 variants + daily, practice and custom). */
+/** More than every slot there is (6 levels × 4 variants + daily, practice, drill and custom). */
 const MAX_SAVED_GAMES = 50;
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 
@@ -102,6 +103,8 @@ function list<T>(v: unknown, read: (item: unknown) => T, maxLength: number): T[]
 const grid = (v: unknown, max: number, cells: number): number[] =>
   list(v, (x) => int(x, 0, max), cells).length === cells ? (v as number[]) : fail();
 
+const technique = (v: unknown): Technique => (isTechnique(v) ? v : fail());
+
 const limit = (v: unknown): number | null => (v === null ? null : int(v, 1, 99));
 
 function readSettings(v: unknown): Settings {
@@ -150,6 +153,7 @@ function readSource(v: unknown): GameSource {
   }
   if (s.kind === 'daily' || s.kind === 'dailyPractice')
     return { kind: s.kind, date: str(s.date, 10) };
+  if (s.kind === 'drill') return { kind: s.kind, technique: technique(s.technique) };
   return fail();
 }
 
@@ -162,6 +166,10 @@ function readRecord(v: unknown): GameRecord {
     elapsedMs: num(r.elapsedMs, 0),
     mistakes: int(r.mistakes, 0, 10_000),
     hintsUsed: int(r.hintsUsed, 0, 81),
+    // Records made before hint techniques were kept have none.
+    ...(r.hintTechniques === undefined
+      ? {}
+      : { hintTechniques: list(r.hintTechniques, technique, 81) }),
     source: readSource(r.source),
     finishedAt: date(r.finishedAt),
   };
@@ -236,6 +244,9 @@ function readGame(v: unknown): GameState {
     values: [...values],
     notes: [...grid(g.notes, allDigitsMask, cellCount)],
     hintCells: [...hintCells],
+    // Games saved before hint techniques were kept have none.
+    hintTechniques:
+      g.hintTechniques === undefined ? [] : list(g.hintTechniques, technique, cellCount),
     // Games saved before colour marks existed have none.
     colors:
       g.colors === undefined

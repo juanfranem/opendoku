@@ -155,3 +155,19 @@ A puzzle may carry `variant: 'windoku'`: the classic board plus four 3 × 3 wind
 - **Why:** like the diagonal variant (D-019), every rule, solver, hint and the board read units and peers from the geometry, so the variant needs no other code path. Keeping windows apart from diagonals lets the board, the print sheet, hints and screen readers name them correctly.
 - **Alternatives:** a single generic "extra units" list (hints and labels could no longer say "diagonal" or "window"); jigsaw or Killer first (need new box shapes or a new generator).
 - **Consequences:** classic and diagonal geometries keep their values and unit order, so their puzzles are unchanged (puzzle snapshot test; GENERATOR_VERSION stays 1). Windoku puzzles are generated on demand like diagonal ones, recorded in statistics, and saved in their own slots. The board tint token becomes `cell-extra` (diagonals and windows).
+
+## D-023 — Jigsaw sudoku has one fixed layout
+
+A puzzle may carry `variant: 'jigsaw'`: classic rows and columns, with the nine boxes replaced by irregular shapes of nine connected cells. The layout is one constant in `board.ts`; the board and the print sheet draw a thick line wherever two neighbouring cells lie in different boxes, which is also exactly the classic lines for square boxes.
+
+- **Why:** like the other variants (D-019), the solvers, generator, hints and techniques read boxes from the geometry, so irregular boxes need no other code path. One layout keeps the geometry a constant per variant, so the generator, backups and share links work unchanged.
+- **Alternatives:** a random layout per puzzle (needs a layout generator, layouts without solutions to reject, and the layout stored in every puzzle, backup and link); several fixed layouts (the same storage changes, for variety only).
+- **Consequences:** every jigsaw puzzle has the same shape of boxes. A test checks that the boxes are nine connected cells each and that puzzles generate. Other variants' puzzles are unchanged (puzzle snapshot test; GENERATOR_VERSION stays 1).
+
+## D-024 — Technique drills use seeds found ahead of time
+
+A drill is a puzzle at a technique's level whose solving path needs the technique. Ten seeds per technique (`drill:<technique>:<n>`) are listed in `learn.ts`, found by searching once during development; a test checks every one.
+
+- **Why:** searching on the device means generating puzzles until one needs the technique. For the rarer techniques (hidden triple, swordfish) that took up to 18 seconds on a desktop, so a minute or more on a phone. With known seeds a drill takes one generation, like any game of its level.
+- **Alternatives:** searching on the device in the worker (too slow for some techniques); bundling the puzzles (more bytes; seeds are enough, as for the daily challenge and the examples).
+- **Consequences:** ten drills per technique, the same for every player on a generator version; a generator change must re-run the search (the test names the failing seed). Hints now keep the technique they stood for in the game and its record (`hintTechniques`, optional, absent in older records), which "Where you get stuck" in statistics counts.

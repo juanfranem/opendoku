@@ -41,9 +41,10 @@ export const PEERS: readonly (readonly number[])[] = Array.from(
 /**
  * Classic Sudoku; diagonal (X-Sudoku): both main diagonals also hold 1–9 once
  * (D-019); six: a 6 × 6 board with 2 × 3 boxes and digits 1–6 (D-020);
- * windoku: four extra 3 × 3 windows also hold 1–9 once (D-022).
+ * windoku: four extra 3 × 3 windows also hold 1–9 once (D-022); jigsaw: the nine
+ * boxes are irregular shapes of nine cells (D-023).
  */
-export const VARIANTS = ['classic', 'diagonal', 'six', 'windoku'] as const;
+export const VARIANTS = ['classic', 'diagonal', 'six', 'windoku', 'jigsaw'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 /** Main diagonal (top-left to bottom-right), then the anti-diagonal. */
@@ -63,7 +64,7 @@ export interface Geometry {
   /** Rows, columns and digits: 9, or 6 for the 6 × 6 board. */
   size: number;
   cellCount: number;
-  /** Rows and columns of one box: 3 × 3, or 2 × 3 on the 6 × 6 board. */
+  /** Rows and columns of one box: 3 × 3, or 2 × 3 on the 6 × 6 board (jigsaw boxes are irregular). */
   boxRows: number;
   boxCols: number;
   digits: readonly Digit[];
@@ -119,6 +120,37 @@ function classicWith(variant: Variant, extra: Pick<Geometry, 'diagonals' | 'wind
   };
 }
 
+/**
+ * The jigsaw board's boxes: the box (0–8) of each cell, row by row. Every box is
+ * nine connected cells; a test checks that the layout has solutions.
+ */
+const JIGSAW_LAYOUT = [
+  '000111122',
+  '000011222',
+  '300411122',
+  '334445522',
+  '333444555',
+  '336644555',
+  '366677785',
+  '666777888',
+  '677788888',
+].join('');
+
+/** The classic rows and columns with the irregular jigsaw boxes. */
+function jigsawGeometry(): Geometry {
+  const boxOf = (cell: number) => Number(JIGSAW_LAYOUT[cell]);
+  const boxes = range9.map((b) => [...Array(CELL_COUNT).keys()].filter((c) => boxOf(c) === b));
+  const units = [...ROWS, ...COLS, ...boxes];
+  return {
+    ...CLASSIC,
+    variant: 'jigsaw',
+    boxes,
+    units,
+    peers: peersFrom(units, CELL_COUNT),
+    boxOf,
+  };
+}
+
 const peersFrom = (units: readonly (readonly number[])[], cellCount: number) =>
   Array.from({ length: cellCount }, (_, cell) => [
     ...new Set(
@@ -168,7 +200,17 @@ export const GEOMETRY: Readonly<Record<Variant, Geometry>> = {
   diagonal: classicWith('diagonal', { diagonals: DIAGONALS, windows: [] }),
   six: sixGeometry(),
   windoku: classicWith('windoku', { diagonals: [], windows: WINDOWS }),
+  jigsaw: jigsawGeometry(),
 };
+
+/** Whether the cell's right neighbour lies in another box (a thick line between them). */
+export const boxEndsRight = (geometry: Geometry, cell: number): boolean =>
+  geometry.colOf(cell) < geometry.size - 1 && geometry.boxOf(cell) !== geometry.boxOf(cell + 1);
+
+/** Whether the cell below lies in another box. */
+export const boxEndsBelow = (geometry: Geometry, cell: number): boolean =>
+  geometry.rowOf(cell) < geometry.size - 1 &&
+  geometry.boxOf(cell) !== geometry.boxOf(cell + geometry.size);
 
 export const isVariant = (value: unknown): value is Variant =>
   typeof value === 'string' && (VARIANTS as readonly string[]).includes(value);

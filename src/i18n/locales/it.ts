@@ -25,6 +25,9 @@ export const it: Messages = {
   'variant.windoku': 'Windoku',
   'variant.windoku.description':
     'Anche quattro finestre 3 × 3 ombreggiate contengono 1–9 una volta.',
+  'variant.jigsaw': 'Puzzle',
+  'variant.jigsaw.description':
+    'I riquadri sono forme irregolari di nove caselle, segnate da linee spesse.',
   'home.learn': 'Impara le tecniche',
   'home.settings': 'Impostazioni',
   'home.backupReminder':
@@ -54,6 +57,7 @@ export const it: Messages = {
   'saved.title': 'Partite salvate',
   'saved.practice': 'Allenamento della sfida',
   'saved.custom': 'Il tuo sudoku',
+  'saved.drill': 'Esercizio: {technique}',
   'saved.detail': '{time} · {percent}',
   'difficulty.inProgress': 'In corso · {time}',
   'confirm.slot.title': 'Continuare la partita?',
@@ -62,6 +66,7 @@ export const it: Messages = {
   'confirm.replace.custom': 'Il sudoku inserito o aperto prima, non finito, andrà perso.',
   'confirm.replace.daily': 'La tua sfida non finita di un giorno precedente andrà persa.',
   'confirm.replace.practice': 'Il tuo allenamento non finito di un altro giorno andrà perso.',
+  'confirm.replace.drill': 'Il tuo esercizio non finito ({technique}) andrà perso.',
   'tools.setBookmark': 'Metti un segnalibro',
   'tools.backToBookmark': 'Torna al segnalibro',
   'tools.backToCorrect': 'Torna all’ultimo stato corretto',
@@ -150,6 +155,8 @@ export const it: Messages = {
     'Tutte le tecniche usate dall’app, dalla più facile alla più difficile. Aprine una per vedere un esempio reale.',
   'learn.loading': 'Preparazione di un esempio…',
   'learn.failed': 'Non è stato possibile preparare l’esempio.',
+  'learn.drill': 'Esercitati con un sudoku',
+  'learn.drill.new': 'Nuovo esercizio',
   'learn.exampleBoard': 'Esempio di {technique}',
   'learn.legend.colors':
     'Cerchio e quadrato: i due colori della catena. Note barrate: ciò che si elimina.',
@@ -342,6 +349,10 @@ export const it: Messages = {
   'stats.bestStreak': 'Miglior serie di vittorie',
   'stats.hints': 'Suggerimenti usati',
   'stats.mistakes': 'Errori',
+  'stats.stuck.title': 'Dove ti blocchi',
+  'stats.stuck.description': 'Tecniche dietro i suggerimenti usati. Aprine una per ripassarla.',
+  'stats.stuck.hints.one': '{count} suggerimento',
+  'stats.stuck.hints.other': '{count} suggerimenti',
   'achievements.title': 'Traguardi',
   'achievements.count': '{unlocked} su {total}',
   'achievements.locked': 'Bloccato',

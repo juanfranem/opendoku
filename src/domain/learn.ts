@@ -77,6 +77,40 @@ export function stepDigit(step: Step): number | null {
   return digits.size === 1 ? [...digits][0]! : null;
 }
 
+/**
+ * n in the seeds `drill:<technique>:<n>` of the technique drills: puzzles at the
+ * technique's level whose solving path needs the technique. Found ahead of time,
+ * like the examples, because searching on the device can take a minute for the
+ * rarer techniques. A test checks every entry.
+ */
+export const DRILL_SEEDS: Readonly<Record<Technique, readonly number[]>> = {
+  nakedSingle: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  hiddenSingle: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  lockedCandidates: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  nakedPair: [0, 1, 2, 5, 6, 14, 18, 29, 31, 35],
+  hiddenPair: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10],
+  nakedTriple: [2, 28, 44, 47, 54, 59, 69, 76, 96, 107],
+  hiddenTriple: [32, 107, 118, 207, 227, 269, 281, 290, 306, 344],
+  xWing: [9, 10, 17, 18, 25, 35, 40, 57, 80, 88],
+  swordfish: [15, 21, 39, 46, 59, 68, 79, 89, 119, 122],
+  xyWing: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  xyzWing: [9, 11, 13, 15, 17, 21, 25, 40, 48, 52],
+  simpleColoring: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+};
+
+export const drillSeed = (technique: Technique, n: number): string => `drill:${technique}:${n}`;
+
+/** A random drill seed of the technique, other than `previous` (the drill just played). */
+export function pickDrillSeed(
+  technique: Technique,
+  random: () => number,
+  previous?: string,
+): string {
+  const seeds = DRILL_SEEDS[technique].map((n) => drillSeed(technique, n));
+  const choices = seeds.length > 1 ? seeds.filter((s) => s !== previous) : seeds;
+  return choices[Math.floor(random() * choices.length)]!;
+}
+
 /** The first position on the human solving path of `givens` where `technique` is the easiest step. */
 export function findExample(
   givens: readonly number[],

@@ -38,6 +38,8 @@ import {
 import { newlyUnlocked, type AchievementId } from '../domain/achievements';
 import type { Puzzle } from '../domain/generator';
 import type { HintReason } from '../domain/hints';
+import { pickDrillSeed, techniqueLevel } from '../domain/learn';
+import type { Technique } from '../domain/solver/techniques';
 import { t, tCount } from '../i18n/index.svelte';
 import { navigate } from '../router.svelte';
 import type { GameRecord } from '../storage/db';
@@ -257,6 +259,19 @@ export function startCustomGame(puzzle: Puzzle, target: number | null = null): P
   );
 }
 
+/** The seed of the last drill started, so the next one of the technique is another puzzle. */
+let lastDrill: string | undefined;
+
+/** Starts a technique drill: a puzzle that needs the technique (Learn techniques). */
+export function startDrill(technique: Technique): Promise<void> {
+  const seed = pickDrillSeed(technique, Math.random, lastDrill);
+  lastDrill = seed;
+  return begin(() => generateInWorker(techniqueLevel(technique), seed), {
+    kind: 'drill',
+    technique,
+  });
+}
+
 async function begin(getPuzzle: () => Promise<Puzzle>, source: GameSource): Promise<void> {
   session.loading = true;
   try {
@@ -311,6 +326,7 @@ async function finish(game: GameState): Promise<void> {
     elapsedMs: Math.round(game.elapsedMs),
     mistakes: game.mistakes,
     hintsUsed: game.hintsUsed,
+    hintTechniques: [...game.hintTechniques],
     // Plain copy: IndexedDB cannot store Svelte's reactive proxies.
     source: $state.snapshot(game.source),
     finishedAt: game.updatedAt,

@@ -7,6 +7,7 @@ import { DIGITS, digitBit, geometryOf, isDigit, type Digit, type Variant } from 
 import type { Difficulty } from './difficulty';
 import type { Puzzle } from './generator';
 import { findHint, type Hint, type HintReason } from './hints';
+import type { Technique } from './solver/techniques';
 
 export type GameStatus = 'playing' | 'won' | 'lost';
 
@@ -30,6 +31,7 @@ export interface GameRules {
 
 /**
  * dailyPractice: a past daily challenge replayed for practice; it never counts for streaks.
+ * drill: a puzzle that needs one technique, started from Learn techniques.
  * custom: a puzzle entered by the player or opened from a share link; `target`
  * is the time to beat (ms) from a "Beat my time" link.
  */
@@ -37,7 +39,8 @@ export type GameSource =
   | { kind: 'random' }
   | { kind: 'custom'; target?: number }
   | { kind: 'daily'; date: string }
-  | { kind: 'dailyPractice'; date: string };
+  | { kind: 'dailyPractice'; date: string }
+  | { kind: 'drill'; technique: Technique };
 
 interface CellSnapshot {
   cell: number;
@@ -61,6 +64,8 @@ export interface GameState {
   /** Candidate bitmask per cell (bit d = digit d). */
   notes: number[];
   hintCells: number[];
+  /** The technique behind each hint used, when it had one ("Where I get stuck" in statistics). */
+  hintTechniques: Technique[];
   /** Colour mark per cell (0 none, 1 A, 2 B). Annotations only: not in the undo history. */
   colors: number[];
   mistakes: number;
@@ -105,6 +110,7 @@ export function createGame({
     values: [...puzzle.givens],
     notes: new Array<number>(puzzle.givens.length).fill(0),
     hintCells: [],
+    hintTechniques: [],
     colors: new Array<number>(puzzle.givens.length).fill(0),
     mistakes: 0,
     hintsUsed: 0,
@@ -120,7 +126,8 @@ export function createGame({
 
 /**
  * Unfinished games are saved one per slot (D-021): each level of each variant for
- * random games, the daily challenge, a daily practice replay and an entered puzzle.
+ * random games, the daily challenge, a daily practice replay, a technique drill and
+ * an entered puzzle.
  */
 export const randomSlot = (variant: Variant, difficulty: Difficulty): string =>
   `random:${variant}:${difficulty}`;
@@ -135,6 +142,8 @@ export function slotOf(game: Pick<GameState, 'source' | 'puzzle'>): string {
       return 'practice';
     case 'custom':
       return 'custom';
+    case 'drill':
+      return 'drill';
   }
 }
 
@@ -449,6 +458,16 @@ export function planHint(state: GameState, selected: number | null): HintPlan | 
   return { ...found, steps };
 }
 
+/**
+ * The technique a hint stands for: the hardest one needed first, else the single
+ * that places the digit; null when there is no simple reason.
+ */
+export function hintTechnique({ single, after }: HintReason): Technique | null {
+  if (after) return after;
+  if (single?.kind === 'hidden') return 'hiddenSingle';
+  return single?.kind === 'naked' ? 'nakedSingle' : null;
+}
+
 /** Reveals the planned hint's digit (by default, the next hint for `selected`). */
 export function useHint(
   state: GameState,
@@ -466,12 +485,14 @@ export function useHint(
   const target = plan.cell;
 
   const { values, notes, move } = writeDigit(state, target, state.puzzle.solution[target]!, 'hint');
+  const technique = hintTechnique(plan.reason);
   const next = finish(
     {
       ...state,
       values,
       notes,
       hintCells: [...state.hintCells, target],
+      hintTechniques: technique ? [...state.hintTechniques, technique] : state.hintTechniques,
       hintsUsed: state.hintsUsed + 1,
       ...pushMove(state, move),
     },

@@ -24,6 +24,9 @@ export const fr: Messages = {
     'Une grille plus petite pour les enfants : 1 à 6 une fois par ligne, colonne et bloc. Non comptée dans les statistiques.',
   'variant.windoku': 'Windoku',
   'variant.windoku.description': 'Quatre fenêtres 3 × 3 grisées contiennent aussi 1 à 9 une fois.',
+  'variant.jigsaw': 'Puzzle',
+  'variant.jigsaw.description':
+    'Les blocs sont des formes irrégulières de neuf cases, tracées en traits épais.',
   'home.learn': 'Apprendre les techniques',
   'home.settings': 'Réglages',
   'home.backupReminder':
@@ -53,6 +56,7 @@ export const fr: Messages = {
   'saved.title': 'Parties sauvegardées',
   'saved.practice': 'Entraînement du défi',
   'saved.custom': 'Votre grille',
+  'saved.drill': 'Exercice : {technique}',
   'saved.detail': '{time} · {percent}',
   'difficulty.inProgress': 'En cours · {time}',
   'confirm.slot.title': 'Reprendre votre partie ?',
@@ -61,6 +65,7 @@ export const fr: Messages = {
   'confirm.replace.custom': 'La grille saisie ou ouverte avant, non terminée, sera perdue.',
   'confirm.replace.daily': 'Votre défi non terminé d’un jour précédent sera perdu.',
   'confirm.replace.practice': 'Votre entraînement non terminé d’un autre jour sera perdu.',
+  'confirm.replace.drill': 'Votre exercice non terminé ({technique}) sera perdu.',
   'tools.setBookmark': 'Poser un marque-page',
   'tools.backToBookmark': 'Revenir au marque-page',
   'tools.backToCorrect': 'Revenir au dernier état correct',
@@ -149,6 +154,8 @@ export const fr: Messages = {
     'Toutes les techniques utilisées par l’app, de la plus facile à la plus difficile. Ouvrez-en une pour voir un exemple réel.',
   'learn.loading': 'Préparation d’un exemple…',
   'learn.failed': 'L’exemple n’a pas pu être préparé.',
+  'learn.drill': 'S’entraîner sur une grille',
+  'learn.drill.new': 'Nouvel exercice',
   'learn.exampleBoard': 'Exemple de {technique}',
   'learn.legend.colors':
     'Cercle et carré : les deux couleurs de la chaîne. Notes barrées : ce qui est éliminé.',
@@ -341,6 +348,11 @@ export const fr: Messages = {
   'stats.bestStreak': 'Meilleure série de victoires',
   'stats.hints': 'Indices utilisés',
   'stats.mistakes': 'Erreurs',
+  'stats.stuck.title': 'Là où vous bloquez',
+  'stats.stuck.description':
+    'Techniques derrière les indices utilisés. Ouvrez-en une pour la revoir.',
+  'stats.stuck.hints.one': '{count} indice',
+  'stats.stuck.hints.other': '{count} indices',
   'achievements.title': 'Succès',
   'achievements.count': '{unlocked} sur {total}',
   'achievements.locked': 'Verrouillé',

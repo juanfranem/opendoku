@@ -7,7 +7,13 @@ import {
   localDateKey,
 } from '../../src/domain/daily';
 import type { GameRecord } from '../../src/domain/records';
-import { computeStats, gamesPerWeek, recentWinTimes, weekStart } from '../../src/domain/statistics';
+import {
+  computeStats,
+  gamesPerWeek,
+  recentWinTimes,
+  stuckTechniques,
+  weekStart,
+} from '../../src/domain/statistics';
 
 let n = 0;
 function record(partial: Partial<GameRecord>): GameRecord {
@@ -64,6 +70,26 @@ describe('computeStats', () => {
     const records = [record({ difficulty: 'hard' }), record({ difficulty: 'easy' })];
     expect(computeStats(records, 'hard').played).toBe(1);
     expect(computeStats(records, 'expert').played).toBe(0);
+  });
+});
+
+describe('where I get stuck', () => {
+  it('counts the techniques behind hints, most hinted first, easier first on ties', () => {
+    const records = [
+      record({ hintTechniques: ['xWing', 'nakedPair'] }),
+      record({ difficulty: 'hard', hintTechniques: ['xWing', 'hiddenSingle'] }),
+      // Records made before techniques were kept count nothing.
+      record({ hintsUsed: 2 }),
+    ];
+    expect(stuckTechniques(records)).toEqual([
+      { technique: 'xWing', hints: 2 },
+      { technique: 'hiddenSingle', hints: 1 },
+      { technique: 'nakedPair', hints: 1 },
+    ]);
+    expect(stuckTechniques(records, 'hard').map((s) => s.technique)).toEqual([
+      'hiddenSingle',
+      'xWing',
+    ]);
   });
 });
 

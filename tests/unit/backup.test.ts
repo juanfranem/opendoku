@@ -81,6 +81,29 @@ describe('backup', () => {
     expect(parseBackup(tamper((f) => (f.data.savedGames[0].colors[0] = 7))).ok).toBe(false);
   });
 
+  it('keeps hint techniques and drills, defaults them for older data and rejects bad ones', () => {
+    const data = sampleData();
+    data.records = [{ ...data.records[0]!, hintTechniques: ['xWing', 'hiddenSingle'] }];
+    data.savedGames = [
+      {
+        ...data.savedGames[0]!,
+        hintTechniques: ['nakedPair'],
+        source: { kind: 'drill', technique: 'nakedPair' },
+      },
+    ];
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+
+    const older = parseBackup(tamper((f) => delete f.data.savedGames[0].hintTechniques));
+    expect(older.ok && older.data.savedGames[0]?.hintTechniques).toEqual([]);
+    expect(parseBackup(tamper((f) => (f.data.records[0].hintTechniques = ['magic']))).ok).toBe(
+      false,
+    );
+    const badDrill = tamper(
+      (f) => (f.data.savedGames[0].source = { kind: 'drill', technique: 'guess' }),
+    );
+    expect(parseBackup(badDrill).ok).toBe(false);
+  });
+
   it('keeps a time to beat on custom games and rejects a bad one', () => {
     const data = sampleData();
     data.savedGames = [{ ...data.savedGames[0]!, source: { kind: 'custom', target: 754_000 } }];

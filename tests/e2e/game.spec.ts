@@ -386,6 +386,26 @@ test('plays a Windoku puzzle', async ({ page }) => {
   await expect(cell(page, 0)).not.toHaveAccessibleName(/in a window/);
 });
 
+test('plays a jigsaw puzzle with irregular boxes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^(Play|New game)$/ }).click();
+  await page.getByText('Jigsaw', { exact: true }).click();
+  await expect(page.getByText(/The boxes are irregular shapes/)).toBeVisible();
+  await page.getByRole('button', { name: /^Novice/ }).click();
+  await expect(page.getByRole('heading', { name: 'Novice · Jigsaw' })).toBeVisible({
+    timeout: 15_000,
+  });
+  const game = (await waitForSavedGame(page)) as Awaited<ReturnType<typeof waitForSavedGame>> & {
+    puzzle: { variant?: string };
+  };
+  expect(game.puzzle.variant).toBe('jigsaw');
+  // Second row: boxes 0 0 0 0 1 1 2 2 2, so thick lines after its 4th and 6th cells only.
+  await expect(cell(page, 11)).not.toHaveClass(/box-right/);
+  await expect(cell(page, 12)).toHaveClass(/box-right/);
+  await expect(cell(page, 13)).not.toHaveClass(/box-right/);
+  await expect(cell(page, 14)).toHaveClass(/box-right/);
+});
+
 test('shows keyboard shortcuts with ? and from the pause menu', async ({ page }) => {
   await startGame(page);
   await page.keyboard.press('?');

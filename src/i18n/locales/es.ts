@@ -26,6 +26,9 @@ export const es: Messages = {
   'variant.windoku': 'Windoku',
   'variant.windoku.description':
     'Cuatro ventanas de 3 × 3 sombreadas también llevan del 1 al 9 una vez.',
+  'variant.jigsaw': 'Puzle',
+  'variant.jigsaw.description':
+    'Los bloques son formas irregulares de nueve casillas, marcadas con líneas gruesas.',
   'home.learn': 'Aprende técnicas',
   'home.settings': 'Ajustes',
   'home.backupReminder':
@@ -55,6 +58,7 @@ export const es: Messages = {
   'saved.title': 'Partidas guardadas',
   'saved.practice': 'Práctica del desafío',
   'saved.custom': 'Tu sudoku',
+  'saved.drill': 'Práctica: {technique}',
   'saved.detail': '{time} · {percent}',
   'difficulty.inProgress': 'En curso · {time}',
   'confirm.slot.title': '¿Continuar tu partida?',
@@ -62,6 +66,7 @@ export const es: Messages = {
   'confirm.replace.custom': 'El sudoku que introdujiste o abriste antes, sin terminar, se perderá.',
   'confirm.replace.daily': 'Tu desafío sin terminar de un día anterior se perderá.',
   'confirm.replace.practice': 'Tu práctica sin terminar de otro día se perderá.',
+  'confirm.replace.drill': 'Tu práctica sin terminar ({technique}) se perderá.',
   'tools.setBookmark': 'Poner marcador',
   'tools.backToBookmark': 'Volver al marcador',
   'tools.backToCorrect': 'Volver al último estado correcto',
@@ -150,6 +155,8 @@ export const es: Messages = {
     'Todas las técnicas que usa la app, de la más fácil a la más difícil. Abre una para ver un ejemplo real.',
   'learn.loading': 'Preparando un ejemplo…',
   'learn.failed': 'No se ha podido preparar el ejemplo.',
+  'learn.drill': 'Practicar con un sudoku',
+  'learn.drill.new': 'Nueva práctica',
   'learn.exampleBoard': 'Ejemplo de {technique}',
   'learn.legend.colors':
     'Círculo y cuadrado: los dos colores de la cadena. Notas tachadas: lo que se descarta.',
@@ -383,6 +390,11 @@ export const es: Messages = {
   'stats.bestStreak': 'Mejor racha de victorias',
   'stats.hints': 'Pistas usadas',
   'stats.mistakes': 'Errores',
+  'stats.stuck.title': 'Dónde te atascas',
+  'stats.stuck.description':
+    'Técnicas detrás de las pistas que has pedido. Abre una para repasarla.',
+  'stats.stuck.hints.one': '{count} pista',
+  'stats.stuck.hints.other': '{count} pistas',
   'achievements.title': 'Logros',
   'achievements.count': '{unlocked} de {total}',
   'achievements.locked': 'Bloqueado',

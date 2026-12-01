@@ -79,7 +79,7 @@ Behaviour of **Play**:
 - If an unfinished game exists → offer **Continue** (shows difficulty and elapsed time) and **New game**.
 - Otherwise → open difficulty selection.
 
-**Saved games** [P7]: unfinished games are kept side by side, one per slot (D-021): each level of each variant, today's daily challenge, a daily practice replay and an entered or shared puzzle. Continue resumes the most recently played one. When two or more are saved, a **Saved games** button (with their count) opens a list: each row shows the game's title (level, variant or kind), elapsed time and progress; tapping one resumes it.
+**Saved games** [P7]: unfinished games are kept side by side, one per slot (D-021): each level of each variant, today's daily challenge, a daily practice replay, a technique drill [P8] and an entered or shared puzzle. Continue resumes the most recently played one. When two or more are saved, a **Saved games** button (with their count) opens a list: each row shows the game's title (level, variant or kind), elapsed time and progress; tapping one resumes it.
 
 Daily challenge [P2]: opens today's challenge and shows whether it has been completed.
 
@@ -102,12 +102,13 @@ Personal record [P6]: once a level has been won, its card adds the best time and
 | Expert             | For the most skilled      | + Swordfish, XY-Wing                          |
 | Extreme [P4, done] | Needs chains of reasoning | + XYZ-Wing, simple colouring                  |
 
-**Variant** [P5, done]: above the cards, a choice between **Classic** (default), **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each), **6 × 6** (for children) and **Windoku** [P8] (four extra 3 × 3 windows must also hold 1–9 once each). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
+**Variant** [P5, done]: above the cards, a choice between **Classic** (default), **Diagonal** (X-Sudoku: the two main diagonals must also hold 1–9 once each), **6 × 6** (for children), **Windoku** [P8] (four extra 3 × 3 windows must also hold 1–9 once each) and **Jigsaw** [P8] (the boxes are irregular shapes). The choice is remembered (setting `variant`) and applies to new games, entered puzzles and their share links.
 
 - Diagonal games show the diagonal cells with a light tint and the header says "Expert · Diagonal". Highlights, notes removal, auto-fill, check notes and hints all treat each diagonal as one more unit (hints can say "only place in this diagonal").
 - Diagonal puzzles are graded with the same techniques and levels; they are not pre-generated, so starting one may take a moment on slow devices.
 - Share links carry `&variant=diagonal`. Daily challenges and the Learn techniques examples stay classic. Statistics and achievements count classic and diagonal games together.
 - **Windoku** (D-022): the windows start at the second and sixth rows and columns. They are tinted like the diagonals, every rule treats each window as one more unit (hints can say "only place in this window"), and screen readers say "in a window". Graded, recorded and shared (`&variant=windoku`) like diagonal games.
+- **Jigsaw** (D-023): the nine boxes are irregular shapes of nine cells, always the same layout, drawn with the thick box lines (on the board and the print sheet). Every rule treats them as the boxes; hints call them boxes. Graded, recorded and shared (`&variant=jigsaw`) like diagonal games.
 - **6 × 6** (D-020): six rows, columns and boxes of 2 rows × 3 columns, digits 1–6. The board, number pad (six keys), notes (six per cell), keyboard (1–6), selection, print sheet and share links (`&variant=six`, 36 digits) follow the smaller board.
   - Only Novice, Easy and Medium are offered, graded on the same scale: Novice needs naked singles (at least 18 clues), Easy also hidden singles (at least 14), Medium the same techniques with fewer clues (at least 10). Harder techniques hardly ever apply on so small a board.
   - 6 × 6 games are not recorded: they do not count in statistics, streaks, personal bests or achievements, so a child's quick games do not mix with 9 × 9 times. The results screen still shows the time, mistakes and hints.
@@ -456,7 +457,9 @@ Charts [P3, done], following the same difficulty filter:
 - **Games per week**: finished games in each of the last 8 weeks (Monday to Sunday, device time), including empty weeks.
 - Hovering or touching a bar shows its date and value. Screen readers get the same data as a table.
 
-- Every finished game counts (won or lost; random and daily). Abandoned games do not.
+**Where you get stuck** [P8]: below the charts, the techniques behind the hints used, most hinted first ("X-Wing · 4 hints"), following the difficulty filter. Each hint counts for the hardest technique needed before it, else for the single that places its digit; hints with no simple reason count for none. Tapping a technique opens its lesson in Learn techniques (§13.2), scrolled to and open. Shown when at least one counted hint was used; games finished before v0.30 count none.
+
+- Every finished game counts (won or lost; random, daily, practice and drills). Abandoned games do not.
 - Average and best time consider won games only. Total time includes lost games.
 - A win streak is a run of consecutive won games in the order they finished; a loss resets it.
 - Game results are recorded from the MVP onwards, so statistics include games played before the screen shipped.
@@ -527,6 +530,7 @@ A screen, opened from Home, that explains every solving technique the app uses, 
   - the result: the digit to place (selected cell, digit highlighted in its notes) or the candidates it removes (struck through, as in _Check notes_).
 - Screen readers get the same through the cell descriptions plus a sentence that names the result ("Removes 4 from 3 cells." or "Place 7 here.").
 - The board is read only. Examples load lazily, one at a time, in the puzzle worker, so the screen opens at once.
+- **Practise with a puzzle** [P8] (D-024), under each example, starts a drill: a whole puzzle at the technique's level whose solving path needs that technique, picked at random from ten fixed seeds per technique (`drill:<technique>:<n>`), never the drill just played. The header says "Hard · X-Wing". Drills have their own saved game (§3); starting one while another is unfinished asks first (Continue · New drill · Cancel). They are played and recorded like random games.
 
 ---
 

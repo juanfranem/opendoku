@@ -27,7 +27,16 @@ import {
   type GameRules,
   type GameState,
 } from '../../src/domain/game';
-import { BOXES, COLS, DIAGONALS, GEOMETRY, ROWS, WINDOWS } from '../../src/domain/board';
+import {
+  BOXES,
+  COLS,
+  DIAGONALS,
+  GEOMETRY,
+  ROWS,
+  WINDOWS,
+  boxEndsBelow,
+  boxEndsRight,
+} from '../../src/domain/board';
 import { generate } from '../../src/domain/generator';
 import { findHint } from '../../src/domain/hints';
 import { countSolutions } from '../../src/domain/solver/bruteforce';
@@ -343,6 +352,50 @@ describe('windoku variant', () => {
     expect(GEOMETRY.classic.peers[10]).not.toContain(30);
     expect(GEOMETRY.windoku.peers[10]).toContain(30);
     expect(GEOMETRY.windoku.units).toHaveLength(31);
+  });
+});
+
+describe('jigsaw variant', () => {
+  const jigsaw = generate('easy', 'test:jigsaw', 'jigsaw');
+  const { boxes, boxOf } = GEOMETRY.jigsaw;
+
+  it('has nine connected boxes of nine cells', () => {
+    expect(new Set(boxes.flat()).size).toBe(81);
+    for (const box of boxes) {
+      expect(box).toHaveLength(9);
+      // Flood fill from the first cell through side neighbours of the same box.
+      const reached = new Set([box[0]!]);
+      for (const cell of reached)
+        for (const next of [
+          cell - 9,
+          cell + 9,
+          cell % 9 ? cell - 1 : -1,
+          (cell + 1) % 9 ? cell + 1 : -1,
+        ])
+          if (box.includes(next)) reached.add(next);
+      expect(reached.size).toBe(9);
+    }
+    // At least one box is not a 3 × 3 square.
+    expect(boxes.some((box, b) => box.join() !== BOXES[b]!.join())).toBe(true);
+  });
+
+  it('generates a unique puzzle whose irregular boxes hold 1–9 once', () => {
+    expect(jigsaw.variant).toBe('jigsaw');
+    for (const box of boxes) expect(new Set(box.map((c) => jigsaw.solution[c])).size).toBe(9);
+    expect(countSolutions(jigsaw.givens, 2, 'jigsaw')).toBe(1);
+  });
+
+  it('draws thick lines where neighbouring cells lie in different boxes', () => {
+    // Classic: after columns and rows 3 and 6, never at the outer edge.
+    expect(boxEndsRight(GEOMETRY.classic, 2)).toBe(true);
+    expect(boxEndsRight(GEOMETRY.classic, 1)).toBe(false);
+    expect(boxEndsRight(GEOMETRY.classic, 8)).toBe(false);
+    expect(boxEndsBelow(GEOMETRY.classic, 18)).toBe(true);
+    expect(boxEndsBelow(GEOMETRY.classic, 72)).toBe(false);
+    // Jigsaw: cell 2 (box 0) and 3 (box 1); cell 18 (box 3) above 27 (box 3).
+    expect(boxOf(2)).not.toBe(boxOf(3));
+    expect(boxEndsRight(GEOMETRY.jigsaw, 2)).toBe(true);
+    expect(boxEndsBelow(GEOMETRY.jigsaw, 18)).toBe(false);
   });
 });
 

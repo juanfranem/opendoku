@@ -1,18 +1,26 @@
 <script lang="ts">
+  import { ChevronRight } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { achievements } from '../../domain/achievements';
   import { DIFFICULTIES, type Difficulty } from '../../domain/difficulty';
   import type { GameRecord } from '../../domain/records';
-  import { computeStats, gamesPerWeek, recentWinTimes } from '../../domain/statistics';
+  import {
+    computeStats,
+    gamesPerWeek,
+    recentWinTimes,
+    stuckTechniques,
+  } from '../../domain/statistics';
+  import type { Technique } from '../../domain/solver/techniques';
   import { getLocale, t, tCount } from '../../i18n/index.svelte';
-  import { goBack } from '../../router.svelte';
+  import { goBack, navigate } from '../../router.svelte';
+  import { learnTarget } from '../../stores/learn.svelte';
   import { allRecords } from '../../storage/repositories';
   import Achievement from '../components/Achievement.svelte';
   import BarChart from '../components/BarChart.svelte';
   import Card from '../components/Card.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
-  import { formatDuration } from '../format';
+  import { capitalizeFirst, formatDuration } from '../format';
 
   let records: GameRecord[] = $state.raw([]);
   let loaded = $state(false);
@@ -51,6 +59,13 @@
       };
     }),
   );
+
+  const stuck = $derived(stuckTechniques(records, difficulty));
+
+  function openLesson(technique: Technique): void {
+    learnTarget.technique = technique;
+    navigate('learn');
+  }
 
   const tiles = $derived([
     { label: t('stats.played'), value: String(stats.played) },
@@ -117,6 +132,27 @@
         format={String}
       />
     </Card>
+    {#if stuck.length}
+      <section class="stuck" aria-labelledby="stuck-title">
+        <h2 id="stuck-title">{t('stats.stuck.title')}</h2>
+        <Card>
+          <p class="description">{t('stats.stuck.description')}</p>
+          <ul>
+            {#each stuck as item (item.technique)}
+              <li>
+                <button type="button" onclick={() => openLesson(item.technique)}>
+                  <span class="name">
+                    {capitalizeFirst(t(`technique.${item.technique}`), getLocale())}
+                  </span>
+                  <span class="count">{tCount('stats.stuck.hints', item.hints)}</span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </Card>
+      </section>
+    {/if}
   {/if}
 
   {#if loaded}
@@ -139,6 +175,53 @@
 </main>
 
 <style>
+  .stuck h2 {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-section);
+  }
+
+  .stuck .description {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+  }
+
+  .stuck ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stuck li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .stuck button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-2) 0;
+    border: none;
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .stuck .name {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  .stuck .count {
+    color: var(--color-text-secondary);
+    font-size: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
   .achievements h2 {
     display: flex;
     align-items: baseline;

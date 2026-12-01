@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { readMeta, writeStored } from './helpers';
+import { cell, emptyCells, readMeta, waitForSavedGame, writeStored } from './helpers';
 
 test('shows the home screen in English by default', async ({ page }) => {
   await page.goto('/');
@@ -69,6 +69,39 @@ test('learns a technique with a worked example', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Learn techniques' })).toBeVisible();
+});
+
+test('drills a technique and shows where hints were needed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Learn techniques' }).click();
+  await page.getByText('naked single', { exact: true }).click();
+  await page
+    .locator('details[open]')
+    .getByRole('button', { name: 'Practise with a puzzle' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Novice · Naked single' })).toBeVisible({
+    timeout: 15_000,
+  });
+  const game = await waitForSavedGame(page);
+  expect(game.source).toEqual({ kind: 'drill', technique: 'nakedSingle' });
+
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.locator('.cell.hint')).toHaveCount(1);
+  for (const index of emptyCells(game)) {
+    if (await cell(page, index).evaluate((el) => el.classList.contains('hint'))) continue;
+    await cell(page, index).click();
+    await page.keyboard.press(String(game.puzzle.solution[index]));
+  }
+  await expect(page.getByRole('heading', { name: 'Puzzle solved!' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Statistics' }).click();
+  const stuck = page.getByRole('region', { name: 'Where you get stuck' });
+  await expect(stuck.getByRole('button')).toHaveCount(1);
+  await expect(stuck.getByRole('button')).toHaveText(/1 hint/);
+  await stuck.getByRole('button').click();
+  await expect(page.getByRole('heading', { name: 'Learn techniques' })).toBeVisible();
+  await expect(page.locator('details[open] .example')).toBeVisible({ timeout: 15_000 });
 });
 
 test('reminds to export a backup a month after the first game, until exported or dismissed', async ({

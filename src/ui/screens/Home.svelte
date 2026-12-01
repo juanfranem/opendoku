@@ -41,7 +41,9 @@
           ? t('saved.practice')
           : game.source.kind === 'custom'
             ? t('saved.custom')
-            : null;
+            : game.source.kind === 'drill'
+              ? t('saved.drill', { technique: t(`technique.${game.source.technique}`) })
+              : null;
     if (kind) return `${kind} · ${level}`;
     return game.puzzle.variant ? `${level} · ${t(`variant.${game.puzzle.variant}`)}` : level;
   }

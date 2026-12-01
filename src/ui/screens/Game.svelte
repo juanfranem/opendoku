@@ -57,7 +57,7 @@
   import IconButton from '../components/IconButton.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
-  import { formatDuration } from '../format';
+  import { capitalizeFirst, formatDuration } from '../format';
 
   type PauseView = 'menu' | 'restart' | 'quit' | 'shortcuts';
   let pauseView: PauseView = $state('menu');
@@ -140,13 +140,14 @@
   // Touch-only devices have no keyboard to use the shortcuts with (`?` still opens them).
   const hasKeyboardPointer = window.matchMedia('(any-pointer: fine)').matches;
 
-  const title = $derived(
-    game === null
-      ? ''
-      : game.puzzle.variant
-        ? `${t(`difficulty.${game.puzzle.difficulty}`)} · ${t(`variant.${game.puzzle.variant}`)}`
-        : t(`difficulty.${game.puzzle.difficulty}`),
-  );
+  /** "Expert", "Expert · Diagonal", or "Hard · X-Wing" for a technique drill. */
+  const title = $derived.by(() => {
+    if (game === null) return '';
+    const level = t(`difficulty.${game.puzzle.difficulty}`);
+    if (game.source.kind === 'drill')
+      return `${level} · ${capitalizeFirst(t(`technique.${game.source.technique}`), getLocale())}`;
+    return game.puzzle.variant ? `${level} · ${t(`variant.${game.puzzle.variant}`)}` : level;
+  });
   // Some installed web apps (iOS home-screen apps) have no print dialog.
   const canPrint = typeof window.print === 'function';
 
