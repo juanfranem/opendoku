@@ -102,7 +102,8 @@ interface OpendokuSchema extends DBSchema {
   settings: { key: 'settings'; value: Settings };
   currentGame: { key: 'current'; value: GameState };
   records: { key: string; value: GameRecord; indexes: { byDifficulty: Difficulty } };
-  puzzleCache: { key: Difficulty; value: Puzzle };
+  /** Pre-generated puzzles per difficulty, oldest first (a single puzzle in stores from before v0.22). */
+  puzzleCache: { key: Difficulty; value: Puzzle[] | Puzzle };
   meta: { key: string; value: unknown };
 }
 

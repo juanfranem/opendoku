@@ -97,7 +97,7 @@ Usability
 
 Robustness and scale
 
-- ☐ Pre-generate 2–3 puzzles per difficulty instead of one, so slow phones start games instantly after several games in a row.
+- ☑ Pre-generate 2–3 puzzles per difficulty instead of one, so slow phones start games instantly after several games in a row.
 - ☑ Daily-puzzle snapshot test: compare the puzzles of fixed dates with stored ones, so a generator change can never alter daily challenges unnoticed.
 - ☐ CI budgets: fail when the bundle grows past a limit or generation gets slower than a limit; report missing translation keys per language.
 - ☐ Backup reminder: a discreet notice when no backup has been exported for 30 days.

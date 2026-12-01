@@ -1,18 +1,21 @@
 import type { Variant } from '../domain/board';
 import { DIFFICULTIES, type Difficulty } from '../domain/difficulty';
 import type { Puzzle } from '../domain/generator';
-import { cachePuzzle, hasCachedPuzzle, takeCachedPuzzle } from '../storage/repositories';
+import { cachePuzzle, cachedPuzzleCount, takeCachedPuzzle } from '../storage/repositories';
 import { generateInWorker } from '../workers/generator-client';
 
 const randomSeed = (): string => crypto.randomUUID();
 const refilling = new Set<Difficulty>();
 
-/** Generates and stores the next puzzle for a difficulty, unless one is already cached or on its way. */
-async function refill(difficulty: Difficulty): Promise<void> {
+/** Puzzles kept ready per difficulty, so several games in a row start instantly on slow phones. */
+export const PREGENERATED = 3;
+
+/** Generates puzzles for a difficulty until `upTo` are stored, unless that difficulty is already being filled. */
+async function refill(difficulty: Difficulty, upTo = PREGENERATED): Promise<void> {
   if (refilling.has(difficulty)) return;
   refilling.add(difficulty);
   try {
-    if (!(await hasCachedPuzzle(difficulty))) {
+    while ((await cachedPuzzleCount(difficulty)) < upTo) {
       await cachePuzzle(await generateInWorker(difficulty, randomSeed()));
     }
   } catch (error) {
@@ -37,7 +40,8 @@ export async function takePuzzle(
   return puzzle;
 }
 
-/** Pre-generates one puzzle per difficulty in the background, easiest first. */
+/** Pre-generates puzzles in the background: one per difficulty first (easiest first), then the rest. */
 export async function prefillAll(): Promise<void> {
+  for (const difficulty of DIFFICULTIES) await refill(difficulty, 1);
   for (const difficulty of DIFFICULTIES) await refill(difficulty);
 }

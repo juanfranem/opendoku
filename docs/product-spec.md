@@ -530,7 +530,7 @@ All motion is disabled or reduced when `prefers-reduced-motion` is set.
 - **Current game:** puzzle, solution, current values, notes, hint cells, colour marks, history (undo/redo stacks), elapsed time, mistakes, hints used, difficulty, seed, generator version, validation mode at start.
 - **Settings.**
 - **Game records:** one per finished game (won or lost).
-- **Pre-generated puzzles** (one per difficulty, cache only — not exported).
+- **Pre-generated puzzles** (up to 3 per difficulty, cache only — not exported).
 
 ### 15.2 When
 

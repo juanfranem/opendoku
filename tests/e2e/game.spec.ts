@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { cell, emptyCells, readMeta, readSavedGame, startGame, waitForSavedGame } from './helpers';
+import {
+  cell,
+  emptyCells,
+  readMeta,
+  readSavedGame,
+  readStored,
+  startGame,
+  waitForSavedGame,
+  writeStored,
+} from './helpers';
 
 test('plays a full game to the results screen', async ({ page }) => {
   const game = await startGame(page);
@@ -239,6 +248,26 @@ test('prints a clean sheet with the givens only', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden();
   const printed = await sheet.locator('td').allInnerTexts();
   expect(printed.map((v) => Number(v.trim() || 0))).toEqual(game.puzzle.givens);
+});
+
+test('keeps three puzzles ready per difficulty and reads the older single-puzzle cache', async ({
+  page,
+}) => {
+  await startGame(page);
+  type Cached = { givens: number[] }[];
+  const cached = () => readStored(page, 'puzzleCache', 'novice') as Promise<Cached | undefined>;
+  await expect.poll(async () => (await cached())?.length, { timeout: 30_000 }).toBe(3);
+
+  // A cache written before v0.22 held one puzzle, not a list: the next game still uses it.
+  const older = (await cached())![1]!;
+  await writeStored(page, 'puzzleCache', 'novice', older);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Quit game' }).click();
+  await page.getByRole('button', { name: 'Quit game' }).click();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  const game = await startGame(page);
+  expect(game.puzzle.givens).toEqual(older.givens);
+  await expect.poll(async () => (await cached())?.length, { timeout: 30_000 }).toBe(3);
 });
 
 test('hides the timer while playing when the setting is off', async ({ page }) => {

@@ -171,7 +171,7 @@ Runs in `generator.worker.ts` so the UI never blocks.
 
 Puzzles that need guessing (beyond the implemented techniques) are never produced. Tests check on generated puzzles that no technique ever removes or places a wrong digit.
 
-**Pre-generation:** after starting a game, the worker generates the next puzzle for that difficulty and stores it in `puzzleCache`, so "New game" is instant.
+**Pre-generation:** up to 3 classic puzzles per difficulty are kept in `puzzleCache`, so several games in a row start instantly even on slow phones. Starting a game takes the oldest one and the worker tops the difficulty back up to 3. On launch the cache is filled in the background: one per difficulty first (easiest first), then the rest. Puzzles from another generator version are dropped.
 
 **Versioning:** `GENERATOR_VERSION` is bumped whenever the output for a given seed changes. New techniques are appended after the existing ones, so they only run when every easier technique is stuck; adding the tier-6 techniques therefore left the puzzles of tiers 1–5 (and every daily puzzle) unchanged, which was checked by comparing generated puzzles before and after. Daily puzzles are identical across players running the same generator version.
 
@@ -186,7 +186,7 @@ IndexedDB database `opendoku`, versioned with explicit migrations.
 | `settings`    | `'settings'` | Single settings object                                                         |
 | `currentGame` | `'current'`  | The unfinished game (`GameState`), if any                                      |
 | `records`     | auto id      | One per finished game: difficulty, result, time, mistakes, hints, date, source |
-| `puzzleCache` | difficulty   | One pre-generated puzzle per difficulty                                        |
+| `puzzleCache` | difficulty   | Up to 3 pre-generated puzzles per difficulty (a list, oldest first)            |
 | `meta`        | key          | Schema version, persistence-tip dismissed, etc.                                |
 
 - Save after every command (debounced ~300 ms) and on `visibilitychange` → hidden / `pagehide`.

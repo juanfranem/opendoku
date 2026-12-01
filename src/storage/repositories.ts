@@ -51,23 +51,32 @@ export async function deleteAllRecords(): Promise<void> {
   await (await getDb()).clear('records');
 }
 
-/** Removes and returns the cached puzzle for a difficulty, if it was made by this generator version. */
+/** Cached puzzles for a difficulty that this generator version made (older ones are dropped). */
+const usable = (cached: Puzzle[] | Puzzle | undefined): Puzzle[] =>
+  (Array.isArray(cached) ? cached : cached ? [cached] : []).filter(
+    (p) => p.generatorVersion === GENERATOR_VERSION,
+  );
+
+/** Removes and returns the oldest cached puzzle for a difficulty, if any. */
 export async function takeCachedPuzzle(difficulty: Difficulty): Promise<Puzzle | null> {
-  const db = await getDb();
-  const tx = db.transaction('puzzleCache', 'readwrite');
-  const puzzle = await tx.store.get(difficulty);
-  if (puzzle) await tx.store.delete(difficulty);
+  const tx = (await getDb()).transaction('puzzleCache', 'readwrite');
+  const [first = null, ...rest] = usable(await tx.store.get(difficulty));
+  if (rest.length > 0) await tx.store.put(rest, difficulty);
+  else await tx.store.delete(difficulty);
   await tx.done;
-  return puzzle?.generatorVersion === GENERATOR_VERSION ? puzzle : null;
+  return first;
 }
 
-export async function hasCachedPuzzle(difficulty: Difficulty): Promise<boolean> {
-  const puzzle = await (await getDb()).get('puzzleCache', difficulty);
-  return puzzle?.generatorVersion === GENERATOR_VERSION;
+export async function cachedPuzzleCount(difficulty: Difficulty): Promise<number> {
+  return usable(await (await getDb()).get('puzzleCache', difficulty)).length;
 }
 
+/** Adds a puzzle to the end of its difficulty's cache. */
 export async function cachePuzzle(puzzle: Puzzle): Promise<void> {
-  await (await getDb()).put('puzzleCache', puzzle, puzzle.difficulty);
+  const tx = (await getDb()).transaction('puzzleCache', 'readwrite');
+  const cached = usable(await tx.store.get(puzzle.difficulty));
+  await tx.store.put([...cached, puzzle], puzzle.difficulty);
+  await tx.done;
 }
 
 /** Everything a backup contains (the puzzle cache is regenerated, not exported). */
