@@ -193,11 +193,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci && npm run build
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 ```
 
 GitHub Pages serves over HTTPS and from a sub-path (`https://<user>.github.io/opendoku/`), which works as is. It does not let you set headers; caching still works because the service worker manages updates.
