@@ -29,6 +29,8 @@ export const en = {
 
   'difficulty.title': 'Select difficulty',
   'difficulty.preparing': 'Preparing your puzzle…',
+  'difficulty.record.one': 'Best {time} · {count} win',
+  'difficulty.record.other': 'Best {time} · {count} wins',
   'difficulty.novice': 'Novice',
   'difficulty.novice.description': 'Perfect to start',
   'difficulty.easy': 'Easy',
@@ -54,6 +56,7 @@ export const en = {
 
   'game.board': 'Sudoku board',
   'game.pause': 'Pause',
+  'game.tools': 'Tools',
   'game.time': 'Time',
   'game.target': 'to beat {time}',
   'game.mistakes': 'Mistakes',
@@ -412,6 +415,8 @@ export const en = {
   'settings.showTimer': 'Show the timer',
   'settings.showTimer.description':
     'Turn it off to play without watching the clock. The time is still saved in your statistics.',
+  'settings.keepAwake': 'Keep the screen on',
+  'settings.keepAwake.description': 'While you play, the screen does not turn off on its own.',
   'settings.confirmErase': 'Confirm before erasing',
   'settings.confirmHint': 'Confirm before using a hint',
   'confirm.erase.title': 'Erase this cell?',

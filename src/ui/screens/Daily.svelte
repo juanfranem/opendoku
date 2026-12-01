@@ -16,7 +16,7 @@
   import Card from '../components/Card.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
-  import { formatDuration } from '../format';
+  import { capitalizeFirst, formatDuration } from '../format';
 
   const today = localDateKey(new Date());
   const challenge = dailyChallenge(today);
@@ -119,7 +119,7 @@
   <ScreenHeader title={t('daily.title')} onback={() => goBack()} />
 
   <Card elevated>
-    <p class="date">{longDate.format(new Date())}</p>
+    <p class="date">{capitalizeFirst(longDate.format(new Date()), locale)}</p>
     <!-- Status depends on stored records: render it once they are loaded. -->
     {#if loaded}
       <p class="meta">
@@ -165,7 +165,7 @@
   <section aria-labelledby="history-title">
     <div class="month">
       <h2 id="history-title">
-        {t('daily.history')} · <span class="month-name">{monthTitle}</span>
+        {t('daily.history')} · <span>{capitalizeFirst(monthTitle, locale)}</span>
       </h2>
       <div class="month-nav">
         <button type="button" aria-label={t('daily.previousMonth')} onclick={() => shiftMonth(-1)}>
@@ -270,7 +270,6 @@
     font-family: var(--font-heading);
     font-size: var(--text-section);
     font-weight: 600;
-    text-transform: capitalize;
   }
 
   .meta {
@@ -318,10 +317,6 @@
     font-size: var(--text-body);
     font-weight: 600;
     color: var(--color-text-secondary);
-  }
-
-  .month-name {
-    text-transform: capitalize;
   }
 
   .month-nav {

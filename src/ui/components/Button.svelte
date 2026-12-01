@@ -3,7 +3,8 @@
   import type { HTMLButtonAttributes } from 'svelte/elements';
 
   interface Props extends HTMLButtonAttributes {
-    variant?: 'primary' | 'secondary' | 'text';
+    /** `danger`: a secondary button for actions that throw progress away. */
+    variant?: 'primary' | 'secondary' | 'danger' | 'text';
     icon?: Snippet;
     children: Snippet;
   }
@@ -55,7 +56,8 @@
     background: var(--color-primary-dark);
   }
 
-  .secondary {
+  .secondary,
+  .danger {
     min-height: var(--button-height-secondary);
     background: var(--color-surface-secondary);
     color: var(--color-primary);
@@ -63,6 +65,10 @@
 
   .secondary:hover:not(:disabled) {
     background: var(--color-primary-light);
+  }
+
+  .danger {
+    color: var(--color-error-text);
   }
 
   .text {

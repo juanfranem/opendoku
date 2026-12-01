@@ -29,6 +29,7 @@ Token names map to CSS variables, e.g. `--color-primary`.
 | `border-strong`     | `#211B35` | 3 × 3 box lines, board frame          |
 | `success`           | `#62B982` | Correct / completed                   |
 | `error`             | `#EF6D78` | Mistakes                              |
+| `error-text`        | `#C2303F` | Danger button text (4.5:1)            |
 | `warning`           | `#E6B75C` | Warnings                              |
 | `hint`              | `#5B8DEF` | Hint cells (text/icon)                |
 
@@ -49,6 +50,7 @@ Token names map to CSS variables, e.g. `--color-primary`.
 | `border-strong`     | `#B5B0C5` | 3 × 3 box lines, board frame |
 | `success`           | `#69C88D` | Correct                      |
 | `error`             | `#F47D88` | Mistakes                     |
+| `error-text`        | `#F47D88` | Danger button text           |
 | `warning`           | `#EAC16D` | Warnings                     |
 | `hint`              | `#7FA6F5` | Hint cells                   |
 
@@ -140,6 +142,7 @@ All components support both themes and all interaction states (default, hover, f
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Primary button**     | `primary` bg, `on-primary` text, radius 14, height 52, optional leading icon, press scale 0.97. E.g. Play, Continue, New game, Confirm.                                                                            |
 | **Secondary button**   | `surface-secondary` bg, `primary` text, no shadow, height 48. E.g. Daily challenge, Statistics, Cancel.                                                                                                            |
+| **Danger button**      | Secondary button with `error-text` text, for actions that throw progress away. E.g. Restart and Quit game in the pause menu.                                                                                       |
 | **Icon button**        | 48 × 48 hit area, line icon, transparent or `surface-secondary` bg, visible pressed state, mandatory accessible label. E.g. Pause, Settings, Undo.                                                                 |
 | **Text button**        | Text only, `primary` colour. E.g. Skip, Restore defaults.                                                                                                                                                          |
 | **Game action button** | Icon + label stacked; optional badge (hint count); toggled state for Notes.                                                                                                                                        |
@@ -150,7 +153,7 @@ All components support both themes and all interaction states (default, hover, f
 | **Toast**              | Short confirmation (e.g. "Copied to clipboard"), announced via live region.                                                                                                                                        |
 | **Bar chart**          | Single series in `primary` (`primary-dark` on hover), bars with `radius-bar` top corners, dashed top gridline labelled with the maximum, first and last labels only, tooltip on hover, visually hidden data table. |
 | **Board / Cell**       | See §5.                                                                                                                                                                                                            |
-| **Number pad**         | 1×9 row (portrait) or 3×3 grid (landscape); states available/selected/completed/disabled.                                                                                                                          |
+| **Number pad**         | 1×9 row (portrait), two centred rows of 5 + 4 on narrow phones (below 31 rem, so keys stay ≥ 44 px wide), or 3×3 grid (landscape); states available/selected/completed/disabled.                                   |
 
 Focus: always visible focus ring (`2px` `primary` outline + `2px` offset) for keyboard users (`:focus-visible`).
 

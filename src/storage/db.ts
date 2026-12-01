@@ -51,6 +51,8 @@ export interface Settings {
   cellColors: boolean;
   /** Shows the elapsed time while playing; it is always measured and recorded. */
   showTimer: boolean;
+  /** Keeps the screen from turning off while a game is being played (where supported). */
+  keepAwake: boolean;
   /** Variant of new games and entered puzzles (D-019). */
   variant: Variant;
   /** Master sound switch; the three sound options below only apply while it is on. */
@@ -85,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hintStyle: 'direct',
   cellColors: false,
   showTimer: true,
+  keepAwake: true,
   variant: 'classic',
   sound: false,
   soundInput: true,

@@ -30,6 +30,19 @@ export default defineConfig({
         background_color: '#F8F6FC',
         theme_color: '#F8F6FC',
         categories: ['games', 'puzzle'],
+        // Read by App.svelte (`#open=…`). One manifest, one language: the names stay in English.
+        shortcuts: [
+          {
+            name: 'Play',
+            url: './#open=play',
+            icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Daily challenge',
+            url: './#open=daily',
+            icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

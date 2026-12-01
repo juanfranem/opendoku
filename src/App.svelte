@@ -10,7 +10,7 @@
   import { formatDuration } from './ui/format';
   import type { Puzzle } from './domain/generator';
   import { t } from './i18n/index.svelte';
-  import { router } from './router.svelte';
+  import { navigate, router } from './router.svelte';
   import { initGameSession, session, startCustomGame } from './stores/game.svelte';
   import { showToast } from './stores/toast.svelte';
   import Button from './ui/components/Button.svelte';
@@ -48,6 +48,20 @@
     else showToast(t('shared.invalid'));
   }
 
+  /** App shortcuts on the installed icon: `#open=play` and `#open=daily` (see vite.config.ts). */
+  function openShortcut(): void {
+    const target = /^#open=(play|daily)$/.exec(location.hash)?.[1];
+    if (!target) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    if (target === 'daily') navigate('daily');
+    else if (session.game?.status === 'playing') navigate('game');
+  }
+
+  function onHashChange(): void {
+    openSharedLink();
+    openShortcut();
+  }
+
   function playShared(): void {
     const puzzle = shared;
     shared = null;
@@ -58,8 +72,8 @@
     initPwa();
     await Promise.all([initSettings(), initGameSession()]);
     ready = true;
-    openSharedLink();
-    window.addEventListener('hashchange', openSharedLink);
+    onHashChange();
+    window.addEventListener('hashchange', onHashChange);
     // Pre-generate puzzles once the first screen is on display.
     setTimeout(() => void prefillAll(), 1000);
   });

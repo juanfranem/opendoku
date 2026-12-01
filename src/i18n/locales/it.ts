@@ -30,6 +30,8 @@ export const it: Messages = {
 
   'difficulty.title': 'Scegli la difficoltà',
   'difficulty.preparing': 'Sto preparando il tuo sudoku…',
+  'difficulty.record.one': 'Record {time} · {count} vittoria',
+  'difficulty.record.other': 'Record {time} · {count} vittorie',
   'difficulty.novice': 'Principiante',
   'difficulty.novice.description': 'Perfetto per iniziare',
   'difficulty.easy': 'Facile',
@@ -55,6 +57,7 @@ export const it: Messages = {
 
   'game.board': 'Griglia del sudoku',
   'game.pause': 'Pausa',
+  'game.tools': 'Strumenti',
   'game.time': 'Tempo',
   'game.target': 'da battere {time}',
   'game.mistakes': 'Errori',
@@ -419,6 +422,8 @@ export const it: Messages = {
   'settings.showTimer': 'Mostra il cronometro',
   'settings.showTimer.description':
     'Disattivalo per giocare senza guardare l’orologio. Il tempo viene comunque salvato nelle statistiche.',
+  'settings.keepAwake': 'Tieni lo schermo acceso',
+  'settings.keepAwake.description': 'Mentre giochi, lo schermo non si spegne da solo.',
   'settings.confirmErase': 'Conferma prima di cancellare',
   'settings.confirmHint': 'Conferma prima di usare un suggerimento',
   'confirm.erase.title': 'Cancellare questa casella?',

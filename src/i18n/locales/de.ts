@@ -30,6 +30,8 @@ export const de: Messages = {
 
   'difficulty.title': 'Schwierigkeit wählen',
   'difficulty.preparing': 'Dein Rätsel wird vorbereitet…',
+  'difficulty.record.one': 'Bestzeit {time} · {count} Sieg',
+  'difficulty.record.other': 'Bestzeit {time} · {count} Siege',
   'difficulty.novice': 'Anfänger',
   'difficulty.novice.description': 'Ideal für den Einstieg',
   'difficulty.easy': 'Leicht',
@@ -55,6 +57,7 @@ export const de: Messages = {
 
   'game.board': 'Sudoku-Spielfeld',
   'game.pause': 'Pause',
+  'game.tools': 'Werkzeuge',
   'game.time': 'Zeit',
   'game.target': 'zu schlagen {time}',
   'game.mistakes': 'Fehler',
@@ -422,6 +425,9 @@ export const de: Messages = {
   'settings.showTimer': 'Stoppuhr anzeigen',
   'settings.showTimer.description':
     'Ausschalten, um ohne Blick auf die Uhr zu spielen. Die Zeit wird trotzdem in der Statistik gespeichert.',
+  'settings.keepAwake': 'Bildschirm anlassen',
+  'settings.keepAwake.description':
+    'Während du spielst, schaltet sich der Bildschirm nicht von selbst aus.',
   'settings.confirmErase': 'Vor dem Löschen fragen',
   'settings.confirmHint': 'Vor einem Tipp fragen',
   'confirm.erase.title': 'Dieses Feld löschen?',

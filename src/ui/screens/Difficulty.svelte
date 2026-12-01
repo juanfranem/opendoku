@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { ChevronRight, CircleAlert, ClipboardPaste } from '@lucide/svelte';
   import { VARIANTS } from '../../domain/board';
   import {
@@ -10,14 +11,18 @@
     type CustomPuzzleError,
   } from '../../domain/custom';
   import { difficultiesFor, type Difficulty } from '../../domain/difficulty';
-  import { t } from '../../i18n/index.svelte';
+  import type { GameRecord } from '../../domain/records';
+  import { computeStats } from '../../domain/statistics';
+  import { t, tCount } from '../../i18n/index.svelte';
   import { goBack } from '../../router.svelte';
+  import { allRecords } from '../../storage/repositories';
   import { session, startCustomGame, startNewGame } from '../../stores/game.svelte';
   import { settings, updateSettings } from '../../stores/settings.svelte';
   import Button from '../components/Button.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ScreenHeader from '../components/ScreenHeader.svelte';
+  import { formatDuration } from '../format';
 
   let pending: Difficulty | null = $state(null);
   let entering = $state(false);
@@ -45,6 +50,19 @@
     entering = false;
     // A pasted "Beat my time" link keeps its time to beat.
     void startCustomGame(result.puzzle, readTargetTime(text));
+  }
+
+  let records: GameRecord[] = $state.raw([]);
+  onMount(async () => {
+    records = await allRecords();
+  });
+
+  /** "Best 4:12 · 7 wins" for a level already won; 6 × 6 games are not recorded (D-020). */
+  function personalRecord(difficulty: Difficulty): string | null {
+    if (settings.variant === 'six') return null;
+    const { won, bestMs } = computeStats(records, difficulty);
+    if (bestMs === null) return null;
+    return tCount('difficulty.record', won, { time: formatDuration(bestMs) });
   }
 
   /** Levels of the chosen variant (fewer on the 6 × 6 board), easiest first. */
@@ -76,6 +94,7 @@
 
   <ul class="levels" aria-busy={session.loading}>
     {#each levels as difficulty, index (difficulty)}
+      {@const record = personalRecord(difficulty)}
       <li>
         <button
           type="button"
@@ -91,6 +110,7 @@
           <span class="text">
             <span class="name">{t(`difficulty.${difficulty}`)}</span>
             <span class="description">{t(`difficulty.${difficulty}.description`)}</span>
+            {#if record}<span class="record">{record}</span>{/if}
           </span>
           <ChevronRight size={20} aria-hidden="true" />
         </button>
@@ -288,6 +308,13 @@
 
   .description {
     color: var(--color-text-secondary);
+  }
+
+  .record {
+    color: var(--color-primary);
+    font-size: var(--text-secondary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .status {

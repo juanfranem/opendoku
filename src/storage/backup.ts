@@ -120,6 +120,7 @@ function readSettings(v: unknown): Settings {
     hintStyle: oneOf(s.hintStyle, HINT_STYLES),
     cellColors: bool(s.cellColors),
     showTimer: bool(s.showTimer),
+    keepAwake: bool(s.keepAwake),
     variant: oneOf(s.variant, VARIANTS),
     sound: bool(s.sound),
     soundInput: bool(s.soundInput),

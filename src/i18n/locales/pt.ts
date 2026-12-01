@@ -30,6 +30,8 @@ export const pt: Messages = {
 
   'difficulty.title': 'Escolha a dificuldade',
   'difficulty.preparing': 'Sudoku a caminho…',
+  'difficulty.record.one': 'Melhor {time} · {count} vitória',
+  'difficulty.record.other': 'Melhor {time} · {count} vitórias',
   'difficulty.novice': 'Iniciante',
   'difficulty.novice.description': 'Ideal para começar',
   'difficulty.easy': 'Fácil',
@@ -55,6 +57,7 @@ export const pt: Messages = {
 
   'game.board': 'Tabuleiro de sudoku',
   'game.pause': 'Pausa',
+  'game.tools': 'Ferramentas',
   'game.time': 'Tempo',
   'game.target': 'a bater {time}',
   'game.mistakes': 'Erros',
@@ -416,6 +419,8 @@ export const pt: Messages = {
   'settings.showTimer': 'Mostrar o cronómetro',
   'settings.showTimer.description':
     'Desative-o para jogar sem olhar para o relógio. O tempo continua a ser guardado nas suas estatísticas.',
+  'settings.keepAwake': 'Manter o ecrã ligado',
+  'settings.keepAwake.description': 'Enquanto joga, o ecrã não se desliga sozinho.',
   'settings.confirmErase': 'Confirmar antes de apagar',
   'settings.confirmHint': 'Confirmar antes de usar uma dica',
   'confirm.erase.title': 'Apagar esta casa?',

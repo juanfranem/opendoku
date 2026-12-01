@@ -182,7 +182,7 @@ test('checks notes from the pause menu until the next move', async ({ page }) =>
 
   await cell(page, index).click();
   await page.keyboard.press(`Shift+${repeated}`);
-  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
   await page.getByRole('button', { name: 'Check notes' }).click();
 
   await expect(page.getByText(/1 note repeats a number/)).toBeVisible();
@@ -191,7 +191,7 @@ test('checks notes from the pause menu until the next move', async ({ page }) =>
     new RegExp(`impossible notes ${repeated}, right number missing`),
   );
 
-  // The next move clears the marks (tap the cell first: the pause menu may still be closing).
+  // The next move clears the marks (tap the cell first: the Tools menu may still be closing).
   await cell(page, index).click();
   await page.keyboard.press(`Shift+${game.puzzle.solution[index]}`);
   await expect(cell(page, index)).not.toHaveAccessibleName(/impossible|missing/);
@@ -305,7 +305,7 @@ test('marks cells with colours that survive a reload', async ({ page }) => {
   await page.getByRole('button', { name: /^Continue/ }).click();
   await expect(cell(page, index)).toHaveAccessibleName(/colour B$/);
 
-  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
   await page.getByRole('button', { name: 'Clear colours' }).click();
   await expect(cell(page, index)).not.toHaveAccessibleName(/colour/);
 });
@@ -376,8 +376,14 @@ test('shows keyboard shortcuts with ? and from the pause menu', async ({ page })
   await help.getByRole('button', { name: 'Resume' }).click();
   await expect(help).toBeHidden();
 
+  // The pause menu offers them only where there can be a keyboard (not on touch-only devices).
   await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+  const entry = page.getByRole('button', { name: 'Keyboard shortcuts' });
+  if (!(await page.evaluate(() => matchMedia('(any-pointer: fine)').matches))) {
+    await expect(entry).toHaveCount(0);
+    return;
+  }
+  await entry.click();
   await help.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
 });

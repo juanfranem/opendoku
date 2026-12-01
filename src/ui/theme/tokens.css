@@ -20,6 +20,8 @@
   --color-border-strong: light-dark(#211b35, #b5b0c5);
   --color-success: light-dark(#62b982, #69c88d);
   --color-error: light-dark(#ef6d78, #f47d88);
+  /* Error colour for text on surfaces (danger buttons): >= 4.5:1 on surface-secondary. */
+  --color-error-text: light-dark(#c2303f, #f47d88);
   --color-warning: light-dark(#e6b75c, #eac16d);
   --color-hint: light-dark(#5b8def, #7fa6f5);
 
@@ -165,6 +167,7 @@
   --color-border-strong: light-dark(#000000, #ffffff);
   --color-text-primary: light-dark(#0f0b1c, #ffffff);
   --color-error: light-dark(#b3202f, #ff9ba5);
+  --color-error-text: var(--color-error);
   --color-hint: light-dark(#1f52b8, #a9c4fa);
   --color-success: light-dark(#1d6b40, #8fe0ae);
   --color-value-user: var(--color-primary-dark);

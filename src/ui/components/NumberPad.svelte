@@ -48,13 +48,18 @@
 </div>
 
 <style>
+  /* Rows of `--pad-columns` keys (default: all in one row); a shorter last row is centred. */
   .pad {
-    display: grid;
-    grid-template-columns: repeat(var(--pad-columns, var(--pad-keys)), 1fr);
+    --columns: var(--pad-columns, var(--pad-keys));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-2);
   }
 
   .key {
+    /* The tiny margin keeps rounding from pushing the last key of a full row onto the next. */
+    flex: 0 0 calc((100% - (var(--columns) - 1) * var(--space-2)) / var(--columns) - 0.01px);
     position: relative;
     display: grid;
     place-items: center;

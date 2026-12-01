@@ -128,7 +128,7 @@ test('checks numbers at the end, confirms hints and opens settings from the paus
   await expect(page.getByText(/^Mistakes/)).toHaveCount(0);
 
   // Checking the board reveals it.
-  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
   await page.getByRole('button', { name: 'Check board' }).click();
   await expect(page.getByText('1 number is wrong.')).toBeVisible();
   await expect(page.locator('.cell.wrong')).toHaveCount(1);
@@ -146,7 +146,9 @@ test('checks numbers at the end, confirms hints and opens settings from the paus
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
 
-  // Fill in all notes.
+  // Fill in all notes, from the Tools menu.
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await page.getByRole('button', { name: 'Tools' }).click();
   await page.getByRole('button', { name: 'Fill in all notes' }).click();
   await expect(page.locator('.notes').first()).toBeVisible();
 });

@@ -21,6 +21,7 @@
   import { install, needsManualIosInstall, pwa } from '../../stores/pwa.svelte';
   import { restoreDefaultSettings, settings, updateSettings } from '../../stores/settings.svelte';
   import { showToast } from '../../stores/toast.svelte';
+  import { wakeLockSupported } from '../../stores/wake-lock';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import ChoiceGroup from '../components/ChoiceGroup.svelte';
@@ -204,6 +205,14 @@
         checked={settings.showTimer}
         onchange={(showTimer) => void updateSettings({ showTimer })}
       />
+      {#if wakeLockSupported}
+        <Switch
+          label={t('settings.keepAwake')}
+          description={t('settings.keepAwake.description')}
+          checked={settings.keepAwake}
+          onchange={(keepAwake) => void updateSettings({ keepAwake })}
+        />
+      {/if}
       <Switch
         label={t('settings.highlightPeers')}
         description={t('settings.highlightPeers.description')}

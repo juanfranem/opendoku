@@ -81,11 +81,15 @@ Behaviour of **Play**:
 
 Daily challenge [P2]: opens today's challenge and shows whether it has been completed.
 
+**App shortcuts** [P6]: the installed app offers two shortcuts on its icon (long press or right click, where the system supports it): **Play** and **Daily challenge**. Play opens the unfinished game if there is one, otherwise Home; Daily challenge opens its screen. They use the address hash (`#open=play`, `#open=daily`), which is removed once read. Their names are in English, because the web app manifest has a single language.
+
 ---
 
 ## 4. Difficulty selection [MVP]
 
 One card per level, each with icon, name, short description and selected state. Selecting a card starts a new game immediately.
+
+Personal record [P6]: once a level has been won, its card adds the best time and the number of wins ("Best 4:12 · 7 wins"), from the same records as Statistics (classic and diagonal together). 6 × 6 cards show none, as those games are not recorded (D-020).
 
 | Level              | Description               | Techniques required (upper bound)             |
 | ------------------ | ------------------------- | --------------------------------------------- |
@@ -130,8 +134,10 @@ The first game of a new player shows four short tips, one at a time, in a card b
 
 ### 5.1 Header
 
-Back · difficulty name · pause · appearance (theme toggle) · settings.
-On narrow screens keep back, difficulty and pause visible; move the rest into the pause menu.
+Back · difficulty name · tools · pause · appearance (theme toggle) · settings.
+On narrow screens keep back, difficulty, tools and pause visible; move the rest into the pause menu.
+
+**Tools** [P6]: a menu with the game tools, so using them does not need a pause: **Fill in all notes**, **Check notes**, **Check board** (on-completion validation only) and **Clear colours** (only with colour marks). It does not pause the game or hide the board; each tool closes the menu and acts at once.
 
 ### 5.2 Game info
 
@@ -164,6 +170,8 @@ Digits 1–9. Each key shows its state:
 | Disabled  | No editable cell selected                                   |
 
 Optionally show how many of each digit remain [P3].
+
+On narrow phones (below 31 rem wide, where nine keys in a row would be under 44 px wide) the keys go in two centred rows, 1–5 and 6–9 [P6]. The board budget leaves room for the second row.
 
 ---
 
@@ -218,8 +226,8 @@ The **Input order** setting (§11.3) offers _Cell first_ (default, described abo
   - Erase clears all of them as one move (asking first when "confirm before erasing" is on and any has content).
   - Hint and Colour act on the last cell reached. Tapping a cell, a plain arrow key, a hint, a new game or a restart go back to a single cell.
   - Selected cells look and are announced as selected; the row, column and box highlight is off while several are selected. Screen readers hear how many cells are selected.
-- Auto-fill notes [P2, done]: _Fill in all notes_ in the pause menu sets every empty cell's notes to the digits not yet used in its row, column and box. One undoable move.
-- Check notes [P5, done]: _Check notes_ in the pause menu marks, until the next move, two kinds of problems in the notes of empty cells:
+- Auto-fill notes [P2, done]: _Fill in all notes_ in the Tools menu (§5.1) sets every empty cell's notes to the digits not yet used in its row, column and box. One undoable move.
+- Check notes [P5, done]: _Check notes_ in the Tools menu marks, until the next move, two kinds of problems in the notes of empty cells:
   - **Impossible notes**: the digit is already on the board in the cell's row, column or box. Any placed digit counts, right or wrong, so the check never gives away a mistake hidden by "Check numbers: At the end". Shown struck through.
   - **Missing number**: the cell has notes, but not its correct digit. The cell gets the error colour and the underline used for mistakes.
   - A notice sums up what was found ("Your notes look fine.", or how many notes conflict and how many cells are missing their number). It does not use a hint and is not recorded.
@@ -270,7 +278,7 @@ Two colour marks (A and B) help follow chains of reasoning, as in the simple col
 - Colour cycles the selected cell: no mark → A → B → no mark. Any cell can be marked, givens included.
 - A mark is a tint plus a corner shape (circle for A, square for B), so colour is never the only signal; screen readers hear "colour A" / "colour B" in the cell description.
 - Marks are saved with the game (also in backups) but are not moves: they are not in the undo history, do not count as input for sounds, and do not end a step-by-step hint.
-- _Clear colours_ in the pause menu (shown when there is any mark) removes them all.
+- _Clear colours_ in the Tools menu (shown when there is any mark) removes them all.
 
 ---
 
@@ -289,7 +297,7 @@ On completion (see decision D-013):
 
 - Wrong digits are neither shown nor counted, so the mistake counter is hidden and the mistake limit never applies; such games record 0 mistakes.
 - The number pad marks a digit complete when nine are placed, right or wrong, so it does not give mistakes away.
-- _Check board_ (pause menu) and filling the last empty cell both show how many numbers are wrong and mark them until the next move.
+- _Check board_ (Tools menu) and filling the last empty cell both show how many numbers are wrong and mark them until the next move.
 - The game is won when every cell is correct.
 
 ### 7.2 Mistake limit
@@ -317,7 +325,9 @@ When every cell is correct:
 
 ## 8. Pause [MVP]
 
-Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Fill in all notes** [P2], **Print puzzle** [P5], **Keyboard shortcuts** [P5], **Check notes** [P5], **Clear colours** [P5, only with colour marks], **Check board** [P2, on-completion validation only], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+Overlay with dimmed background; the board digits are hidden so pausing cannot be used to think for free. Actions: **Resume**, **Share puzzle** [P4], **Print puzzle** [P5], **Keyboard shortcuts** [P5, hidden on touch-only devices], **Settings** [P2] (back returns to the paused game), **Restart** (with confirmation), **Quit game** (with confirmation). Restart and Quit use the danger button style. Timer stops while paused. Quitting deletes the game and is not recorded in statistics.
+
+The game tools (fill in notes, check notes, check board, clear colours) moved from this menu to the Tools menu in the header (§5.1) [P6].
 
 ---
 
@@ -399,6 +409,7 @@ Done:
 - **Hints**: Show the number (default) · Step by step (§6.6) [P5, done]. Applies immediately, also to the game in progress.
 - **Cell colours** (off by default): shows the Colour action (§6.7) [P5, done]. Applies immediately; turning it off hides the action but keeps the marks.
 - **Show the timer** (on by default): off hides the time while playing (§7.4) [P5, done]. Applies immediately, also to the game in progress.
+- **Keep the screen on** (on by default) [P6]: while a game is being played (not paused, page visible) the screen does not dim or lock on its own (Screen Wake Lock API). Hidden where the browser does not support it. Applies immediately.
 
 Rules (validation, mistake limit, hint limit, auto-remove notes) are fixed when a game starts; changing them affects new games only.
 

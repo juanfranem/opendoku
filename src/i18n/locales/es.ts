@@ -31,6 +31,8 @@ export const es: Messages = {
 
   'difficulty.title': 'Selecciona la dificultad',
   'difficulty.preparing': 'Preparando tu sudoku…',
+  'difficulty.record.one': 'Mejor {time} · {count} victoria',
+  'difficulty.record.other': 'Mejor {time} · {count} victorias',
   'difficulty.novice': 'Novato',
   'difficulty.novice.description': 'Ideal para empezar',
   'difficulty.easy': 'Fácil',
@@ -56,6 +58,7 @@ export const es: Messages = {
 
   'game.board': 'Tablero de sudoku',
   'game.pause': 'Pausa',
+  'game.tools': 'Herramientas',
   'game.time': 'Tiempo',
   'game.target': 'a batir {time}',
   'game.mistakes': 'Errores',
@@ -261,6 +264,8 @@ export const es: Messages = {
   'settings.showTimer': 'Mostrar el cronómetro',
   'settings.showTimer.description':
     'Desactívalo para jugar sin mirar el reloj. El tiempo se sigue guardando en tus estadísticas.',
+  'settings.keepAwake': 'Mantener la pantalla encendida',
+  'settings.keepAwake.description': 'Mientras juegas, la pantalla no se apaga sola.',
   'settings.confirmErase': 'Confirmar antes de borrar',
   'settings.confirmHint': 'Confirmar antes de usar una pista',
   'settings.soundVibration': 'Sonido y vibración',

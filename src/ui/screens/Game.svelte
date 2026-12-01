@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Heart, Pause, Timer } from '@lucide/svelte';
+  import { Heart, Pause, Timer, Wrench } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
   import { geometryOf, isDigit } from '../../domain/board';
   import {
@@ -44,6 +44,7 @@
   import { settings } from '../../stores/settings.svelte';
   import { TOUR_STEPS, endTour, nextTip, startTourIfNew, tour } from '../../stores/tour.svelte';
   import { showToast } from '../../stores/toast.svelte';
+  import { keepScreenOn } from '../../stores/wake-lock';
   import ActionBar from '../components/ActionBar.svelte';
   import Board from '../components/Board.svelte';
   import PrintSheet from '../components/PrintSheet.svelte';
@@ -124,11 +125,16 @@
     confirming = null;
   }
 
-  /** Runs a pause-menu action on the board, then returns to the game. */
-  function fromPause(action: () => void): void {
-    resume();
-    action();
+  let toolsOpen = $state(false);
+
+  /** Closes the Tools menu and runs the tool on the board. */
+  function useTool(tool: () => void): void {
+    toolsOpen = false;
+    tool();
   }
+
+  // Touch-only devices have no keyboard to use the shortcuts with (`?` still opens them).
+  const hasKeyboardPointer = window.matchMedia('(any-pointer: fine)').matches;
 
   const title = $derived(
     game === null
@@ -223,7 +229,13 @@
     window.addEventListener('pagehide', flushSave);
   });
 
+  // The screen stays on only while the game is actually being played.
+  $effect(() => {
+    keepScreenOn(settings.keepAwake && !session.paused && session.game?.status === 'playing');
+  });
+
   onDestroy(() => {
+    keepScreenOn(false);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('pagehide', flushSave);
     suspend();
@@ -235,10 +247,17 @@
 {#if game && progress}
   <PrintSheet puzzle={game.puzzle} {title} />
 
-  <main class="game" class:touring={tour.step !== null}>
+  <main
+    class="game"
+    class:touring={tour.step !== null}
+    class:nine={geometryOf(game.puzzle).digits.length === 9}
+  >
     <div class="header">
       <ScreenHeader {title} onback={() => navigate('home', { replace: true })}>
         {#snippet actions()}
+          <IconButton label={t('game.tools')} onclick={() => (toolsOpen = true)}>
+            <Wrench />
+          </IconButton>
           <IconButton label={t('game.pause')} onclick={openPause}><Pause /></IconButton>
         {/snippet}
       </ScreenHeader>
@@ -349,44 +368,30 @@
   >
     {#if pauseView === 'menu'}
       <Button variant="primary" onclick={resume}>{t('pause.resume')}</Button>
-      <Button variant="secondary" onclick={() => fromPause(fillNotes)}>
-        {t('pause.fillNotes')}
-      </Button>
-      <Button variant="secondary" onclick={() => fromPause(reviewNotes)}>
-        {t('pause.checkNotes')}
-      </Button>
-      {#if hasColors(game)}
-        <Button variant="secondary" onclick={() => fromPause(clearAllColors)}>
-          {t('pause.clearColors')}
-        </Button>
-      {/if}
-      {#if onCompletion}
-        <Button variant="secondary" onclick={() => fromPause(checkBoard)}>
-          {t('pause.check')}
-        </Button>
-      {/if}
       <Button variant="secondary" onclick={() => void sharePuzzle()}>
         {t('pause.share')}
       </Button>
       {#if canPrint}
         <Button variant="secondary" onclick={() => window.print()}>{t('pause.print')}</Button>
       {/if}
-      <Button
-        variant="secondary"
-        onclick={() => {
-          shortcutsFromKey = false;
-          pauseView = 'shortcuts';
-        }}
-      >
-        {t('pause.shortcuts')}
-      </Button>
+      {#if hasKeyboardPointer}
+        <Button
+          variant="secondary"
+          onclick={() => {
+            shortcutsFromKey = false;
+            pauseView = 'shortcuts';
+          }}
+        >
+          {t('pause.shortcuts')}
+        </Button>
+      {/if}
       <Button variant="secondary" onclick={() => navigate('settings')}>
         {t('pause.settings')}
       </Button>
-      <Button variant="secondary" onclick={() => (pauseView = 'restart')}>
+      <Button variant="danger" onclick={() => (pauseView = 'restart')}>
         {t('pause.restart')}
       </Button>
-      <Button variant="secondary" onclick={() => (pauseView = 'quit')}>{t('pause.quit')}</Button>
+      <Button variant="danger" onclick={() => (pauseView = 'quit')}>{t('pause.quit')}</Button>
     {:else if pauseView === 'shortcuts'}
       <dl class="shortcuts">
         {#each shortcuts as shortcut (shortcut.action)}
@@ -410,6 +415,23 @@
       <Button variant="primary" onclick={() => void quit()}>{t('confirm.quit.action')}</Button>
       <Button variant="secondary" onclick={() => (pauseView = 'menu')}>{t('common.cancel')}</Button>
     {/if}
+  </Dialog>
+
+  <!-- Game tools: unlike the pause menu, the board stays visible and the time keeps running. -->
+  <Dialog open={toolsOpen} title={t('game.tools')} oncancel={() => (toolsOpen = false)}>
+    <Button variant="secondary" onclick={() => useTool(fillNotes)}>{t('pause.fillNotes')}</Button>
+    <Button variant="secondary" onclick={() => useTool(reviewNotes)}>
+      {t('pause.checkNotes')}
+    </Button>
+    {#if onCompletion}
+      <Button variant="secondary" onclick={() => useTool(checkBoard)}>{t('pause.check')}</Button>
+    {/if}
+    {#if hasColors(game)}
+      <Button variant="secondary" onclick={() => useTool(clearAllColors)}>
+        {t('pause.clearColors')}
+      </Button>
+    {/if}
+    <Button variant="text" onclick={() => (toolsOpen = false)}>{t('common.cancel')}</Button>
   </Dialog>
 
   <Dialog
@@ -592,6 +614,20 @@
     flex-direction: column;
     gap: var(--space-3);
     align-self: start;
+  }
+
+  /*
+   * Narrow phones: nine keys in one row would be under 44 px wide, so they go in two
+   * rows (5 + 4), and the board leaves room for the second row (one key and a gap).
+   */
+  @media (max-width: 31rem) {
+    .game.nine .controls {
+      --pad-columns: 5;
+    }
+
+    .game.nine .board {
+      width: min(100% * var(--board-fill), 34rem * var(--board-scale), 100dvh - 22.5rem);
+    }
   }
 
   /* Landscape and wide screens: board on the left, controls on the right. */

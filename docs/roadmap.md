@@ -105,21 +105,21 @@ Robustness and scale
 
 Not planned: push notifications for the daily challenge and online leaderboards (both need a server, D-001), and cross-device sync (D-017).
 
-## Phase 6 — Fixes and quick usability wins (not yet specified)
+## Phase 6 — Fixes and quick usability wins
 
 Phases 6–8 come from a hands-on review on phone and desktop sizes. Same constraints as Phase 5: static files, data on the device, offline, no third-party requests. Each item needs a spec entry in [product-spec.md](product-spec.md) before it is implemented.
 
 Fixes
 
-- ☐ Number pad keys on narrow phones: at 375 px wide each key is 31 px, below the 44 px minimum (§10.3), while about 200 px stay empty under the pad. Use that space (two rows or the 3 × 3 grid, or a larger board).
-- ☐ Dates in Spanish are title-cased ("1 De Diciembre", "Diciembre De 2026"); only the first letter should be upper case.
+- ☑ Number pad keys on narrow phones: at 375 px wide each key is 31 px, below the 44 px minimum (§10.3), while about 200 px stay empty under the pad. Use that space (two rows or the 3 × 3 grid, or a larger board).
+- ☑ Dates in Spanish are title-cased ("1 De Diciembre", "Diciembre De 2026"); only the first letter should be upper case.
 
 Usability
 
-- ☐ Keep the screen awake while a game is being played (Screen Wake Lock API, with a setting to turn it off).
-- ☐ PWA app shortcuts on the installed icon: Continue and Daily challenge.
-- ☐ Lighter pause menu: move game tools (fill in notes, check notes, clear colours) to a "more" menu in the actions row, hide Keyboard shortcuts on touch-only devices, and style Restart and Quit as destructive.
-- ☐ Difficulty cards show the player's best time and number of wins for that level.
+- ☑ Keep the screen awake while a game is being played (Screen Wake Lock API, with a setting to turn it off).
+- ☑ PWA app shortcuts on the installed icon: Play (continues an unfinished game) and Daily challenge.
+- ☑ Lighter pause menu: move game tools (fill in notes, check notes, check board, clear colours) to a Tools menu in the game header, hide Keyboard shortcuts on touch-only devices, and style Restart and Quit as destructive.
+- ☑ Difficulty cards show the player's best time and number of wins for that level.
 
 ## Phase 7 — Gameplay (not yet specified)
 
