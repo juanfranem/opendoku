@@ -17,6 +17,8 @@ export const MISTAKE_LIMITS = [null, 5, 3, 1] as const;
 export const HINT_LIMITS = [null, 5, 3, 1, 0] as const;
 /** Cell first: select a cell, then a digit. Number first: pick a digit, then tap cells. */
 export const INPUT_MODES = ['cell', 'digit'] as const;
+/** grid: notes in a 3 × 3 grid; cornerCentre: corner and centre notes (D-026). */
+export const NOTE_STYLES = ['grid', 'cornerCentre'] as const;
 /** direct: a hint places the digit at once. steps: where to look, then the cell, then the digit. */
 export const HINT_STYLES = ['direct', 'steps'] as const;
 
@@ -27,6 +29,7 @@ export type BoardSize = (typeof BOARD_SIZES)[number];
 export type NumberSize = (typeof NUMBER_SIZES)[number];
 export type BoardStyle = (typeof BOARD_STYLES)[number];
 export type InputMode = (typeof INPUT_MODES)[number];
+export type NoteStyle = (typeof NOTE_STYLES)[number];
 export type HintStyle = (typeof HINT_STYLES)[number];
 
 export interface Settings {
@@ -46,6 +49,7 @@ export interface Settings {
   confirmErase: boolean;
   confirmHint: boolean;
   inputMode: InputMode;
+  noteStyle: NoteStyle;
   hintStyle: HintStyle;
   /** Shows the Colour action (colour marks for following chains). */
   cellColors: boolean;
@@ -84,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
   confirmErase: false,
   confirmHint: false,
   inputMode: 'cell',
+  noteStyle: 'grid',
   hintStyle: 'direct',
   cellColors: false,
   showTimer: true,

@@ -2,6 +2,7 @@
   import { RotateCcw } from '@lucide/svelte';
   import { replayFrames, type GameState } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
+  import { settings } from '../../stores/settings.svelte';
   import Board from './Board.svelte';
   import Button from './Button.svelte';
   import Dialog from './Dialog.svelte';
@@ -41,6 +42,7 @@
   <div class="board">
     <Board
       game={frames[shown]!}
+      noteStyle={settings.noteStyle}
       label={t('replay.board')}
       selected={null}
       highlightPeers={false}

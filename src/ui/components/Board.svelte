@@ -2,6 +2,7 @@
   import { boxEndsBelow, boxEndsRight, digitsOf, geometryOf, hasDigit } from '../../domain/board';
   import { isMistake, type GameState, type NotesCheck } from '../../domain/game';
   import { t } from '../../i18n/index.svelte';
+  import type { NoteStyle } from '../../storage/db';
 
   interface Props {
     game: GameState;
@@ -21,6 +22,8 @@
     notesCheck?: NotesCheck | null;
     /** Accessible name of the grid (default: the game board). */
     label?: string;
+    /** Notes in a 3 × 3 grid, or as corner and centre notes (D-026). */
+    noteStyle?: NoteStyle;
     onselect: (cell: number) => void;
     /** Pressing and dragging across cells selects them all; omitted, the board selects one cell. */
     onselectgroup?: (cells: number[]) => void;
@@ -38,6 +41,7 @@
     area = null,
     notesCheck = null,
     label: boardLabel = t('game.board'),
+    noteStyle = 'grid',
     onselect,
     onselectgroup,
   }: Props = $props();
@@ -74,8 +78,13 @@
     if (value === 0) {
       parts.push(t('game.cell.empty'));
       const notes = digitsOf(game.notes[cell]!);
-      if (notes.length) parts.push(t('game.cell.notes', { notes: notes.join(' ') }));
-      const impossible = digitsOf(notesCheck?.impossible[cell] ?? 0);
+      const corners = cornerCentre ? digitsOf(game.corners[cell]!) : [];
+      if (corners.length) parts.push(t('game.cell.cornerNotes', { notes: corners.join(' ') }));
+      if (notes.length)
+        parts.push(
+          t(cornerCentre ? 'game.cell.centreNotes' : 'game.cell.notes', { notes: notes.join(' ') }),
+        );
+      const impossible = digitsOf(impossibleIn(cell));
       if (impossible.length)
         parts.push(t('game.cell.impossibleNotes', { notes: impossible.join(' ') }));
       if (notesCheck?.missing.includes(cell)) parts.push(t('game.cell.missingNote'));
@@ -94,6 +103,22 @@
   }
 
   const focusable = (cell: number) => cell === (selected ?? 0);
+
+  const cornerCentre = $derived(noteStyle === 'cornerCentre');
+  /** Where corner notes go, in order: the four corners, then the edges, then the middle. */
+  const CORNER_ORDER = [0, 2, 6, 8, 1, 7, 3, 5, 4];
+
+  /** The nine places of a cell's corner notes, each holding a digit or nothing. */
+  function cornerSlots(mask: number): (number | null)[] {
+    const slots = new Array<number | null>(9).fill(null);
+    digitsOf(mask).forEach((d, i) => (slots[CORNER_ORDER[i]!] = d));
+    return slots;
+  }
+
+  /** Notes repeating a placed digit, found by "Check notes" (corner notes only when shown). */
+  const impossibleIn = (cell: number): number =>
+    (notesCheck?.impossible[cell] ?? 0) |
+    (cornerCentre ? (notesCheck?.impossibleCorners[cell] ?? 0) : 0);
 
   // Press and drag: the cells crossed so far (pointer events, so mouse, touch and pen alike).
   let drag: number[] | null = null;
@@ -181,6 +206,36 @@
             <!-- Board hidden while paused -->
           {:else if value !== 0}
             {#key value}<span class="value" aria-hidden="true">{value}</span>{/key}
+          {:else if cornerCentre}
+            {#if game.corners[cell]}
+              <span class="corner-notes" aria-hidden="true">
+                {#each cornerSlots(game.corners[cell]!) as d, i (i)}
+                  <span
+                    class:match={d !== null && d === selectedValue}
+                    class:impossible={d !== null &&
+                      hasDigit(notesCheck?.impossibleCorners[cell] ?? 0, d)}
+                  >
+                    {d ?? ''}
+                  </span>
+                {/each}
+              </span>
+            {/if}
+            {#if game.notes[cell]}
+              <span
+                class="centre-notes"
+                class:many={digitsOf(game.notes[cell]!).length > 4}
+                aria-hidden="true"
+              >
+                {#each digitsOf(game.notes[cell]!) as d (d)}
+                  <span
+                    class:match={d === selectedValue}
+                    class:impossible={hasDigit(notesCheck?.impossible[cell] ?? 0, d)}
+                  >
+                    {d}
+                  </span>
+                {/each}
+              </span>
+            {/if}
           {:else if game.notes[cell]}
             <span class="notes" aria-hidden="true">
               {#each geometry.digits as d (d)}
@@ -452,7 +507,44 @@
     border-radius: 3px;
   }
 
-  .notes .match:not(:empty) {
+  /* Corner and centre notes (D-026): corner notes around the edges, centre notes in a row. */
+  .corner-notes {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 4%;
+    color: var(--color-note);
+    font-size: calc(100cqi / var(--size) * 0.24 * var(--number-scale));
+    font-weight: 500;
+  }
+
+  .corner-notes span,
+  .centre-notes span {
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+  }
+
+  .centre-notes {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 76%;
+    color: var(--color-note);
+    font-size: calc(100cqi / var(--size) * 0.24 * var(--number-scale));
+    font-weight: 500;
+  }
+
+  .centre-notes.many {
+    font-size: calc(100cqi / var(--size) * 0.19 * var(--number-scale));
+  }
+
+  .notes .match:not(:empty),
+  .corner-notes .match,
+  .centre-notes .match {
     background: var(--color-primary);
     color: var(--color-on-primary);
   }
@@ -461,7 +553,9 @@
    * Struck through (a drawn line: text-decoration does not reach the grid item's
    * text reliably), not colour alone. Wins over the identical-number highlight.
    */
-  .notes .impossible:not(:empty) {
+  .notes .impossible:not(:empty),
+  .corner-notes .impossible,
+  .centre-notes .impossible {
     background: linear-gradient(transparent 44%, currentColor 44% 56%, transparent 56%);
     color: var(--color-error);
   }

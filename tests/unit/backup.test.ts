@@ -104,6 +104,25 @@ describe('backup', () => {
     expect(parseBackup(badDrill).ok).toBe(false);
   });
 
+  it('keeps corner notes and the note style, defaulting them for older data', () => {
+    const data = sampleData();
+    const game = data.savedGames[0]!;
+    const corners = game.corners.map((_, i) => (i === 2 ? 0b110 : 0));
+    data.savedGames = [{ ...game, corners }];
+    data.settings = { ...data.settings, noteStyle: 'cornerCentre' };
+    expect(parseBackup(serialise(data))).toEqual({ ok: true, data });
+
+    const older = parseBackup(
+      tamper((f) => {
+        delete f.data.savedGames[0].corners;
+        delete f.data.settings.noteStyle;
+      }),
+    );
+    expect(older.ok && older.data.savedGames[0]?.corners.every((c) => c === 0)).toBe(true);
+    expect(older.ok && older.data.settings.noteStyle).toBe('grid');
+    expect(parseBackup(tamper((f) => (f.data.savedGames[0].corners[0] = 99_999))).ok).toBe(false);
+  });
+
   it('keeps weekly challenges', () => {
     const data = sampleData();
     data.savedGames = [{ ...data.savedGames[0]!, source: { kind: 'weekly', week: '2026-11-30' } }];

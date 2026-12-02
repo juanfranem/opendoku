@@ -33,6 +33,7 @@ import {
   type GameSource,
   type GameState,
   type HintPlan,
+  type NoteKind,
   type NotesCheck,
 } from '../domain/game';
 import { newlyUnlocked, type AchievementId } from '../domain/achievements';
@@ -77,6 +78,8 @@ interface Session {
   /** Cells selected together by dragging or Shift+arrows (two or more, `selected` among them); empty otherwise. */
   group: readonly number[];
   notesMode: boolean;
+  /** With the "corner and centre" note style, notes mode writes corner notes (D-026). */
+  cornerNotes: boolean;
   /** Digit picked on the pad in "number first" input mode. */
   pickedDigit: Digit | null;
   paused: boolean;
@@ -100,6 +103,7 @@ export const session = $state<Session>({
   selected: null,
   group: [],
   notesMode: false,
+  cornerNotes: false,
   pickedDigit: null,
   paused: false,
   loading: false,
@@ -168,6 +172,7 @@ function resetBoardUi(): void {
   session.selected = null;
   session.group = [];
   session.notesMode = false;
+  session.cornerNotes = false;
   session.pickedDigit = null;
   clearHintSteps();
   session.revealMistakes = false;
@@ -433,20 +438,43 @@ export function moveSelection(dRow: number, dCol: number): void {
   select(neighbour(session.selected ?? Math.floor(cells / 2), dRow, dCol));
 }
 
+const cornerCentre = (): boolean => settings.noteStyle === 'cornerCentre';
+
+/** Whether notes mode writes corner notes now. */
+export const writesCorners = (): boolean =>
+  cornerCentre() && session.notesMode && session.cornerNotes;
+
+/**
+ * Notes mode on or off. With corner and centre notes it goes off → centre →
+ * corner → off (D-026).
+ */
 export function toggleNotesMode(): void {
-  session.notesMode = !session.notesMode;
+  if (!cornerCentre() || !session.notesMode) {
+    session.notesMode = !session.notesMode;
+    session.cornerNotes = false;
+  } else if (!session.cornerNotes) session.cornerNotes = true;
+  else {
+    session.notesMode = false;
+    session.cornerNotes = false;
+  }
 }
 
 /**
- * Enters a digit, or toggles it as a note in notes mode (or when `asNote` is forced).
+ * Enters a digit, or toggles it as a note in notes mode (or when `asNote` is forced:
+ * a corner note with corner and centre notes, D-026).
  * With several cells selected, it always toggles the note in all of them.
  */
 export function inputDigit(digit: Digit, asNote = false): void {
   const { game, selected } = session;
   if (!canPlay() || !game || selected === null) return;
-  if (session.group.length > 0) return apply(toggleNotes(game, session.group, digit, now()));
+  const kind: NoteKind = (asNote && cornerCentre()) || writesCorners() ? 'corners' : 'notes';
+  if (session.group.length > 0) return apply(toggleNotes(game, session.group, digit, now(), kind));
   const note = asNote || session.notesMode;
-  apply(note ? toggleNote(game, selected, digit, now()) : enterDigit(game, selected, digit, now()));
+  apply(
+    note
+      ? toggleNote(game, selected, digit, now(), kind)
+      : enterDigit(game, selected, digit, now()),
+  );
 }
 
 const numberFirst = (): boolean => settings.inputMode === 'digit';
@@ -587,7 +615,12 @@ export function reviewNotes(): void {
   const game = session.game;
   if (!game) return;
   const result = checkNotes(game);
-  const conflicts = result.impossible.reduce((sum, mask) => sum + bitCount(mask), 0);
+  // Corner notes are shown, and so checked, only with corner and centre notes (D-026).
+  if (!cornerCentre()) result.impossibleCorners.fill(0);
+  const conflicts = [...result.impossible, ...result.impossibleCorners].reduce(
+    (sum, mask) => sum + bitCount(mask),
+    0,
+  );
   const missing = result.missing.length;
   session.notesCheck = conflicts > 0 || missing > 0 ? result : null;
   const parts = [

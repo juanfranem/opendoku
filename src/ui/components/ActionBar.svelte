@@ -6,7 +6,8 @@
   interface Props {
     canUndo: boolean;
     canRedo: boolean;
-    notesMode: boolean;
+    /** Notes mode: off, on (grid notes), or centre or corner notes (D-026). */
+    notesMode: 'off' | 'on' | 'centre' | 'corner';
     /** Remaining hints; null = unlimited. */
     hintsLeft: number | null;
     onundo: () => void;
@@ -45,11 +46,21 @@
     { label: t('game.undo'), icon: Undo2, onclick: onundo, disabled: !canUndo },
     { label: t('game.redo'), icon: Redo2, onclick: onredo, disabled: !canRedo },
     {
-      label: t('game.notes'),
+      label:
+        notesMode === 'corner'
+          ? t('game.notes.corner')
+          : notesMode === 'centre'
+            ? t('game.notes.centre')
+            : t('game.notes'),
       icon: Pencil,
       onclick: onnotes,
-      pressed: notesMode,
-      title: notesMode ? t('game.notesOn') : t('game.notesOff'),
+      pressed: notesMode !== 'off',
+      title:
+        notesMode === 'off'
+          ? t('game.notesOff')
+          : notesMode === 'on'
+            ? t('game.notesOn')
+            : t(notesMode === 'corner' ? 'game.notesCornerOn' : 'game.notesCentreOn'),
     },
     {
       label: t('game.hint'),

@@ -48,6 +48,8 @@ interface CellSnapshot {
   cell: number;
   value: number;
   notes: number;
+  /** Corner notes; absent in moves saved before they existed (none). */
+  corners?: number;
 }
 
 /** One undoable change: the state of every touched cell before and after. */
@@ -63,8 +65,10 @@ export interface GameState {
   rules: GameRules;
   source: GameSource;
   values: number[];
-  /** Candidate bitmask per cell (bit d = digit d). */
+  /** Candidate bitmask per cell (bit d = digit d): grid notes, or centre notes (D-026). */
   notes: number[];
+  /** Corner notes bitmask per cell, used with the "corner and centre" note style (D-026). */
+  corners: number[];
   hintCells: number[];
   /** The technique behind each hint used, when it had one ("Where I get stuck" in statistics). */
   hintTechniques: Technique[];
@@ -111,6 +115,7 @@ export function createGame({
     source,
     values: [...puzzle.givens],
     notes: new Array<number>(puzzle.givens.length).fill(0),
+    corners: new Array<number>(puzzle.givens.length).fill(0),
     hintCells: [],
     hintTechniques: [],
     colors: new Array<number>(puzzle.givens.length).fill(0),
@@ -227,6 +232,8 @@ export function clearColors(state: GameState): GameState {
 export interface NotesCheck {
   /** Per cell, the notes (bitmask) whose digit is already placed in its row, column or box. */
   impossible: number[];
+  /** The same for corner notes. */
+  impossibleCorners: number[];
   /** Empty cells with notes that leave out the correct digit. */
   missing: number[];
 }
@@ -237,56 +244,78 @@ export interface NotesCheck {
  */
 export function checkNotes(state: GameState): NotesCheck {
   const impossible = new Array<number>(state.notes.length).fill(0);
+  const impossibleCorners = new Array<number>(state.notes.length).fill(0);
   const missing: number[] = [];
   state.notes.forEach((notes, cell) => {
-    if (notes === 0 || state.values[cell] !== 0) return;
+    const corners = state.corners[cell]!;
+    if ((notes === 0 && corners === 0) || state.values[cell] !== 0) return;
     let used = 0;
     for (const peer of geometryOf(state.puzzle).peers[cell]!) used |= digitBit(state.values[peer]!);
     impossible[cell] = notes & used;
-    if ((notes & digitBit(state.puzzle.solution[cell]!)) === 0) missing.push(cell);
+    impossibleCorners[cell] = corners & used;
+    // Corner notes only say where a digit may go, so only grid or centre notes can miss it.
+    if (notes !== 0 && (notes & digitBit(state.puzzle.solution[cell]!)) === 0) missing.push(cell);
   });
-  return { impossible, missing };
+  return { impossible, impossibleCorners, missing };
 }
 
 // ---------------------------------------------------------------------------
 // Internal helpers
 
-const snapshot = (values: number[], notes: number[], cell: number): CellSnapshot => ({
+type Marks = Pick<GameState, 'values' | 'notes' | 'corners'>;
+
+const snapshot = ({ values, notes, corners }: Marks, cell: number): CellSnapshot => ({
   cell,
   value: values[cell]!,
   notes: notes[cell]!,
+  corners: corners[cell]!,
 });
 
-function applySnapshots(state: GameState, snapshots: CellSnapshot[]) {
+function applySnapshots(state: Marks, snapshots: CellSnapshot[]): Marks {
   const values = [...state.values];
   const notes = [...state.notes];
+  const corners = [...state.corners];
   for (const s of snapshots) {
     values[s.cell] = s.value;
     notes[s.cell] = s.notes;
+    corners[s.cell] = s.corners ?? 0;
   }
-  return { values, notes };
+  return { values, notes, corners };
 }
+
+/** Whether a cell holds a value or any note. */
+export const hasMarks = (state: Marks, cell: number): boolean =>
+  state.values[cell] !== 0 || state.notes[cell] !== 0 || state.corners[cell] !== 0;
 
 const isSolved = (values: number[], solution: number[]): boolean =>
   values.every((v, i) => v === solution[i]);
 
 /** Sets a digit in a cell, clears the cell's notes and optionally the digit from peer notes. */
 function writeDigit(state: GameState, cell: number, digit: number, kind: Move['kind']) {
-  const values = [...state.values];
-  const notes = [...state.notes];
+  const next: Marks = {
+    values: [...state.values],
+    notes: [...state.notes],
+    corners: [...state.corners],
+  };
+  const bit = digitBit(digit);
   const touched = new Set([cell]);
   if (digit !== 0 && state.rules.autoRemoveNotes) {
     for (const peer of geometryOf(state.puzzle).peers[cell]!)
-      if (notes[peer]! & digitBit(digit)) touched.add(peer);
+      if ((next.notes[peer]! | next.corners[peer]!) & bit) touched.add(peer);
   }
-  const before = [...touched].map((c) => snapshot(values, notes, c));
-  values[cell] = digit;
-  notes[cell] = 0;
+  const before = [...touched].map((c) => snapshot(next, c));
+  next.values[cell] = digit;
+  next.notes[cell] = 0;
+  next.corners[cell] = 0;
   if (digit !== 0 && state.rules.autoRemoveNotes) {
-    for (const c of touched) if (c !== cell) notes[c]! &= ~digitBit(digit);
+    for (const c of touched) {
+      if (c === cell) continue;
+      next.notes[c]! &= ~bit;
+      next.corners[c]! &= ~bit;
+    }
   }
-  const after = [...touched].map((c) => snapshot(values, notes, c));
-  return { values, notes, move: { kind, before, after } satisfies Move };
+  const after = [...touched].map((c) => snapshot(next, c));
+  return { ...next, move: { kind, before, after } satisfies Move };
 }
 
 /**
@@ -316,13 +345,12 @@ export function enterDigit(state: GameState, cell: number, digit: Digit, now: st
   if (!isEditable(state, cell) || !fitsBoard(state, digit)) return state;
   if (state.values[cell] === digit) return eraseCell(state, cell, now);
 
-  const { values, notes, move } = writeDigit(state, cell, digit, 'value');
+  const { move, ...marks } = writeDigit(state, cell, digit, 'value');
   const wrong = state.rules.validation === 'immediate' && digit !== state.puzzle.solution[cell];
   return finish(
     {
       ...state,
-      values,
-      notes,
+      ...marks,
       mistakes: state.mistakes + (wrong ? 1 : 0),
       ...pushMove(state, move),
     },
@@ -330,13 +358,22 @@ export function enterDigit(state: GameState, cell: number, digit: Digit, now: st
   );
 }
 
-/** Toggles a candidate in an empty cell. */
-export function toggleNote(state: GameState, cell: number, digit: Digit, now: string): GameState {
-  return toggleNotes(state, [cell], digit, now);
+/** Grid or centre notes (candidates), or corner notes (D-026). */
+export type NoteKind = 'notes' | 'corners';
+
+/** Toggles a note in an empty cell. */
+export function toggleNote(
+  state: GameState,
+  cell: number,
+  digit: Digit,
+  now: string,
+  kind: NoteKind = 'notes',
+): GameState {
+  return toggleNotes(state, [cell], digit, now, kind);
 }
 
 /**
- * Toggles a candidate in several empty cells as one move: removed from all of them
+ * Toggles a note in several empty cells as one move: removed from all of them
  * when every one already has it, otherwise added to those that lack it.
  */
 export function toggleNotes(
@@ -344,20 +381,22 @@ export function toggleNotes(
   cells: readonly number[],
   digit: Digit,
   now: string,
+  kind: NoteKind = 'notes',
 ): GameState {
   if (!fitsBoard(state, digit)) return state;
   const targets = cells.filter((c) => isEditable(state, c) && state.values[c] === 0);
   const bit = digitBit(digit);
-  const add = targets.some((c) => (state.notes[c]! & bit) === 0);
-  const changed = targets.filter((c) => ((state.notes[c]! & bit) === 0) === add);
+  const marks = state[kind];
+  const add = targets.some((c) => (marks[c]! & bit) === 0);
+  const changed = targets.filter((c) => ((marks[c]! & bit) === 0) === add);
   if (changed.length === 0) return state;
-  const notes = [...state.notes];
-  const before = changed.map((c) => snapshot(state.values, notes, c));
-  for (const c of changed) notes[c]! ^= bit;
-  const after = changed.map((c) => snapshot(state.values, notes, c));
+  const before = changed.map((c) => snapshot(state, c));
+  const toggled = [...marks];
+  for (const c of changed) toggled[c]! ^= bit;
+  const next = { ...state, [kind]: toggled };
+  const after = changed.map((c) => snapshot(next, c));
   return {
-    ...state,
-    notes,
+    ...next,
     ...pushMove(state, { kind: 'note', before, after }),
     updatedAt: now,
   };
@@ -370,28 +409,32 @@ export function eraseCell(state: GameState, cell: number, now: string): GameStat
 
 /** Clears the values and notes of several editable cells as one move. */
 export function eraseCells(state: GameState, cells: readonly number[], now: string): GameState {
-  const changed = cells.filter(
-    (c) => isEditable(state, c) && (state.values[c] !== 0 || state.notes[c] !== 0),
-  );
+  const changed = cells.filter((c) => isEditable(state, c) && hasMarks(state, c));
   if (changed.length === 0) return state;
-  const before = changed.map((c) => snapshot(state.values, state.notes, c));
-  const values = [...state.values];
-  const notes = [...state.notes];
+  const before = changed.map((c) => snapshot(state, c));
+  const next: Marks = {
+    values: [...state.values],
+    notes: [...state.notes],
+    corners: [...state.corners],
+  };
   for (const c of changed) {
-    values[c] = 0;
-    notes[c] = 0;
+    next.values[c] = 0;
+    next.notes[c] = 0;
+    next.corners[c] = 0;
   }
-  const after = changed.map((c) => snapshot(values, notes, c));
+  const after = changed.map((c) => snapshot(next, c));
   return {
     ...state,
-    values,
-    notes,
+    ...next,
     ...pushMove(state, { kind: 'erase', before, after }),
     updatedAt: now,
   };
 }
 
-/** Sets the notes of every empty cell to the digits not yet used in its row, column and box. */
+/**
+ * Sets the notes (grid or centre) of every empty cell to the digits not yet used
+ * in its row, column and box. Corner notes are left as they are.
+ */
 export function autoFillNotes(state: GameState, now: string): GameState {
   if (state.status !== 'playing') return state;
   const notes = [...state.notes];
@@ -404,9 +447,9 @@ export function autoFillNotes(state: GameState, now: string): GameState {
     for (const peer of geometryOf(state.puzzle).peers[cell]!) used |= digitBit(state.values[peer]!);
     const candidates = geometry.allDigitsMask & ~used;
     if (candidates === notes[cell]) continue;
-    before.push(snapshot(state.values, notes, cell));
+    before.push(snapshot({ ...state, notes }, cell));
     notes[cell] = candidates;
-    after.push(snapshot(state.values, notes, cell));
+    after.push(snapshot({ ...state, notes }, cell));
   }
   if (before.length === 0) return state;
   return {
@@ -488,13 +531,12 @@ export function useHint(
     return { state, cell: null, reason: null };
   const target = plan.cell;
 
-  const { values, notes, move } = writeDigit(state, target, state.puzzle.solution[target]!, 'hint');
+  const { move, ...marks } = writeDigit(state, target, state.puzzle.solution[target]!, 'hint');
   const technique = hintTechnique(plan.reason);
   const next = finish(
     {
       ...state,
-      values,
-      notes,
+      ...marks,
       hintCells: [...state.hintCells, target],
       hintTechniques: technique ? [...state.hintTechniques, technique] : state.hintTechniques,
       hintsUsed: state.hintsUsed + 1,
@@ -548,6 +590,7 @@ export function replayFrames(game: GameState): GameState[] {
     ...game,
     values: [...game.puzzle.givens],
     notes: empty(),
+    corners: empty(),
     colors: empty(),
     hintCells: [],
   };

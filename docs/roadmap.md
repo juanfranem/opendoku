@@ -131,7 +131,7 @@ Usability
 
 Gameplay
 
-- ☐ Corner and centre notes as two kinds of notes, as used by advanced players. Moved from Phase 7: a second kind of note clashes with the positional 3 × 3 notes in the same cell, and touches undo, erase, check notes, backups and screen-reader text, for a small group of players.
+- ☑ Corner and centre notes as two kinds of notes, as used by advanced players: a **Notes** setting (grid or corner and centre), so the grid stays as it is for everyone else (D-026).
 
 Variants (D-019 geometry)
 

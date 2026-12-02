@@ -138,7 +138,8 @@ interface GameState {
     | { kind: 'weekly'; week: string } // the Monday the week starts on (D-025)
     | { kind: 'drill'; technique: Technique };
   values: number[]; // current values (incl. givens)
-  notes: number[]; // candidate bitmask per cell
+  notes: number[]; // candidate bitmask per cell: grid notes, or centre notes (D-026)
+  corners: number[]; // corner-note bitmask per cell (D-026)
   hintCells: number[];
   hintTechniques: Technique[]; // technique behind each hint used ("Where you get stuck"); [] in older saves
   colors: number[]; // colour mark per cell: 0 none, 1 A, 2 B (not in the undo history)

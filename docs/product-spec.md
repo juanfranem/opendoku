@@ -156,7 +156,7 @@ The mistake counter updates immediately.
 - Always square (1:1).
 - Centered numbers using tabular figures.
 - Givens (original numbers) are visually distinct from user entries.
-- Notes shown as a 3 × 3 mini-grid inside the cell.
+- Notes shown as a 3 × 3 mini-grid inside the cell, or as corner and centre notes (§6.3).
 
 ### 5.4 Actions row
 
@@ -236,6 +236,13 @@ The **Input order** setting (§11.3) offers _Cell first_ (default, described abo
   - **Missing number**: the cell has notes, but not its correct digit. The cell gets the error colour and the underline used for mistakes.
   - A notice sums up what was found ("Your notes look fine.", or how many notes conflict and how many cells are missing their number). It does not use a hint and is not recorded.
   - Screen readers hear the same in the cell description ("impossible notes 3 5", "right number missing from notes").
+- **Corner and centre notes** [P8, done] (D-026): the **Notes** setting (§11.3) offers _In a grid_ (default, described above) and _Corner and centre_, the notation advanced players use:
+  - **Centre notes** are the grid notes drawn as a short row of digits in the middle of the cell: what the cell can hold. Fill in all notes and the "missing number" check use them.
+  - **Corner notes** are a second kind, drawn around the edges (corners first, then edges): where a digit can go in a box, for example. They never count as missing the right number.
+  - The Notes action goes off → **Centre** → **Corner** → off; its label says which. `Shift` + digit always toggles a corner note.
+  - Both kinds behave like grid notes: one undoable move, several cells at once, cleared by a value or Erase, removed from peers when a digit is placed (with that setting on), and impossible ones struck through by Check notes.
+  - Screen readers hear "corner notes 2 3, centre notes 1 4".
+  - Switching back to _In a grid_ shows the centre notes in the grid again; corner notes are kept, but hidden and not checked until switched back.
 
 ### 6.4 Undo / redo
 
@@ -417,6 +424,7 @@ Done:
 - **Check numbers**: Immediately (default) · At the end (§7.1). It also covers the planned "show mistakes" option, which would have meant the same thing.
 - **Confirm before erasing** and **confirm before using a hint** (both off by default). Apply immediately.
 - **Input order**: Cell first (default) · Number first (§6.2) [P5, done]. Applies immediately, also to the game in progress.
+- **Notes**: In a grid (default) · Corner and centre (§6.3) [P8, done]. Applies immediately, also to the game in progress.
 - **Hints**: Show the number (default) · Step by step (§6.6) [P5, done]. Applies immediately, also to the game in progress.
 - **Cell colours** (off by default): shows the Colour action (§6.7) [P5, done]. Applies immediately; turning it off hides the action but keeps the marks.
 - **Show the timer** (on by default): off hides the time while playing (§7.4) [P5, done]. Applies immediately, also to the game in progress.

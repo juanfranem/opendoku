@@ -114,7 +114,11 @@
                   highlightPeers={false}
                   sameDigit={stepDigit(step)}
                   area={step.colors ? null : step.pattern}
-                  notesCheck={{ impossible: eliminationMasks(step), missing: [] }}
+                  notesCheck={{
+                    impossible: eliminationMasks(step),
+                    impossibleCorners: [],
+                    missing: [],
+                  }}
                   onselect={() => {}}
                 />
               </div>

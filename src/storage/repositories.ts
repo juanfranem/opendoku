@@ -22,6 +22,7 @@ const upgradeGame = (game: GameState): GameState => ({
   ...game,
   rules: { ...DEFAULT_RULES, ...game.rules },
   colors: game.colors ?? new Array<number>(game.values.length).fill(0),
+  corners: game.corners ?? new Array<number>(game.values.length).fill(0),
   bookmark: game.bookmark ?? null,
   hintTechniques: game.hintTechniques ?? [],
 });

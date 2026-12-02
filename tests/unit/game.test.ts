@@ -271,6 +271,71 @@ describe('check notes', () => {
   });
 });
 
+describe('corner notes', () => {
+  const peer = PEERS[EMPTY]!.find((c) => CLASSIC.givens[c] === 0)!;
+
+  it('keeps corner notes apart from grid or centre notes, one undoable move each', () => {
+    let s = toggleNote(newGame(), EMPTY, 1, NOW, 'corners');
+    s = toggleNote(s, EMPTY, 2, NOW);
+    expect(s.corners[EMPTY]).toBe(digitBit(1));
+    expect(s.notes[EMPTY]).toBe(digitBit(2));
+    s = undo(s, NOW);
+    expect(s.notes[EMPTY]).toBe(0);
+    s = undo(s, NOW);
+    expect(s.corners[EMPTY]).toBe(0);
+    expect(redo(s, NOW).corners[EMPTY]).toBe(digitBit(1));
+  });
+
+  it('toggles a corner note in several cells together', () => {
+    const s = toggleNotes(newGame(), [EMPTY, peer], 3, NOW, 'corners');
+    expect([s.corners[EMPTY], s.corners[peer]]).toEqual([digitBit(3), digitBit(3)]);
+    expect(s.notes.every((n) => n === 0)).toBe(true);
+  });
+
+  it('clears them with the cell value and removes the digit from peers', () => {
+    let s = toggleNote(newGame(), EMPTY, 1, NOW, 'corners');
+    s = toggleNote(s, peer, ANSWER, NOW, 'corners');
+    s = enterDigit(s, EMPTY, ANSWER, NOW);
+    expect(s.corners[EMPTY]).toBe(0);
+    expect(s.corners[peer]).toBe(0);
+    s = undo(s, NOW);
+    expect(s.corners[EMPTY]).toBe(digitBit(1));
+    expect(s.corners[peer]).toBe(digitBit(ANSWER));
+  });
+
+  it('erases them', () => {
+    const s = eraseCell(toggleNote(newGame(), EMPTY, 1, NOW, 'corners'), EMPTY, NOW);
+    expect(s.corners[EMPTY]).toBe(0);
+    expect(s.undo.at(-1)?.kind).toBe('erase');
+  });
+
+  it('checks corner notes for repeated numbers but never for a missing one', () => {
+    // 5 is a given in the same row.
+    const s = toggleNote(toggleNote(newGame(), EMPTY, 5, NOW, 'corners'), EMPTY, 1, NOW, 'corners');
+    const result = checkNotes(s);
+    expect(result.impossibleCorners[EMPTY]).toBe(digitBit(5));
+    expect(result.impossible[EMPTY]).toBe(0);
+    expect(result.missing).toEqual([]);
+  });
+
+  it('undoes moves saved before corner notes existed', () => {
+    const s = toggleNote(newGame(), EMPTY, 1, NOW);
+    const strip = ({ cell, value, notes }: { cell: number; value: number; notes: number }) => ({
+      cell,
+      value,
+      notes,
+    });
+    const old = s.undo.map((m) => ({
+      ...m,
+      before: m.before.map(strip),
+      after: m.after.map(strip),
+    }));
+    const undone = undo({ ...s, undo: old }, NOW);
+    expect(undone.notes[EMPTY]).toBe(0);
+    expect(undone.corners[EMPTY]).toBe(0);
+  });
+});
+
 describe('colour marks', () => {
   it('cycles none, A, B and back to none on any cell', () => {
     let s = newGame();

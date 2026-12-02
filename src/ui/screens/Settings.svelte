@@ -159,6 +159,16 @@
         onchange={(inputMode) => void updateSettings({ inputMode })}
       />
       <ChoiceGroup
+        legend={t('settings.noteStyle')}
+        description={t('settings.noteStyle.description')}
+        value={settings.noteStyle}
+        options={[
+          { value: 'grid', label: t('settings.noteStyle.grid') },
+          { value: 'cornerCentre', label: t('settings.noteStyle.cornerCentre') },
+        ]}
+        onchange={(noteStyle) => void updateSettings({ noteStyle })}
+      />
+      <ChoiceGroup
         legend={t('settings.mistakeLimit')}
         description={t('settings.mistakeLimit.description')}
         value={settings.mistakeLimit}

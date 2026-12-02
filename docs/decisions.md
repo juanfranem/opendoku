@@ -180,3 +180,11 @@ Each week (Monday to Sunday, device calendar) has one Hard puzzle, seed `weekly:
 - **Why:** a single bigger puzzle a week gives a reason to come back without a second streak to keep, and the rotation shows players the variants. One puzzle reuses the daily challenge's model; puzzle packs would need their own screen and progress.
 - **Alternatives:** packs of several puzzles (more screens, more storage); Jigsaw in the rotation (left out because its Medium and Hard puzzles could take up to a minute to generate; fixed since, see D-023, so it could join); past weeks for practice (not offered; the daily practice covers that need).
 - **Consequences:** a new game source `weekly` and slot; weekly games count in statistics like any game (by their variant), never for daily streaks or achievements. The share text carries the week number, e.g. `Opendoku · Weekly #3 · ✅ 24:10 · 0 mistakes · 0 hints`.
+
+## D-026 — Corner and centre notes are a setting, centre notes are the grid notes
+
+A **Notes** setting chooses _In a grid_ (default) or _Corner and centre_. The existing notes (`notes`) are the candidates: drawn as the 3 × 3 grid, or as centre notes. Corner notes are a second, separate mask per cell (`corners`), also in each move's cell snapshots.
+
+- **Why:** most players know only the grid, and drawing a second kind of note in it would crowd the cell; a setting keeps the grid untouched for them. Centre notes and grid notes both mean "what this cell can hold", so one mask serves both: fill in all notes, the "missing number" check, hints and earlier games keep working unchanged, and switching style loses nothing.
+- **Alternatives:** corner notes in every style (clashes with the positional grid); a third note mode with its own button (one more button on a full action bar; the Notes action cycles instead); Ctrl + digit for centre notes as in some apps (browsers keep Ctrl + 1–9 for switching tabs).
+- **Consequences:** saved games and backups gain `corners` (absent in older data, read as none) and the optional `noteStyle` setting (absent: grid). Moves saved before carry no corner notes and are read as none. In the grid style corner notes stay stored but are neither shown nor checked.

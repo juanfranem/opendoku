@@ -6,6 +6,7 @@
     canGoToBookmark,
     digitProgress,
     hasColors,
+    hasMarks,
     hintsRemaining,
     isEditable,
     progressRatio,
@@ -71,7 +72,10 @@
     { keys: ['↑ ↓ ← →', 'W A S D'], action: t('shortcuts.move') },
     { keys: ['Shift + ↑ ↓ ← →'], action: t('shortcuts.select') },
     { keys: [digitKeys], action: t('shortcuts.digit') },
-    { keys: [`Shift + ${digitKeys}`], action: t('shortcuts.note') },
+    {
+      keys: [`Shift + ${digitKeys}`],
+      action: t(settings.noteStyle === 'grid' ? 'shortcuts.note' : 'shortcuts.cornerNote'),
+    },
     { keys: ['N'], action: t('shortcuts.notesMode') },
     { keys: ['Backspace', 'Delete', '0'], action: t('shortcuts.erase') },
     { keys: ['H'], action: t('shortcuts.hint') },
@@ -108,10 +112,7 @@
           ? []
           : [session.selected];
     const hasContent =
-      game !== null &&
-      cells.some(
-        (cell) => isEditable(game, cell) && (game.values[cell] !== 0 || game.notes[cell] !== 0),
-      );
+      game !== null && cells.some((cell) => isEditable(game, cell) && hasMarks(game, cell));
     if (settings.confirmErase && hasContent) confirming = 'erase';
     else erase();
   }
@@ -312,6 +313,7 @@
     <div class="board">
       <Board
         {game}
+        noteStyle={settings.noteStyle}
         selected={session.selected}
         group={session.group}
         hidden={session.paused}
@@ -330,7 +332,13 @@
       <ActionBar
         canUndo={game.undo.length > 0}
         canRedo={game.redo.length > 0}
-        notesMode={session.notesMode}
+        notesMode={!session.notesMode
+          ? 'off'
+          : settings.noteStyle === 'grid'
+            ? 'on'
+            : session.cornerNotes
+              ? 'corner'
+              : 'centre'}
         hintsLeft={hintsRemaining(game)}
         onundo={undoMove}
         onredo={redoMove}

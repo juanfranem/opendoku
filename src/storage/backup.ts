@@ -24,6 +24,7 @@ import {
   HINT_LIMITS,
   HINT_STYLES,
   INPUT_MODES,
+  NOTE_STYLES,
   LOCALE_PREFERENCES,
   MISTAKE_LIMITS,
   NUMBER_SIZES,
@@ -125,6 +126,8 @@ function readSettings(v: unknown): Settings {
     confirmErase: bool(s.confirmErase),
     confirmHint: bool(s.confirmHint),
     inputMode: oneOf(s.inputMode, INPUT_MODES),
+    // Settings saved before note styles existed used the grid.
+    noteStyle: s.noteStyle === undefined ? 'grid' : oneOf(s.noteStyle, NOTE_STYLES),
     hintStyle: oneOf(s.hintStyle, HINT_STYLES),
     cellColors: bool(s.cellColors),
     showTimer: bool(s.showTimer),
@@ -217,6 +220,10 @@ function readMove(v: unknown, geometry: Geometry): Move {
           cell: int(c.cell, 0, geometry.cellCount - 1),
           value: int(c.value, 0, geometry.size),
           notes: int(c.notes, 0, geometry.allDigitsMask),
+          // Moves saved before corner notes existed have none.
+          ...(c.corners === undefined
+            ? {}
+            : { corners: int(c.corners, 0, geometry.allDigitsMask) }),
         };
       },
       geometry.cellCount,
@@ -244,6 +251,11 @@ function readGame(v: unknown): GameState {
     source: readSource(g.source),
     values: [...values],
     notes: [...grid(g.notes, allDigitsMask, cellCount)],
+    // Games saved before corner notes existed have none.
+    corners:
+      g.corners === undefined
+        ? new Array<number>(cellCount).fill(0)
+        : [...grid(g.corners, allDigitsMask, cellCount)],
     hintCells: [...hintCells],
     // Games saved before hint techniques were kept have none.
     hintTechniques:

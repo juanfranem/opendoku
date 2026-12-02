@@ -285,6 +285,40 @@ test('hides the timer while playing when the setting is off', async ({ page }) =
   await expect(page.getByRole('progressbar', { name: 'Progress' })).toBeVisible();
 });
 
+test('writes corner and centre notes with that note style', async ({ page }) => {
+  const game = await startGame(page);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Corner and centre', { exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume' }).click();
+
+  const [index] = emptyCells(game);
+  await cell(page, index!).click();
+  const notes = page.getByRole('button', { name: /^(Notes|Centre|Corner)$/ });
+  await notes.click();
+  await expect(notes).toHaveAccessibleName('Centre');
+  await page.keyboard.press('1');
+  await notes.click();
+  await expect(notes).toHaveAccessibleName('Corner');
+  await page.keyboard.press('2');
+  // Shift + digit writes a corner note whatever the mode.
+  await page.keyboard.press('Shift+Digit3');
+  await expect(cell(page, index!)).toHaveAttribute(
+    'aria-label',
+    /corner notes 2 3, centre notes 1/,
+  );
+  await expect(cell(page, index!).locator('.corner-notes')).toBeVisible();
+  await notes.click();
+  await expect(notes).toHaveAccessibleName('Notes');
+  await expect(notes).toHaveAttribute('aria-pressed', 'false');
+
+  await page.getByRole('button', { name: 'Erase' }).click();
+  await expect(cell(page, index!)).not.toHaveAttribute('aria-label', /notes/);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(cell(page, index!)).toHaveAttribute('aria-label', /corner notes 2 3/);
+});
+
 test('marks cells with colours that survive a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Settings' }).click();

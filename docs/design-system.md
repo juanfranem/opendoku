@@ -221,20 +221,20 @@ Layout is chosen from available width **and** aspect ratio:
 
 ## 9. Keyboard
 
-| Key                                    | Action                                      |
-| -------------------------------------- | ------------------------------------------- |
-| Arrow keys / WASD                      | Move selection (wraps at edges)             |
-| `Shift` + arrow keys / WASD            | Add the next cell to the selection          |
-| `1`–`9` (incl. numpad)                 | Enter digit (or toggle note in notes mode)  |
-| `Backspace` / `Delete` / `0`           | Erase                                       |
-| `N`                                    | Toggle notes mode                           |
-| `Shift` + digit                        | Toggle note without switching mode          |
-| `H`                                    | Hint                                        |
-| `C`                                    | Cycle colour mark (when Cell colours is on) |
-| `Ctrl/Cmd + Z`                         | Undo                                        |
-| `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo                                        |
-| `Esc` / `P`                            | Pause / close dialog                        |
-| `?`                                    | Keyboard shortcuts help                     |
+| Key                                    | Action                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| Arrow keys / WASD                      | Move selection (wraps at edges)                                                 |
+| `Shift` + arrow keys / WASD            | Add the next cell to the selection                                              |
+| `1`–`9` (incl. numpad)                 | Enter digit (or toggle note in notes mode)                                      |
+| `Backspace` / `Delete` / `0`           | Erase                                                                           |
+| `N`                                    | Toggle notes mode                                                               |
+| `Shift` + digit                        | Toggle note without switching mode (a corner note with corner and centre notes) |
+| `H`                                    | Hint                                                                            |
+| `C`                                    | Cycle colour mark (when Cell colours is on)                                     |
+| `Ctrl/Cmd + Z`                         | Undo                                                                            |
+| `Ctrl/Cmd + Shift + Z`, `Ctrl/Cmd + Y` | Redo                                                                            |
+| `Esc` / `P`                            | Pause / close dialog                                                            |
+| `?`                                    | Keyboard shortcuts help                                                         |
 
 ---
 
