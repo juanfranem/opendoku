@@ -1,7 +1,7 @@
 import { GEOMETRY, type Geometry, type Variant } from './board';
 import { LEVELS, levelsFor, type Difficulty } from './difficulty';
 import { createRng, type Rng } from './random';
-import { solve } from './solver/bruteforce';
+import { fillGrid } from './solver/bruteforce';
 import { grade } from './solver/logical';
 
 /**
@@ -94,7 +94,7 @@ export function generate(
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const rng = createRng(`${seed}#${attempt}`);
-    const solution = solve(new Array<number>(geometry.cellCount).fill(0), rng, variant)!;
+    const solution = fillGrid(rng, variant);
     const candidate = dig(solution, tier, minGivens, rng, geometry);
     if (candidate.maxTier === tier) {
       const generatorVersion = GENERATOR_VERSION;

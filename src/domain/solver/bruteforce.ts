@@ -8,6 +8,8 @@ interface Search {
   /** The units each cell belongs to. */
   cellUnits: readonly (readonly number[])[];
   allDigitsMask: number;
+  /** Cells still allowed to be tried before the search gives up (Infinity: never). */
+  budget: number;
 }
 
 const cellUnitsCache = new Map<Geometry, number[][]>();
@@ -43,6 +45,7 @@ function init(grid: ArrayLike<number>, variant: Variant): Search | null {
     used: new Uint16Array(geometry.units.length),
     cellUnits: cellUnitsOf(geometry),
     allDigitsMask: geometry.allDigitsMask,
+    budget: Infinity,
   };
   for (let cell = 0; cell < s.grid.length; cell++) {
     const d = s.grid[cell]!;
@@ -75,6 +78,7 @@ function search(s: Search, rng: Rng | undefined, onSolution: () => boolean): boo
 
   const digits = rng ? rng.shuffle(digitsOf(bestMask)) : digitsOf(bestMask);
   for (const d of digits) {
+    if (--s.budget < 0) break;
     const bit = 1 << d;
     s.grid[best] = d;
     mark(s, best, bit, true);
@@ -99,6 +103,31 @@ export function solve(
     return true;
   });
   return solution;
+}
+
+/**
+ * Placements a jigsaw fill may try before it starts over. Random fills of the
+ * irregular boxes usually finish within a few hundred placements, but some
+ * random orders run into dead ends that take seconds to back out of; starting
+ * over with the next random numbers is far cheaper. Other variants never get
+ * stuck like this and keep an unlimited search, so their puzzles are unchanged.
+ */
+const RESTART_BUDGET: Partial<Record<Variant, number>> = { jigsaw: 2_000 };
+
+/** A random complete grid of the variant; deterministic for a given `rng` state. */
+export function fillGrid(rng: Rng, variant: Variant = 'classic'): number[] {
+  const empty = new Array<number>(GEOMETRY[variant].cellCount).fill(0);
+  const budget = RESTART_BUDGET[variant] ?? Infinity;
+  for (;;) {
+    const s = init(empty, variant)!;
+    s.budget = budget;
+    let solution: number[] | null = null;
+    search(s, rng, () => {
+      solution = Array.from(s.grid);
+      return true;
+    });
+    if (solution) return solution;
+  }
 }
 
 /** Counts solutions, stopping at `limit` (2 is enough to test uniqueness). */

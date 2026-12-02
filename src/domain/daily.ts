@@ -52,7 +52,7 @@ const FIRST_WEEKLY = '2026-11-30';
 
 /**
  * Weekly challenges rotate through 9 × 9 variants, so each week feels different.
- * Jigsaw is left out: its harder puzzles can take a minute to generate.
+ * Jigsaw is left out (D-025); it now generates fast enough to be added.
  */
 const WEEKLY_VARIANTS: readonly Variant[] = ['diagonal', 'windoku', 'classic'];
 

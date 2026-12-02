@@ -160,7 +160,7 @@ A `Move` stores the before/after value and notes of every cell it touched, so it
 Runs in `generator.worker.ts` so the UI never blocks.
 
 1. **Seeded PRNG** (`sfc32` seeded from a `cyrb128` string hash). Random games use a random seed; daily games use `daily:<YYYY-MM-DD>`. Attempt _n_ uses the seed `<seed>#<n>`.
-2. **Full solution:** fill an empty grid with randomised bitmask backtracking.
+2. **Full solution:** fill an empty grid with randomised bitmask backtracking. Jigsaw fills start over with the next random numbers after 2,000 placements, because some random orders get stuck for seconds (D-023).
 3. **Dig holes:** remove clues in symmetric pairs (random order), keeping a removal only if the human-technique solver still solves the puzzle using techniques no harder than the level's tier. A puzzle solved by sound logic alone has a unique solution, so no separate uniqueness check is needed. If symmetric removal does not reach the tier, single clues are removed too. Digging stops at the level's minimum number of givens.
 4. **Grade:** the solver always applies the easiest technique available; the hardest one used is the puzzle's tier.
 5. **Accept or retry:** accept when the tier equals the level's tier; otherwise retry (max 200 attempts, then return the hardest candidate found).

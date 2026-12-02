@@ -385,6 +385,19 @@ describe('jigsaw variant', () => {
     expect(countSolutions(jigsaw.givens, 2, 'jigsaw')).toBe(1);
   });
 
+  it('generates Medium and Hard puzzles quickly', () => {
+    // These seeds took 7–64 s each before jigsaw fills restarted when stuck; now
+    // about 0.1 s each. The bound leaves ample room for slow CI machines.
+    const start = performance.now();
+    for (const difficulty of ['medium', 'hard'] as const) {
+      for (const seed of ['probe:0', 'probe:4', 'probe:5']) {
+        const puzzle = generate(difficulty, seed, 'jigsaw');
+        expect(countSolutions(puzzle.givens, 2, 'jigsaw')).toBe(1);
+      }
+    }
+    expect(performance.now() - start).toBeLessThan(8_000);
+  });
+
   it('draws thick lines where neighbouring cells lie in different boxes', () => {
     // Classic: after columns and rows 3 and 6, never at the outer edge.
     expect(boxEndsRight(GEOMETRY.classic, 2)).toBe(true);
